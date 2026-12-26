@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toonMat, basicMat, glassMat, glowMat } from './materials.js';
 import { makeSideTexture, makeRearTexture, makeDestinationTexture } from './patterns.js';
 import { plateTexture } from './textures.js';
@@ -94,8 +95,7 @@ export function buildMatatu(def, { fx = true, shadows = true } = {}) {
   const windshield = new THREE.Mesh(new THREE.PlaneGeometry(1.76, 0.56), glassMat(0.72));
   windshield.position.set(0, 1.67, 2.47);
   windshield.rotation.x = -0.3;
-  windshield.material = windshield.material.clone();
-  windshield.material.side = THREE.DoubleSide;
+  // FrontSide on purpose: invisible from inside the cabin, so the rider looks out.
   windshield.name = 'part:windshield';
   group.add(windshield);
   group.add(box(1.82, 0.06, 0.1, bodyMat, 0, 1.96, 2.42));
@@ -226,12 +226,57 @@ export function buildMatatu(def, { fx = true, shadows = true } = {}) {
     group.traverse((o) => { if (o.isMesh) o.receiveShadow = true; });
   }
 
+  compactStaticMeshes(group, parts);
+
   group.userData = {
     ...group.userData, def, parts, isMatatu: true,
     leds: parts.leds, wheels: parts.wheels,
   };
   attachHelpers(group);
   return group;
+}
+
+// Draw-call diet: every opaque, static, single-material mesh under the bus (pillars,
+// bumpers, roof, trim, arches, decor bits...) gets merged into one mesh per material.
+// Wheels, the sliding door, liveries, glass, LED tubes (animated materials), the disco
+// ball and fx stay separate. 16 parked buses × 60–150 meshes → 16 × ~15.
+const KEEP_SEPARATE = /^part:(windshield|destinationBoard|livery|rearPanel)|^fx:/;
+function compactStaticMeshes(group, parts) {
+  group.updateMatrixWorld(true);
+  const skipRoots = new Set([parts.sideDoor, ...(parts.wheels || []), parts.decorGroups?.discoBall].filter(Boolean));
+  const byMaterial = new Map();
+  group.traverse((o) => {
+    if (!o.isMesh || o.isInstancedMesh || o.isPoints) return;
+    for (let p = o; p && p !== group; p = p.parent) if (skipRoots.has(p)) return;
+    const mat = o.material;
+    if (!mat || Array.isArray(mat) || mat.transparent || mat.blending === THREE.AdditiveBlending) return;
+    if (KEEP_SEPARATE.test(o.name || '')) return;
+    if (o.userData && o.userData.noMerge) return;
+    if (!byMaterial.has(mat)) byMaterial.set(mat, []);
+    byMaterial.get(mat).push(o);
+  });
+  for (const [mat, meshes] of byMaterial) {
+    if (meshes.length < 2) continue;
+    const geos = [];
+    let ok = true;
+    for (const m of meshes) {
+      let g = m.geometry.clone().applyMatrix4(m.matrixWorld); // bus group is at identity while building
+      if (g.index) { const ng = g.toNonIndexed(); g.dispose(); g = ng; }
+      if (!g.attributes.position || !g.attributes.normal || !g.attributes.uv) { ok = false; g.dispose(); break; }
+      geos.push(g);
+    }
+    if (!ok) { geos.forEach((g) => g.dispose()); continue; }
+    let merged = null;
+    try { merged = mergeGeometries(geos, false); } catch { merged = null; }
+    geos.forEach((g) => g.dispose());
+    if (!merged) continue;
+    for (const m of meshes) m.parent.remove(m);
+    const mesh = new THREE.Mesh(merged, mat);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.name = 'part:merged';
+    group.add(mesh);
+  }
 }
 
 function attachHelpers(group) {

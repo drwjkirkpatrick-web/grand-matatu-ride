@@ -1,0 +1,525 @@
+{
+  "url": "http://127.0.0.1:5173/",
+  "startedAt": "2026-12-26T02:22:51.762Z",
+  "steps": {
+    "load": {
+      "ok": true,
+      "ms": 35056,
+      "value": {
+        "fps": 2,
+        "calls": 1076,
+        "triangles": 136678,
+        "geometries": 750,
+        "textures": 39,
+        "slots": 16,
+        "buses": 16,
+        "mode": "title",
+        "time": "17:15",
+        "phase": "golden",
+        "wallet": 2500,
+        "found": 0
+      }
+    },
+    "models": {
+      "ok": true,
+      "ms": 1311,
+      "value": {
+        "models": 24,
+        "doorSlide": 1.05,
+        "bbox": {
+          "x": 2.39,
+          "y": 2.84,
+          "z": 5.5
+        },
+        "seats": 14
+      }
+    },
+    "start": {
+      "ok": true,
+      "ms": 2765,
+      "value": {
+        "mode": "playing",
+        "screens": {
+          "title": false,
+          "pause": false,
+          "help": false,
+          "book": false,
+          "hud": true
+        },
+        "stats": {
+          "fps": 1,
+          "calls": 1588,
+          "triangles": 177810,
+          "geometries": 947,
+          "textures": 122,
+          "slots": 16,
+          "buses": 16,
+          "mode": "playing",
+          "time": "17:15",
+          "phase": "golden",
+          "wallet": 2500,
+          "found": 0
+        }
+      }
+    },
+    "walk": {
+      "ok": false,
+      "ms": 926,
+      "error": "player did not move: 0"
+    },
+    "goto-door": {
+      "ok": true,
+      "ms": 3529,
+      "value": {
+        "target": {
+          "def": "kencom-cruiser",
+          "dist": 2.43
+        },
+        "prompt": "Kencom Cruiser · 46K Kawangware · KES 60 · Common",
+        "promptShown": true
+      }
+    },
+    "board": {
+      "ok": true,
+      "ms": 1725,
+      "value": {
+        "def": "kencom-cruiser",
+        "fare": 60,
+        "walletBefore": 2500,
+        "walletAfter": 2440,
+        "duration": 44.7
+      }
+    },
+    "ride": {
+      "ok": true,
+      "ms": 6526,
+      "value": {
+        "elapsed": 11,
+        "progress": 0.25,
+        "status": "riding",
+        "prompt": "Press E — shuka (get off) Kencom Cruiser",
+        "promptShown": true,
+        "promptBefore": {
+          "canAlight": false,
+          "label": "Sit back, enjoy the ride… (9 s)"
+        }
+      }
+    },
+    "alight": {
+      "ok": true,
+      "ms": 1781,
+      "value": {
+        "mode": "playing",
+        "ridden": 1,
+        "last": {
+          "count": 1,
+          "firstRideAt": "2026-12-26T02:24:12.152Z",
+          "lastRideAt": "2026-12-26T02:24:12.152Z",
+          "totalFare": 60,
+          "routes": [
+            "46K"
+          ],
+          "bestDuration": 11.4
+        },
+        "toast": true,
+        "wallet": 2440
+      }
+    },
+    "book": {
+      "ok": true,
+      "ms": 982,
+      "value": {
+        "open": true,
+        "slots": 24,
+        "unlocked": 1,
+        "stickers": 1,
+        "progress": "1 / 24 ridden · 4% · keep riding",
+        "printing": 1
+      }
+    },
+    "book-detail": {
+      "ok": true,
+      "ms": 1463,
+      "value": {
+        "detailName": "Kencom Cruiser",
+        "detailSlogan": "“Tao to Home”",
+        "detailRows": 6
+      }
+    },
+    "book-close": {
+      "ok": true,
+      "ms": 535,
+      "value": {
+        "title": false,
+        "pause": false,
+        "help": false,
+        "book": false,
+        "hud": true
+      }
+    },
+    "night": {
+      "ok": true,
+      "ms": 5103,
+      "value": {
+        "stats": {
+          "fps": 2,
+          "calls": 1531,
+          "triangles": 156398,
+          "geometries": 1237,
+          "textures": 161,
+          "slots": 16,
+          "buses": 16,
+          "mode": "playing",
+          "time": "22:01",
+          "phase": "night",
+          "wallet": 2440,
+          "found": 1
+        },
+        "nightOnly": [
+          "railways:ghost-of-ngong-road"
+        ],
+        "spawns": [
+          "kencom/0=kencom-cruiser",
+          "kencom/1=genge-ambassador",
+          "railways/0=kibera-knight",
+          "railways/1=ghost-of-ngong-road",
+          "odeon/0=green-machine",
+          "odeon/1=coastliner",
+          "khoja/0=safari-shuttle",
+          "khoja/1=sheng-squad",
+          "tom-mboya/0=jogoo-express",
+          "tom-mboya/1=dere-wa-disco",
+          "ngara/0=maji-moto",
+          "ngara/1=khoja-comet",
+          "country-bus/0=simba-mitaa",
+          "country-bus/1=kudu-express",
+          "ambassadeur/0=matatu-wa-mziki",
+          "ambassadeur/1=moto-moto"
+        ]
+      }
+    },
+    "book-full": {
+      "ok": true,
+      "ms": 861,
+      "value": {
+        "open": true,
+        "slots": 24,
+        "unlocked": 24,
+        "stickers": 24,
+        "progress": "24 / 24 ridden · 100% · FULL BOOK — LEGEND!",
+        "printing": 24
+      }
+    },
+    "book-full-detail": {
+      "ok": true,
+      "ms": 1324,
+      "value": {
+        "name": "The Nairobi Star",
+        "rows": 6
+      }
+    },
+    "print": {
+      "ok": true,
+      "ms": 3004,
+      "value": {
+        "printSheetDisplay": "block",
+        "stickers": 24
+      }
+    },
+    "persist": {
+      "ok": true,
+      "ms": 25883,
+      "value": {
+        "found": 24,
+        "muted": false,
+        "titleOpen": true,
+        "titleMeta": "Welcome back — 24 of 24 stickers in your Collector's Book."
+      }
+    },
+    "perf": {
+      "ok": true,
+      "ms": 1523,
+      "value": {
+        "fps": 1,
+        "calls": 1341,
+        "triangles": 159886,
+        "geometries": 895,
+        "textures": 72,
+        "slots": 16,
+        "buses": 16,
+        "mode": "playing",
+        "time": "22:06",
+        "phase": "night",
+        "wallet": 2440,
+        "found": 24
+      }
+    }
+  },
+  "errors": [
+    "walk: player did not move: 0"
+  ],
+  "consoleErrors": [],
+  "shots": [
+    "docs/screenshots/01-title.png",
+    "docs/screenshots/02-city-golden.png",
+    "docs/screenshots/03-kencom-stage.png",
+    "docs/screenshots/04-matatu-door.png",
+    "docs/screenshots/05-ride-interior.png",
+    "docs/screenshots/06-ride-interior-look-left.png",
+    "docs/screenshots/07-ride-window-view.png",
+    "docs/screenshots/08-sticker-toast.png",
+    "docs/screenshots/09-collectors-book.png",
+    "docs/screenshots/10-book-detail.png",
+    "docs/screenshots/11-city-night.png",
+    "docs/screenshots/12-book-full.png",
+    "docs/screenshots/13-book-mythic.png",
+    "docs/screenshots/14-print-sheet.png"
+  ],
+  "models": {
+    "count": 24,
+    "sample": {
+      "id": "jogoo-express",
+      "parts": [
+        "leds",
+        "trimMats",
+        "wheels",
+        "doorStyle",
+        "sideDoor",
+        "doorClosedZ",
+        "decorGroups"
+      ],
+      "doors": true,
+      "wheels": 4,
+      "leds": 2,
+      "bbox": {
+        "x": 2.39,
+        "y": 2.84,
+        "z": 5.5
+      },
+      "doorSlide": 1.05,
+      "def": "jogoo-express"
+    },
+    "doorSlides": true,
+    "interior": {
+      "seats": 14,
+      "hasCameraSeat": true,
+      "cameraSeat": [
+        0.52,
+        1.61,
+        1.74
+      ],
+      "leds": 3,
+      "def": "neon-rhino"
+    },
+    "ids": [
+      "jogoo-express",
+      "green-machine",
+      "coastliner",
+      "safari-shuttle",
+      "kencom-cruiser",
+      "maji-moto",
+      "sheng-squad",
+      "kibera-knight",
+      "matatu-wa-mziki",
+      "kudu-express",
+      "eastleigh-eagle",
+      "neon-rhino",
+      "khoja-comet",
+      "ngara-ninja",
+      "tausi-pearl",
+      "simba-mitaa",
+      "dere-wa-disco",
+      "moto-moto",
+      "tao-titan",
+      "genge-ambassador",
+      "ghost-of-ngong-road",
+      "golden-makanga",
+      "malaika-wa-usiku",
+      "nairobi-star"
+    ]
+  },
+  "boarding": {
+    "def": "kencom-cruiser",
+    "fare": 60,
+    "walletBefore": 2500,
+    "walletAfter": 2440
+  },
+  "afterRide": {
+    "mode": "playing",
+    "ridden": 1,
+    "last": {
+      "count": 1,
+      "firstRideAt": "2026-12-26T02:24:12.152Z",
+      "lastRideAt": "2026-12-26T02:24:12.152Z",
+      "totalFare": 60,
+      "routes": [
+        "46K"
+      ],
+      "bestDuration": 11.4
+    },
+    "toast": true,
+    "wallet": 2440
+  },
+  "nightSpawns": [
+    {
+      "stage": "kencom",
+      "slot": 0,
+      "def": "kencom-cruiser",
+      "rarity": "common",
+      "x": -36,
+      "z": 2.6,
+      "riding": false
+    },
+    {
+      "stage": "kencom",
+      "slot": 1,
+      "def": "genge-ambassador",
+      "rarity": "epic",
+      "x": -42.4,
+      "z": 2.6,
+      "riding": false
+    },
+    {
+      "stage": "railways",
+      "slot": 0,
+      "def": "kibera-knight",
+      "rarity": "uncommon",
+      "x": -32,
+      "z": 72.6,
+      "riding": false
+    },
+    {
+      "stage": "railways",
+      "slot": 1,
+      "def": "ghost-of-ngong-road",
+      "rarity": "legendary",
+      "x": -25.6,
+      "z": 72.6,
+      "riding": false
+    },
+    {
+      "stage": "odeon",
+      "slot": 0,
+      "def": "green-machine",
+      "rarity": "common",
+      "x": 2.6,
+      "z": -42,
+      "riding": false
+    },
+    {
+      "stage": "odeon",
+      "slot": 1,
+      "def": "coastliner",
+      "rarity": "common",
+      "x": 2.6,
+      "z": -35.6,
+      "riding": false
+    },
+    {
+      "stage": "khoja",
+      "slot": 0,
+      "def": "safari-shuttle",
+      "rarity": "common",
+      "x": 24,
+      "z": -2.6,
+      "riding": false
+    },
+    {
+      "stage": "khoja",
+      "slot": 1,
+      "def": "sheng-squad",
+      "rarity": "uncommon",
+      "x": 30.4,
+      "z": -2.6,
+      "riding": false
+    },
+    {
+      "stage": "tom-mboya",
+      "slot": 0,
+      "def": "jogoo-express",
+      "rarity": "common",
+      "x": -2.6,
+      "z": 30,
+      "riding": false
+    },
+    {
+      "stage": "tom-mboya",
+      "slot": 1,
+      "def": "dere-wa-disco",
+      "rarity": "epic",
+      "x": -2.6,
+      "z": 23.6,
+      "riding": false
+    },
+    {
+      "stage": "ngara",
+      "slot": 0,
+      "def": "maji-moto",
+      "rarity": "common",
+      "x": 32,
+      "z": -72.6,
+      "riding": false
+    },
+    {
+      "stage": "ngara",
+      "slot": 1,
+      "def": "khoja-comet",
+      "rarity": "rare",
+      "x": 25.6,
+      "z": -72.6,
+      "riding": false
+    },
+    {
+      "stage": "country-bus",
+      "slot": 0,
+      "def": "simba-mitaa",
+      "rarity": "rare",
+      "x": 40,
+      "z": 72.6,
+      "riding": false
+    },
+    {
+      "stage": "country-bus",
+      "slot": 1,
+      "def": "kudu-express",
+      "rarity": "uncommon",
+      "x": 46.4,
+      "z": 72.6,
+      "riding": false
+    },
+    {
+      "stage": "ambassadeur",
+      "slot": 0,
+      "def": "matatu-wa-mziki",
+      "rarity": "uncommon",
+      "x": 72.6,
+      "z": 26,
+      "riding": false
+    },
+    {
+      "stage": "ambassadeur",
+      "slot": 1,
+      "def": "moto-moto",
+      "rarity": "epic",
+      "x": 72.6,
+      "z": 19.6,
+      "riding": false
+    }
+  ],
+  "renderStats": {
+    "fps": 1,
+    "calls": 1341,
+    "triangles": 159886,
+    "geometries": 895,
+    "textures": 72,
+    "slots": 16,
+    "buses": 16,
+    "mode": "playing",
+    "time": "22:06",
+    "phase": "night",
+    "wallet": 2440,
+    "found": 24
+  },
+  "finishedAt": "2026-12-26T02:25:34.502Z",
+  "ok": false
+}

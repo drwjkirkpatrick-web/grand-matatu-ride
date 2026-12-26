@@ -41,6 +41,26 @@ export function resolveCollisions(x, z, solids, radius = PLAYER_RADIUS) {
   return { x: px, z: pz };
 }
 
+// Distance along a 2D ray (ox,oz)+(dx,dz)*t to the first solid AABB (expanded by pad).
+// Used to pull the third-person camera in when a wall or bus is behind the rider.
+export function raycastAABB(ox, oz, dx, dz, maxDist, solids = [], pad = 0.25) {
+  let best = Infinity;
+  for (const s of solids) {
+    const x0 = s.x0 - pad, x1 = s.x1 + pad, z0 = s.z0 - pad, z1 = s.z1 + pad;
+    // slab method
+    let tmin = 0, tmax = maxDist;
+    for (const [o, d, lo, hi] of [[ox, dx, x0, x1], [oz, dz, z0, z1]]) {
+      if (Math.abs(d) < 1e-8) { if (o < lo || o > hi) { tmin = Infinity; break; } continue; }
+      let t1 = (lo - o) / d, t2 = (hi - o) / d;
+      if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
+      tmin = Math.max(tmin, t1); tmax = Math.min(tmax, t2);
+      if (tmin > tmax) { tmin = Infinity; break; }
+    }
+    if (tmin < best) best = tmin;
+  }
+  return best;
+}
+
 export function stepPlayer(pos, input, camYaw, dt, solids = [], bounds = WORLD_BOUND) {
   const step = Math.min(Math.max(dt, 0), 0.05);
   const dir = moveVector(input, camYaw);

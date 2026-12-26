@@ -92,7 +92,7 @@ export function buildGround() {
     if (Math.abs(s.pos.z) > 66) crossing(s.pos.x, s.pos.z > 0 ? 76 : -76, true);
     if (Math.abs(s.pos.x) > 66) crossing(s.pos.x > 0 ? 76 : -76, s.pos.z, false);
   }
-  crossing(-36, 0, true); crossing(24, 0, true);
+  crossing(-52.5, 0, true); crossing(35, 0, true);
   group.add(instanced(new THREE.BoxGeometry(1, 0.012, 1), basicMat('#FFF1DC', { opacity: 0.82 }), zebra));
 
   // raised superblock slabs (sidewalk + block platform)
@@ -114,7 +114,7 @@ export function buildGround() {
 
   // stage markers on the pavement
   for (const s of STAGES) {
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(1.5, 24), basicMat(s.color, { opacity: 0.75 }));
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(1.15, 24), basicMat(s.color, { opacity: 0.42 }));
     disc.rotation.x = -Math.PI / 2;
     disc.position.set(s.pos.x, CITY.slabHeight + 0.006, s.pos.z);
     group.add(disc);

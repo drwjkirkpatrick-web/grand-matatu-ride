@@ -20,12 +20,21 @@ import { buildSky, applySkyPhase, updateSky } from './sky.js';
 import { buildRoundaboutGarden, buildTree, treeSpots } from './greenery.js';
 import { makeRng } from '../../core/rng.js';
 import { skyForHour } from '../../core/clock.js';
+import { bakeStatic } from '../utils.js';
 
 const SUN_POS = {
   morning: [130, 85, -50],
   midday: [50, 170, -30],
   golden: [-130, 95, 60],
   night: [70, 130, -90],
+};
+
+// Fill light per phase so shadowed surfaces never crush to black before the grade.
+const FILL = {
+  morning: { hemi: 1.05, ambient: 0.34 },
+  midday: { hemi: 1.15, ambient: 0.38 },
+  golden: { hemi: 1.0, ambient: 0.36 },
+  night: { hemi: 0.78, ambient: 0.38 },
 };
 
 export function buildWorld(scene) {
@@ -41,45 +50,50 @@ export function buildWorld(scene) {
   sun.shadow.mapSize.set(2048, 2048);
   const sc = sun.shadow.camera;
   sc.left = -110; sc.right = 110; sc.top = 110; sc.bottom = -110; sc.near = 1; sc.far = 520;
+  sc.updateProjectionMatrix();
   sun.shadow.bias = -0.0007;
+  sun.shadow.normalBias = 0.03;
   const ambient = new THREE.AmbientLight('#813DBB', 0.22);
   scene.add(hemi, sun, sun.target, ambient);
 
   // --- sky + skyline ---------------------------------------------------------
   const sky = buildSky();
   scene.add(sky);
-  group.add(buildSkyline());
+  group.add(bakeStatic(buildSkyline()));
 
   // --- ground + buildings ------------------------------------------------------
-  group.add(buildGround());
+  group.add(bakeStatic(buildGround()));
   const lots = computeLots('nairobi');
   const buildings = new THREE.Group();
   buildings.name = 'buildings';
   for (const lot of lots) buildings.add(buildShophouse(lot));
-  group.add(buildings);
+  group.add(bakeStatic(buildings));
   solids.push(...collisionSolids(lots));
 
   // --- landmarks ---------------------------------------------------------------
-  group.add(buildAllLandmarks({ addSolid }));
+  group.add(bakeStatic(buildAllLandmarks({ addSolid })));
 
   // --- roundabout garden + trees -------------------------------------------------
   const garden = buildRoundaboutGarden();
   garden.position.y = 0.16;
-  group.add(garden);
+  group.add(bakeStatic(garden));
+  const trees = new THREE.Group();
+  trees.name = 'trees';
   for (const spot of treeSpots()) {
     const tree = buildTree(spot.kind, makeRng(`tree|${spot.x.toFixed(1)}|${spot.z.toFixed(1)}`));
     tree.position.set(spot.x, CITY.slabHeight, spot.z);
-    group.add(tree);
+    trees.add(tree);
   }
+  group.add(bakeStatic(trees));
 
   // --- street kits ---------------------------------------------------------------
-  const furniture = buildStreetFurniture();
+  const furniture = bakeStatic(buildStreetFurniture());
   group.add(furniture);
-  group.add(buildStages3D({ addSolid }));
-  const commerce = buildCommerce(addSolid);
+  group.add(bakeStatic(buildStages3D({ addSolid })));
+  const commerce = bakeStatic(buildCommerce(addSolid), { skip: (o) => o.name === 'smoke' });
   group.add(commerce);
-  group.add(buildMurals(addSolid));
-  group.add(buildSignage());
+  group.add(bakeStatic(buildMurals(addSolid)));
+  group.add(bakeStatic(buildSignage()));
   const traffic = buildTraffic();
   group.add(traffic);
   const people = buildPeople();
@@ -109,10 +123,10 @@ export function buildWorld(scene) {
     const name = phase.label === 'Golden Hour' ? 'golden' : phase.label === 'Night' ? 'night' : phase.label === 'Midday' ? 'midday' : 'morning';
     hemi.color.set(phase.hemiSky);
     hemi.groundColor.set(phase.hemiGround);
-    hemi.intensity = phase.ambient + 0.4;
+    hemi.intensity = FILL[name].hemi;
     sun.color.set(phase.sun);
     sun.intensity = phase.sunIntensity;
-    ambient.intensity = phase.lightsOn ? 0.36 : 0.2;
+    ambient.intensity = FILL[name].ambient;
     scene.fog.color.set(phase.fog);
     scene.fog.near = phase.fogNear;
     scene.fog.far = phase.fogFar;

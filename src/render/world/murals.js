@@ -141,6 +141,12 @@ export function buildMurals(addSolid) {
     panel.name = `mural:${p.design}`;
     group.add(panel);
     if (p.free) {
+      // the other face of a free hoarding shows the same mural
+      const rear = new THREE.Mesh(new THREE.PlaneGeometry(p.w, p.h), basicMat('#FFFFFF', { map: muralTexture((p.design + 3) % 10) }));
+      rear.position.set(p.x - Math.sin(p.rotY) * 0.26, p.y + CITY.slabHeight, p.z - Math.cos(p.rotY) * 0.26);
+      rear.rotation.y = p.rotY + Math.PI;
+      rear.name = `mural:${p.design}:rear`;
+      group.add(rear);
       const back = new THREE.Mesh(new THREE.BoxGeometry(p.w + 0.24, p.h + 0.24, 0.2), dark);
       back.position.set(p.x - Math.sin(p.rotY) * 0.12, p.y + CITY.slabHeight, p.z - Math.cos(p.rotY) * 0.12);
       back.rotation.y = p.rotY;

@@ -5,7 +5,7 @@ export const SAVE_KEY = 'grand-matatu-ride.save';
 export const SAVE_VERSION = 1;
 export const START_WALLET = 2500;
 export const START_HOUR = 17.25; // golden hour
-export const START_POS = Object.freeze({ x: -36, z: 14.2, yaw: Math.PI });
+export const START_POS = Object.freeze({ x: -45.5, z: 9.4, yaw: 1.32 });
 
 export function createInitialState() {
   return {

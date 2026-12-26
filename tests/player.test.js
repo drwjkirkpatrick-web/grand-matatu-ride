@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  WALK_SPEED, SPRINT_SPEED, PLAYER_RADIUS, moveVector, resolveCollisions, stepPlayer,
+  WALK_SPEED, SPRINT_SPEED, PLAYER_RADIUS, moveVector, resolveCollisions, stepPlayer, raycastAABB,
 } from '../src/game/player.js';
 
 describe('movement vector', () => {
@@ -63,5 +63,21 @@ describe('stepPlayer', () => {
     let pos2 = { x: -83.8, z: 0 };
     for (let i = 0; i < 30; i++) pos2 = stepPlayer(pos2, { right: -1 }, 0, 0.05, [], 84);
     expect(pos2.x).toBeGreaterThanOrEqual(-84);
+  });
+});
+
+describe('camera raycast', () => {
+  const solids = [{ x0: 2, x1: 4, z0: -1, z1: 1 }];
+  it('returns the distance to a wall ahead, honouring the pad', () => {
+    expect(raycastAABB(0, 0, 1, 0, 10, solids, 0.25)).toBeCloseTo(1.75, 5);
+  });
+  it('returns Infinity when nothing is hit within maxDist or the ray points away', () => {
+    expect(raycastAABB(0, 0, 1, 0, 1.5, solids)).toBe(Infinity);
+    expect(raycastAABB(0, 0, -1, 0, 10, solids)).toBe(Infinity);
+    expect(raycastAABB(0, 5, 1, 0, 10, solids)).toBe(Infinity);
+    expect(raycastAABB(0, 0, 1, 0, 10, [])).toBe(Infinity);
+  });
+  it('returns 0 when the origin is already inside a solid', () => {
+    expect(raycastAABB(3, 0, 1, 0, 10, solids)).toBe(0);
   });
 });

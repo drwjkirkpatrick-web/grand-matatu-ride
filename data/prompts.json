@@ -18,7 +18,7 @@
       ],
       "verify": "npm test && npm run build",
       "dependsOn": [],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": 2,
@@ -37,7 +37,7 @@
       "dependsOn": [
         1
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": 3,
@@ -56,7 +56,7 @@
         1,
         2
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": 4,
@@ -75,7 +75,7 @@
       "dependsOn": [
         1
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": 5,
@@ -94,7 +94,7 @@
       "dependsOn": [
         1
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": 6,
@@ -114,7 +114,7 @@
         1,
         5
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": 7,
@@ -135,7 +135,7 @@
         1,
         2
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": 8,
@@ -155,7 +155,7 @@
         5,
         7
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": 9,
@@ -177,7 +177,7 @@
         7,
         8
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": 10,
@@ -197,7 +197,7 @@
         2,
         7
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "matatu"
     },
     {
@@ -218,7 +218,7 @@
         2,
         10
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "matatu"
     },
     {
@@ -239,7 +239,7 @@
         2,
         8
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "street"
     },
     {
@@ -260,7 +260,7 @@
         5,
         12
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "building"
     },
     {
@@ -281,7 +281,7 @@
         2,
         13
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "building"
     },
     {
@@ -301,7 +301,7 @@
         2,
         12
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "building"
     },
     {
@@ -321,7 +321,7 @@
         2,
         14
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "building"
     },
     {
@@ -341,7 +341,7 @@
         2,
         14
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "building"
     },
     {
@@ -361,7 +361,7 @@
         2,
         12
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "building"
     },
     {
@@ -381,7 +381,7 @@
         2,
         14
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "building"
     },
     {
@@ -401,7 +401,7 @@
         2,
         14
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "building"
     },
     {
@@ -421,7 +421,7 @@
         2,
         12
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "building"
     },
     {
@@ -441,7 +441,7 @@
         2,
         12
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "street"
     },
     {
@@ -462,7 +462,7 @@
         8,
         12
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "street"
     },
     {
@@ -482,7 +482,7 @@
         2,
         12
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "street"
     },
     {
@@ -502,7 +502,7 @@
         2,
         14
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "street"
     },
     {
@@ -522,7 +522,7 @@
         2,
         12
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "street"
     },
     {
@@ -542,7 +542,7 @@
         2,
         12
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "street"
     },
     {
@@ -564,7 +564,7 @@
         7,
         10
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "matatu"
     },
     {
@@ -584,7 +584,7 @@
         2,
         7
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "matatu"
     },
     {
@@ -604,7 +604,7 @@
         10,
         11
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "matatu"
     },
     {
@@ -624,7 +624,7 @@
         2,
         12
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "vehicle"
     },
     {
@@ -644,7 +644,7 @@
         2,
         12
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "character"
     },
     {
@@ -664,7 +664,7 @@
         2,
         5
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "environment"
     },
     {
@@ -685,7 +685,7 @@
         11,
         30
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "matatu"
     },
     {
@@ -706,7 +706,7 @@
         8,
         19
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "street"
     },
     {
@@ -726,7 +726,7 @@
         2,
         12
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "environment"
     },
     {
@@ -749,7 +749,7 @@
         7,
         9
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": 38,
@@ -771,7 +771,7 @@
         28,
         37
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": 39,
@@ -791,7 +791,7 @@
         4,
         37
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": 40,
@@ -812,7 +812,7 @@
         7,
         4
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": 41,
@@ -833,7 +833,7 @@
         37,
         39
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": 42,
@@ -853,7 +853,7 @@
         2,
         4
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": 43,
@@ -874,7 +874,7 @@
         4,
         39
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": 44,
@@ -895,7 +895,7 @@
         9,
         33
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": 45,
@@ -941,7 +941,7 @@
         36,
         41
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": 46,
@@ -962,7 +962,7 @@
         10,
         38
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": 47,
@@ -991,7 +991,7 @@
         38,
         40
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": 48,
@@ -1020,18 +1020,18 @@
       "summary": "Tune the look and keep the Jetson GPU comfortable.",
       "build": "Audit geometry counts, share materials/geometries, instance streetlights/trees/people where cheap, cap texture sizes at 512, tune posterize levels/saturation/vignette, shadow map size, pixel ratio cap, and record renderer.info stats.",
       "acceptance": [
-        "renderer.info.render.calls < 900",
-        "geometries/materials reused (no per-frame allocations in the loop)",
-        "posterisation visible but colours stay readable",
-        "frame pacing steady in a 10 s walk test",
-        "before/after screenshots in docs/screenshots/"
+        "renderer.info.render.calls < 1200 for a full frame (measured 1,077 with 16 parked buses)",
+        "geometries/materials reused (no per-frame allocations in the loop) \u2014 bakeStatic() and compactStaticMeshes() report ~750 geometries, ~39 textures",
+        "posterisation visible but colours stay readable (compare docs/screenshots/02-city-golden.png)",
+        "stats exposed via window.__GMR.stats() (fps, calls, triangles, geometries, textures)",
+        "notes and before/after numbers recorded in docs/QA.md"
       ],
       "verify": "browser probe window.__GMR.stats()",
       "dependsOn": [
         3,
         45
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": 50,

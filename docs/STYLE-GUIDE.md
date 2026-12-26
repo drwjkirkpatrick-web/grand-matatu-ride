@@ -1,0 +1,100 @@
+# Grand Matatu Ride — style guide
+
+The look is **GTA VI sunset**: deep purple night, a sky that runs amber → hot pink → violet, neon cyan and coast teal as the cool counterpoint. On top of that sits a **slight posterisation** — the 3D image is quantised softly, saturated a little, warmed in the highlights and cooled in the shadows, then vignetted.
+
+Everything is drawn in code: no downloaded models, no photo textures, no image files. If it exists in the game, a function made it.
+
+## 1. Palette tokens (`src/core/palette.js`)
+
+| Token | Hex | Where it shows up |
+|---|---|---|
+| nightDeep | `#120826` | page background, deepest shadows |
+| nightPurple | `#1B0F38` | UI panels, ink on light badges, night sky top |
+| duskBlue | `#4C5FCA` | midday sky top, Kencom House, rare rarity |
+| orchid | `#813DBB` | night sky bottom, epic rarity, murals |
+| magenta | `#CC46A0` | billboards, Dere wa Disco, accents |
+| magentaHot | `#DB35BB` | golden-hour sky middle band |
+| hotPink | `#FF4FA0` | primary accent, hero canopy, mythic rarity |
+| coral | `#F76685` | warnings, theatre, gradient mid-stop |
+| flamingo | `#FC94AF` | morning sky, smoke puffs, night-only hint text |
+| tangerine | `#FF885F` | Kudu Express, terminus roof, poster accents |
+| sunsetOrange | `#FF7A59` | orange rarity trim, skyline gradient |
+| amber | `#FFA948` | golden-hour horizon, legendary rarity, borders |
+| sunsetYellow | `#FFD36E` | sun disc, wallet chip, prompts, gold trim |
+| neonCyan | `#00E5FF` | stage chips, cool neon, cyan rarity accents |
+| coastTeal | `#19C3C0` | uncommon rarity, Green Machine, KICC lawn |
+| lagoon | `#12C2C4` | Coastliner, Genge Ambassador |
+| cream | `#FFF1DC` | text, road markings, kerbs, bus trim |
+| ink | `#14092B` | outlines, shadows, text stroke |
+| asphalt | `#241E3D` | roads |
+| concrete | `#3D3558` | kiosks, parapets |
+
+**Rarity colours** (badges, sticker frames, minimap blips): common `#A9B6C9`, uncommon `#19C3C0`, rare `#4C5FCA`, epic `#813DBB`, legendary `#FFA948`, mythic `#FF4FA0`. Ink on the badge is nightPurple except rare/epic which use cream.
+
+## 2. The grade (`src/render/postfx.js`)
+
+`RenderPass → OutputPass (ACES tone map + sRGB) → GradeShader → screen`
+
+| Uniform | Default | Effect |
+|---|---|---|
+| `levels` | 11 | colour bands per channel — "slight", never poster-thick |
+| `posterMix` | 0.72 | how hard the quantise pulls (4×4 Bayer dither avoids banding) |
+| `saturation` | 1.10 | a small pop |
+| `contrast` | 1.03 | gentle |
+| `vignette` | 0.26 | soft dark corners |
+| `shadowTint` | cool blue-green | split-tones the darks |
+| `highlightTint` | warm amber | split-tones the lights |
+
+**Why the pass runs after `OutputPass`:** contrast around 0.5 on linear-space values crushes every dark pixel (sRGB 0.25 ≈ linear 0.05 → negative). The grade works in display space; the CPU twin `gradePixel()` in the same file matches its maths for unit tests.
+
+## 3. Surfaces & light
+
+- **Toon shading** — `MeshToonMaterial` with a 4-band gradient map (`toonGradient()`), so every curved/lit surface steps between shadow, mid, light and highlight. Shared materials are cached by key (`toonMat`, `basicMat`, `glassMat`, `glowMat`).
+- **Fill light** per clock phase (`FILL` in `world.js`): hemi 1.0–1.15, ambient 0.34–0.38 by day, 0.78/0.38 at night. Shadowed pavement stays purple, never black.
+- **Sun** is directional with a 2048 shadow map covering ±110 m. Golden hour: low in the west `(-130, 95, 60)`; midday overhead; night: a cool moon key.
+- **Sky** is a three-stop shader dome (bottom → mid → top) using each phase's `skyTop/skyMid/skyBottom`, plus a warm horizon band, sun/moon discs, 420 stars, nine flat cloud clusters and the Ngong Hills silhouette to the south-west.
+
+## 4. Typography
+
+- Display: `"Arial Black", "Trebuchet MS", Impact, "DejaVu Sans", sans-serif` — uppercase, tight leading, gradient fills for logos/headers.
+- Body: `"Trebuchet MS", "Segoe UI", system-ui, sans-serif`.
+- Slogans/blurbs in the UI: Georgia italic (a handwritten-sign feel).
+- In-canvas signage: heavy display faces with a dark stroke (`label()` in `textures.js`), cream on ink or ink on cream, never thin weights.
+
+## 5. The matatu model grammar (`src/render/matatu.js`)
+
+- **Size**: 5.2 m long × 2.0 m wide × 2.34 m tall (plus roof clutter). Forward is **+Z**; the **sliding side door is on +X**, the kerb side — Kenya drives on the left.
+- **Body**: rounded lower body in the matatu's `body` colour, a dark glass window band (front-side only, so the interior view can see out), painted body pillars, rounded roof with an accent stripe, short bonnet, grille, bumper, mirrors.
+- **Livery**: per-matatu 1024×192 canvas on each flank — base colour, sweeping accent band, neon under-sweep, a procedural **mural motif** in a roundel, the name in heavy caps with an ink stroke, the slogan, a route pill (`111 · NGONG`) and a `14 SEATER · NAIROBI` badge. Tailgate canvas carries the slogan window, name and route.
+- **Destination board**: 512×128 amber-on-ink plate above the windscreen.
+- **Door**: an accent-coloured panel with a window, chrome handle and optional neon/gold frame; it slides 1.05 m backwards when opened (`setDoorOpen(group, t)`).
+- **Wheels**: four 0.36 m wheels with trim-coloured hubcaps (gold on legendaries, chrome when the decor says so).
+- **Lights**: two animated LED strips per flank (roof line + window line) in `glow` / `glow2`, a front glow bar, headlight halos, tail-light bars and a brake strip. `updateMatatu()` pulses them.
+- **Decor keys**: `roofLuggage`, `bullBar`, `curtains`, `tassels`, `spoiler`, `chromeRims`, `goldTrim`, `discoBall`, `neonTubes`.
+- **FX keys**: `underglow`, `ghost` (opacity 0.62, emissive ice), `sparkle` (46 additive points), `smoke` (4 drifting puffs), `goldShimmer`, `rainbow` (HSL cycle on LED materials).
+- **Interior** (`matatuInterior.js`): floor, sills, pillars, ceiling, 14 seats (2 front + 4 rows of 3) in the matatu's seat fabric, chrome overhead rails and poles, hanging tassels, three LED ceiling strips, a `MATATU TV` equaliser screen, subwoofers, dashboard, steering wheel and instrument glow, the **dere** (driver) with cap and the **makanga** (conductor) standing in the aisle. The rider sits in the **front passenger seat**, camera at `(0.52, 1.61, 1.74)`, looking through the windscreen.
+
+### Rarity treatment
+
+| Tier | Frame / trims | Typical decor |
+|---|---|---|
+| Common | standard | roof luggage, tassels, bull bar |
+| Uncommon | neon door frame (some) | neon tubes, chrome rims, tassels |
+| Rare | neon tubes + underglow | spoiler, smoke, sparkle |
+| Epic | rainbow-capable LEDs, disco ball or flames | underglow + sparkle/smoke |
+| Legendary | gold trim, gold rims, shimmer/ghost | extra neon, tassels, spoilers |
+| Mythic | gold trim + rainbow LED cycle + sparkles | everything |
+
+## 6. City grammar
+
+- **Roads**: ring road at ±76 m, Tom Mboya St at x=0, City Hall Way at z=0, 12 m wide, dashed centre lines, zebra crossings, a painted mini-roundabout (island 4.5 m, ring to 8.5 m) with a jacaranda garden.
+- **Blocks**: four raised slabs (64×64 m, 0.12 m high) with cream kerbs; 25 deterministic shop-house lots (9–12.6 m wide, 3–7 floors) whose street face is painted on a 256×512 canvas (shopfront, sign band, windows — some lit — balconies on variants 2/5/7), with 3D awning, sign plate, parapet, water tank and ACs.
+- **Landmarks**: KICC (78 m, cylinder + cone + spire), Hilton (stepped cream tower, rooftop HILTON sign), Kencom House (clock, fins, arcade, KENCOM HOUSE sign), Jeevanjee Gardens (walls with gates, paths, fountain, 9 trees), Kenya National Theatre (colonnade + marquee), Khoja Mosque (green dome, two minarets, pointed arch), Country Bus terminus (steel truss shed, 6 bays, clock).
+- **Street**: ~30 streetlights (dark by day, warm at night with halos), 8 traffic lights, bollards, bins, benches, hydrants, signposts; eight stage kits (name board with real route numbers, sacco board, shelter, bench, queue rails, flag) plus the hero Kencom canopy; 19 commerce pitches (kiosks, hawker tables with umbrellas, mango cart, maize stand, newspaper stand, charging kiosk, shoe-shine); 9 murals (10 designs) on landmark walls and hoardings; 6 street-name blades; 4 billboards.
+- **Life**: 9 ambient vehicles circulating the ring road (plain white/yellow matatus, city bus, cars, boda-bodas, lorry) + 4 parked; 19 pedestrians (walk cycles, stage crowds, bob and sway); 20 backdrop blocks.
+
+## 7. Interface
+
+- **HUD**: sunset-gradient wordmark, cyan stage chip, yellow clock chip, wallet chip, pink/amber book chip, minimap card (bottom-left, amber frame), yellow-keyed prompt pill, ride progress bar, sticker toast and a compact hint line.
+- **Collector's Book**: amber-bordered card on a purple radial gradient, gradient title, animated progress bar, six rarity pills, filter chips, 24 sticker slots (or dashed locked slots showing only rarity + home stage + "After dark" hint), detail panel, print sheet.
+- **Stickers**: 300×360 viewBox, 28-lobe scalloped die-cut shape in the rarity colour, dark gradient field with seat-colour stripes, rarity ribbon, monogram disc, two-line name, route pill, mini matatu illustration, italic slogan, five palette chips and a PROOF OF RIDE ribbon with date and ride count.

@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { toonMat, basicMat, glassMat } from '../materials.js';
 import { PALETTE } from '../../core/palette.js';
 import { CITY } from '../../data/city.js';
+import { bakeStatic } from '../utils.js';
 
 function wheel(r = 0.34) {
   const w = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.22, 12), toonMat('#150D24'));
@@ -127,6 +128,7 @@ export function buildTraffic() {
   for (const s of specs) {
     const v = s.make();
     v.userData.speed = s.speed;
+    bakeStatic(v, { skip: (o) => (o.parent && o.parent.userData && o.parent.userData.wheels && o.parent.userData.wheels.includes(o)) || (o.userData && o.userData.isWheel) });
     group.add(v);
     movers.push({ obj: v, t: s.t, speed: s.speed });
   }
@@ -141,6 +143,7 @@ export function buildTraffic() {
   for (const p of parked) {
     p.obj.position.set(p.x, p.y, p.z);
     p.obj.rotation.y = p.rotY;
+    bakeStatic(p.obj, { skip: (o) => o.parent && o.parent.userData && o.parent.userData.wheels && o.parent.userData.wheels.includes(o) });
     group.add(p.obj);
   }
 

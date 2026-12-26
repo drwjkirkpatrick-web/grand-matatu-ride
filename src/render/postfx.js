@@ -9,13 +9,13 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 export const GRADE_DEFAULTS = Object.freeze({
-  levels: 10.0,       // bands per channel — "slight" posterisation
-  posterMix: 0.82,
-  saturation: 1.14,
-  contrast: 1.06,
-  vignette: 0.32,
-  shadowTint: [0.0, 0.16, 0.2],
-  highlightTint: [0.1, 0.04, -0.02],
+  levels: 11.0,       // bands per channel — "slight" posterisation
+  posterMix: 0.72,
+  saturation: 1.1,
+  contrast: 1.03,
+  vignette: 0.26,
+  shadowTint: [0.0, 0.05, 0.08],
+  highlightTint: [0.05, 0.02, -0.01],
 });
 
 function clamp01(v) { return Math.max(0, Math.min(1, v)); }
@@ -82,9 +82,9 @@ void main() {
   col = (col - 0.5) * contrast + 0.5;
   float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
   col = mix(vec3(lum), col, saturation);
-  // split tone: teal in the shadows, amber in the lights
+  // split tone: cool shadows, warm highlights (display-space strengths)
   float l = clamp(lum, 0.0, 1.0);
-  col += shadowTint * pow(1.0 - l, 2.0) * 0.12 + highlightTint * pow(l, 2.0) * 0.18;
+  col += shadowTint * pow(1.0 - l, 2.0) * 0.9 + highlightTint * pow(l, 2.0) * 1.4;
   col = clamp(col, 0.0, 1.0);
   // soft posterise with ordered dither
   float d = (bayer4(gl_FragCoord.xy) - 0.5) / levels;
@@ -117,8 +117,11 @@ export function createComposer(renderer, scene, camera) {
   const composer = new EffectComposer(renderer);
   composer.setPixelRatio(renderer.getPixelRatio());
   composer.addPass(new RenderPass(scene, camera));
+  // OutputPass does tone mapping + sRGB encoding; the grade pass runs AFTER it so its
+  // contrast/posterise maths happens in display (perceptual) space, not linear space —
+  // doing contrast around 0.5 on linear values crushes every shadow to black.
+  composer.addPass(new OutputPass());
   const grade = new ShaderPass(GradeShader);
   composer.addPass(grade);
-  composer.addPass(new OutputPass());
   return { composer, gradePass: grade };
 }

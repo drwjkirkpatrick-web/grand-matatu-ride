@@ -11,7 +11,8 @@ export function createRenderer(canvas) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.info.autoReset = false; // main.js resets once per frame so stats() sees the whole composer
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#2B1055');

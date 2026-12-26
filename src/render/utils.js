@@ -1,6 +1,7 @@
 // Tiny rendering helpers: instancing and a deterministic set of sidewalk points.
 
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CITY } from '../data/city.js';
 
 export function instanced(geometry, material, items, { castShadow = false, receiveShadow = false } = {}) {
@@ -40,6 +41,48 @@ export function kerbPoints(spacing = 16, inset = 1.1) {
     }
   }
   return pts;
+}
+
+// Merge every static, single-material mesh under `root` into one mesh per material.
+// Big draw-call win for trees, street furniture, stages, murals, buildings and skyline.
+// Meshes with material arrays, or rejected by `skip`, are left alone; animated parts
+// (lamps that switch colour, smoke puffs) must be skipped by the caller.
+export function bakeStatic(root, { skip = null } = {}) {
+  root.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const byMat = new Map();
+  root.traverse((o) => {
+    if (!o.isMesh || o.isInstancedMesh || o.isPoints) return;
+    const mat = o.material;
+    if (!mat || Array.isArray(mat)) return;
+    if (skip && skip(o)) return;
+    if (!byMat.has(mat)) byMat.set(mat, []);
+    byMat.get(mat).push(o);
+  });
+  for (const [mat, meshes] of byMat) {
+    if (meshes.length < 2) continue;
+    const geos = [];
+    let ok = true;
+    for (const m of meshes) {
+      const mtx = new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld);
+      let g = m.geometry.clone().applyMatrix4(mtx);
+      if (g.index) { const ng = g.toNonIndexed(); g.dispose(); g = ng; }
+      if (!g.attributes.position || !g.attributes.normal || !g.attributes.uv) { ok = false; g.dispose(); break; }
+      geos.push(g);
+    }
+    if (!ok) { geos.forEach((g) => g.dispose()); continue; }
+    let merged = null;
+    try { merged = mergeGeometries(geos, false); } catch { merged = null; }
+    geos.forEach((g) => g.dispose());
+    if (!merged) continue;
+    for (const m of meshes) m.parent.remove(m);
+    const mesh = new THREE.Mesh(merged, mat);
+    mesh.castShadow = !mat.transparent;
+    mesh.receiveShadow = !mat.transparent;
+    mesh.name = 'baked';
+    root.add(mesh);
+  }
+  return root;
 }
 
 export function disposeGroup(group) {

@@ -6,6 +6,7 @@ import { toonMat } from '../materials.js';
 import { PALETTE } from '../../core/palette.js';
 import { makeRng } from '../../core/rng.js';
 import { CITY } from '../../data/city.js';
+import { STAGES } from '../../data/stages.js';
 
 export const TREE_KINDS = ['jacaranda', 'palm', 'flame', 'round'];
 
@@ -103,5 +104,13 @@ export function treeSpots() {
       if (rng.chance(0.6)) spots.push({ x: x1, z: z + rng.range(-2, 2), kind: kinds[i++ % kinds.length] });
     }
   }
-  return spots;
+  // keep trees clear of stage signs, the spawn spot and queue areas
+  const keepClear = [
+    ...STAGES.map((s) => ({ x: s.pos.x, z: s.pos.z, r: 7.5 })),
+    ...STAGES.map((s) => ({ x: s.bay.x, z: s.bay.z, r: 5 })),
+    { x: -45.5, z: 9.4, r: 8 },
+    { x: -22, z: 12.7, r: 5 },
+    { x: 56, z: -12.7, r: 5 },
+  ];
+  return spots.filter((p) => keepClear.every((c) => Math.hypot(c.x - p.x, c.z - p.z) > c.r));
 }

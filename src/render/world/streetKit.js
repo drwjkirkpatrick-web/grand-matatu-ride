@@ -11,6 +11,19 @@ import { makeRng } from '../../core/rng.js';
 
 const EDGE_DIR = { n: { x: 0, z: -1 }, s: { x: 0, z: 1 }, w: { x: -1, z: 0 }, e: { x: 1, z: 0 } };
 
+// One lamp material and one halo material for the whole city, so lights can be switched
+// on and off in one place and all lamp heads can bake into a single mesh.
+export const LAMP_DAY = '#6B6488';
+export const LAMP_NIGHT = '#FFE9B8';
+let LAMP_MAT = null, HALO_MAT = null;
+function lampMaterials() {
+  if (!LAMP_MAT) {
+    LAMP_MAT = basicMat(LAMP_DAY);
+    HALO_MAT = glowMat('#FFD36E', 0.0);
+  }
+  return { lamp: LAMP_MAT, halo: HALO_MAT };
+}
+
 export function buildStreetlight(rotY) {
   const g = new THREE.Group();
   g.name = 'prop:streetlight';
@@ -23,11 +36,12 @@ export function buildStreetlight(rotY) {
   arm.position.set(0, 6.1, 0.75);
   arm.rotation.x = -0.12;
   g.add(arm);
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.7), basicMat('#6B6488', { unique: true }));
+  const lm = lampMaterials();
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.7), lm.lamp);
   head.position.set(0, 5.95, 1.5);
   head.name = 'lamp-head';
   g.add(head);
-  const halo = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), glowMat('#FFD36E', 0.0));
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), lm.halo);
   halo.rotation.x = -Math.PI / 2;
   halo.position.set(0, 5.86, 1.5);
   halo.name = 'lamp-halo';
@@ -40,7 +54,9 @@ export function buildTrafficLight() {
   const g = new THREE.Group();
   g.name = 'prop:trafficlight';
   const poleMat = toonMat('#2A2144');
-  g.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 4.6, 8), poleMat), { position: new THREE.Vector3(0, 2.3, 0) }));
+  const tlPole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 4.6, 8), poleMat);
+  tlPole.position.y = 2.3;
+  g.add(tlPole);
   const housing = new THREE.Mesh(new THREE.BoxGeometry(0.36, 1.0, 0.32), toonMat('#14092B'));
   housing.position.set(0, 4.4, 0.18);
   g.add(housing);
@@ -171,18 +187,8 @@ export function buildStreetFurniture() {
 
 // Night switch for streetlights: bright warm lamps + ground halos, or dark glass by day.
 export function setStreetLights(group, on) {
-  for (const mat of group.userData.lampMats || []) {
-    if (mat.userData.isHalo || mat.type === 'MeshBasicMaterial' && mat.opacity !== undefined && mat.opacity < 1) {
-      // halo planes are handled by opacity
-    }
-  }
-  group.traverse((o) => {
-    if (o.name === 'lamp-head') {
-      o.material.color.set(on ? '#FFE9B8' : '#6B6488');
-    }
-    if (o.name === 'lamp-halo') {
-      o.material.opacity = on ? 0.35 : 0.0;
-      o.visible = on;
-    }
-  });
+  const lm = lampMaterials();
+  lm.lamp.color.set(on ? LAMP_NIGHT : LAMP_DAY);
+  lm.halo.opacity = on ? 0.32 : 0.0;
+  void group;
 }

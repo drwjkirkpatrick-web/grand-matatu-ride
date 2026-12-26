@@ -3,7 +3,7 @@
 // second slot) a "visitor" from anywhere in the city can fill in. Day/night windows
 // keep the legendary and mythic matatus strictly for the night.
 
-import { MATATUS } from '../data/matatus.js';
+import { MATATUS, MATATU_BY_ID } from '../data/matatus.js';
 import { STAGES } from '../data/stages.js';
 import { makeRng } from '../core/rng.js';
 import { phaseForHour } from '../core/clock.js';
@@ -64,6 +64,20 @@ export function rollStageSpawns(seed, hour, { slotsPerStage = SLOTS_PER_STAGE } 
       if (!pick) continue;
       used.add(pick.id);
       spawns.push({ stageId: stage.id, slot, matatuId: pick.id, visitor });
+    }
+  }
+  // At night, at least one of the four night-only matatus is always out somewhere.
+  if (phase === 'night' && !spawns.some((s) => MATATU_BY_ID[s.matatuId].spawnWindow === 'night')) {
+    const nightOnly = eligible.filter((m) => m.spawnWindow === 'night');
+    const candidates = spawns.filter((s) => {
+      const usedAtStage = spawns.filter((x) => x.stageId === s.stageId).map((x) => x.matatuId);
+      return nightOnly.some((m) => !usedAtStage.includes(m.id));
+    });
+    if (candidates.length) {
+      const target = rng.pick(candidates);
+      const usedAtStage = spawns.filter((x) => x.stageId === target.stageId).map((x) => x.matatuId);
+      const pick = rng.weightedPick(nightOnly.filter((m) => !usedAtStage.includes(m.id)), (m) => weightOf(m));
+      if (pick) target.matatuId = pick.id;
     }
   }
   return spawns;

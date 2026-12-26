@@ -71,7 +71,7 @@ export function buildPeople() {
   const walkers = [];
 
   PATHS.forEach((path, pi) => {
-    const n = pi < 4 ? 2 : 2;
+    const n = 1;
     for (let i = 0; i < n; i++) {
       const p = makePerson(rng);
       group.add(p);
@@ -87,7 +87,7 @@ export function buildPeople() {
     const len = Math.hypot(away.x, away.z) || 1;
     const ax = away.x / len, az = away.z / len;
     const side = { x: -az, z: ax };
-    const count = stage.id === 'kencom' ? 5 : 2;
+    const count = stage.id === 'kencom' ? 4 : 1;
     for (let i = 0; i < count; i++) {
       const p = makePerson(rng);
       const along = (i - (count - 1) / 2) * 1.1;
