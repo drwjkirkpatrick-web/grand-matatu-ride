@@ -1,0 +1,1058 @@
+{
+  "project": "Grand Matatu Ride",
+  "version": 1,
+  "count": 50,
+  "modelCount": 27,
+  "prompts": [
+    {
+      "id": 1,
+      "title": "Repo scaffold & toolchain",
+      "kind": "system",
+      "summary": "Vite + Three.js + Vitest project that builds and serves the game.",
+      "build": "Create package.json (vite, three, vitest), vite.config.js, index.html shell with a #app canvas + #ui root, src/main.js boot marker, .gitignore, LICENSE, and npm scripts dev/build/preview/test.",
+      "acceptance": [
+        "npm install completes with no errors",
+        "npm test runs and at least one baseline test passes",
+        "npm run build writes dist/index.html and a hashed JS bundle",
+        "index.html loads src/main.js as an ES module"
+      ],
+      "verify": "npm test && npm run build",
+      "dependsOn": [],
+      "status": "planned"
+    },
+    {
+      "id": 2,
+      "title": "GTA VI palette & colour utilities",
+      "kind": "system",
+      "summary": "The sunset/neon palette and colour math every model and UI element shares.",
+      "build": "src/core/palette.js: named tokens (nightPurple #1B0F38, duskBlue #4C5FCA, orchid #813DBB, magenta #CC46A0, hotPink #FF4FA0, coral #F76685, tangerine #FF885F, amber #FFA948, sunsetYellow #FFD36E, neonCyan #00E5FF, coastTeal #19C3C0, cream #FFF1DC ...), rarity colours, hex\u2192rgb/hsl, mix, lighten, luminance/contrast, and posterizeColour(rgb, levels).",
+      "acceptance": [
+        "every palette token is a valid 6-digit hex",
+        "all 6 rarity tiers have a distinct colour",
+        "posterizeColour snaps channels to N levels deterministically",
+        "mix(a,b,0)=a and mix(a,b,1)=b",
+        "cream text on nightPurple passes WCAG AA contrast (>=4.5)"
+      ],
+      "verify": "npm test -- tests/palette.test.js",
+      "dependsOn": [
+        1
+      ],
+      "status": "planned"
+    },
+    {
+      "id": 3,
+      "title": "Posterisation & GTA grade post-process",
+      "kind": "render",
+      "summary": "Slight posterisation with sunset split-toning, saturation pop and vignette.",
+      "build": "src/render/postfx.js: EffectComposer + RenderPass + custom ShaderPass (quantise colour to ~10 levels with 4\u00d74 Bayer dither, +saturation, warm highlights, teal shadows, vignette) + OutputPass. Pure grade math exported for tests.",
+      "acceptance": [
+        "grade pixel output is deterministic for fixed inputs",
+        "posterisation strength is subtle (levels >= 8) yet visible in screenshots",
+        "no black frame / shader compile error in the browser console",
+        "resize keeps the canvas full-window"
+      ],
+      "verify": "npm test -- tests/palette.test.js && browser screenshot",
+      "dependsOn": [
+        1,
+        2
+      ],
+      "status": "planned"
+    },
+    {
+      "id": 4,
+      "title": "Game state, wallet, save & load",
+      "kind": "system",
+      "summary": "Versioned save with wallet, ridden records, stats and settings in localStorage.",
+      "build": "src/core/state.js: createInitialState(), serialize/deserialize with version migration, storage adapter (injectable for tests), addMoney/spend helpers, recordRide(), resetCollection().",
+      "acceptance": [
+        "round-trip save\u2192load reproduces state exactly",
+        "corrupt or missing save returns a fresh state without throwing",
+        "spend() refuses to go negative and returns false when broke",
+        "recordRide() increments count, keeps firstRideAt, appends fare/route history",
+        "save carries a schema version"
+      ],
+      "verify": "npm test -- tests/state.test.js",
+      "dependsOn": [
+        1
+      ],
+      "status": "planned"
+    },
+    {
+      "id": 5,
+      "title": "Seeded RNG & Nairobi clock",
+      "kind": "system",
+      "summary": "Deterministic randomness plus the golden-hour \u2192 night clock.",
+      "build": "src/core/rng.js (string hash + mulberry32, pick, weightedPick, shuffle) and src/core/clock.js (phase boundaries: morning, midday, golden, night; formatClock; sky config per phase; advance(hours)).",
+      "acceptance": [
+        "same seed produces the same sequence",
+        "weightedPick respects weights (statistical check over 2000 draws)",
+        "hour\u2192phase boundaries exact at 06/11/17/20",
+        "clock wraps past 24h",
+        "every phase has a sky/tint config"
+      ],
+      "verify": "npm test -- tests/rng.test.js",
+      "dependsOn": [
+        1
+      ],
+      "status": "planned"
+    },
+    {
+      "id": 6,
+      "title": "Player walk controller, orbit camera & collision",
+      "kind": "game",
+      "summary": "Third-person walking around Nairobi with solid collisions.",
+      "build": "src/game/player.js pure stepPlayer() (yaw-relative WASD, sprint, dt clamp, AABB push-out against solids, world bounds) and src/render/player.js (low-poly rider mesh, drag-to-orbit camera, walk bob, shadow).",
+      "acceptance": [
+        "stepPlayer moves at walk 4 m/s and sprint 6.5 m/s",
+        "camera-yaw input rotates movement direction",
+        "player cannot enter any solid AABB or leave world bounds",
+        "diagonal input is normalised (no speed boost)",
+        "browser: WASD walks, drag orbits, no jitter"
+      ],
+      "verify": "npm test -- tests/player.test.js && browser check",
+      "dependsOn": [
+        1,
+        5
+      ],
+      "status": "planned"
+    },
+    {
+      "id": 7,
+      "title": "Matatu catalog: 24 custom matatus",
+      "kind": "data",
+      "summary": "The collection: 24 named matatus across six rarity tiers.",
+      "build": "src/data/matatus.js with 24 entries: id, name, rarity (common 6, uncommon 5, rare 5, epic 4, legendary 3, mythic 1), routeNo, destination, stageId, fare, slogan, motif, body/accent/trim/glow colours, seatPattern, seat colours, decor keys, spawnWindow (day/night/any), weight.",
+      "acceptance": [
+        "exactly 24 entries with unique kebab-case ids",
+        "rarity distribution is 6/5/5/4/3/1",
+        "every stageId exists in the stage table (prompt 8)",
+        "every colour is a palette token or valid hex",
+        "every matatu has a distinct name and slogan",
+        "at least one night-only legendary and one night-only mythic"
+      ],
+      "verify": "npm test -- tests/catalog.test.js",
+      "dependsOn": [
+        1,
+        2
+      ],
+      "status": "planned"
+    },
+    {
+      "id": 8,
+      "title": "Nairobi stages & left-lane route loops",
+      "kind": "data",
+      "summary": "Eight real Nairobi stages and the loops matatus drive from them.",
+      "build": "src/data/stages.js: Kencom, Railways, Odeon/Latema, Khoja, Tom Mboya (Archives), Ngara, Country Bus, Ambassadeur with positions on the road grid, route lists and matatu pools. src/data/routes.js: closed waypoint loops on left-hand lanes (Kenya drives on the left) with length/duration helpers.",
+      "acceptance": [
+        "8 stages, all inside the world bounds, all distinct",
+        "every stage lists >=1 real route number and >=1 catalog matatu",
+        "every loop is closed (first == last), has >= 8 waypoints and 150\u2013700 m length",
+        "loops stay on the road grid (|x| or |z| within 5.5 of a road centreline, or inside the roundabout ring)",
+        "loopDuration() agrees with length / speed"
+      ],
+      "verify": "npm test -- tests/stages.test.js",
+      "dependsOn": [
+        5,
+        7
+      ],
+      "status": "planned"
+    },
+    {
+      "id": 9,
+      "title": "Spawn director: rarity, time & stage rules",
+      "kind": "system",
+      "summary": "Which matatus wait at which stage, weighted by rarity and time of day.",
+      "build": "src/game/spawn.js: slots per stage, candidate pool filtered by phase (legendary/mythic night-only), rarity weights, visiting fallback, deterministic rollStageSpawns(seed, phase, hour) with one matatu never filling two slots.",
+      "acceptance": [
+        "same seed + phase \u2192 identical spawns",
+        "across 2000 seeded night rolls all 24 matatus appear",
+        "day rolls never include legendary or mythic entries",
+        "mythic share is under 2% of night draws",
+        "no duplicate matatu in the same stage's slots",
+        "a stage with no eligible pool falls back instead of returning empty"
+      ],
+      "verify": "npm test -- tests/spawn.test.js",
+      "dependsOn": [
+        5,
+        7,
+        8
+      ],
+      "status": "planned"
+    },
+    {
+      "id": 10,
+      "title": "MODEL \u00b7 Matatu body builder",
+      "kind": "model",
+      "summary": "The 14-seater custom matatu: body, sliding side door, wheels, rack, destination board.",
+      "build": "src/render/matatu.js: buildMatatu(def, ctx) returns a THREE.Group (forward +Z, kerb-side sliding door on +X) with named parts: body, roof, windowBand, windshield, sideDoor (+ pane, handle), wheels \u00d74, bumpers, headlights, tailLights, mirrors, destinationBoard texture (routeNo + destination), roofRack, plate. Door slides open via setDoorOpen(0..1).",
+      "acceptance": [
+        "bounding box is 5.2 m long \u00d7 2.0 m wide \u00d7 ~2.4 m tall on the ground plane",
+        "a sliding side door part exists on the left/kerb side and moves \u22650.8 m when opened",
+        "destination board shows the route number and destination",
+        "all 24 catalog entries build without error and with the same named part list",
+        "wheels sit on y=0 ground"
+      ],
+      "verify": "browser: window.__GMR.modelReport() + screenshot",
+      "dependsOn": [
+        2,
+        7
+      ],
+      "status": "planned",
+      "modelType": "matatu"
+    },
+    {
+      "id": 11,
+      "title": "MODEL \u00b7 Matatu livery, murals, lights & signage",
+      "kind": "model",
+      "summary": "Each matatu's hand-painted look: murals, name, slogan, coloured LEDs.",
+      "build": "src/render/matatuLivery.js + src/render/textures.js: per-def 512\u00d7256 canvas side panels (base colour, procedural mural motif, big name script, route pill), rear window slogan, bonnet stripe; emissive LED tubes at roofline and window line pulsing in def.glowColor, underglow plane, speaker boxes on the tailgate, chrome hubcaps, per-rarity trim.",
+      "acceptance": [
+        "two different matatus never share the same side-texture key",
+        "LED materials use the matatu's glowColor",
+        "rear panel shows the slogan and name",
+        "legendary/mythic get a distinct trim treatment",
+        "all 24 builds succeed; night screenshot shows glowing buses"
+      ],
+      "verify": "browser modelReport() + night screenshot",
+      "dependsOn": [
+        2,
+        10
+      ],
+      "status": "planned",
+      "modelType": "matatu"
+    },
+    {
+      "id": 12,
+      "title": "MODEL \u00b7 Ground, road network & roundabout",
+      "kind": "model",
+      "summary": "The 220 m city base: ring road, Tom Mboya St, City Hall Way, a roundabout, kerbs, crossings, potholes.",
+      "build": "src/render/world/ground.js: tarmac slab, ring road (|x|/|z| = 76), cross streets x=0 (Tom Mboya St) and z=0 (City Hall Way), roundabout ring r 11\u201319 with island, dashed left-lane lines, zebra crossings, raised sidewalks, kerbs, potholes, manholes, storm drains; exports ROADS metadata for layout/tests.",
+      "acceptance": [
+        "roads form a connected graph touching all 8 stage positions",
+        "roundabout ring and island radii are 11 m and 7 m",
+        "sidewalks are raised 0.12 m with kerbs",
+        "no texture seams or z-fighting in screenshot",
+        "potholes/puddles are flat decals that do not block walking"
+      ],
+      "verify": "npm test -- tests/world.test.js && screenshot",
+      "dependsOn": [
+        2,
+        8
+      ],
+      "status": "planned",
+      "modelType": "street"
+    },
+    {
+      "id": 13,
+      "title": "MODEL \u00b7 Parcel planner & block lots",
+      "kind": "model",
+      "summary": "Lots for 25+ shop-houses placed deterministically around the four CBD blocks.",
+      "build": "src/render/world/parcels.js: four inner blocks, perimeter lots fronting each road with 1.5 m setbacks, reserved landmark plots (Kencom House, Hilton, Khoja Mosque, Theatre, Country Bus), deterministic seeded variation of width/depth/floors, exported lot list + collision boxes.",
+      "acceptance": [
+        "at least 25 buildable lots and zero overlapping footprints",
+        "every lot faces a road and leaves >=3 m sidewalk",
+        "landmark reservations are excluded from shop-house lots",
+        "same seed \u2192 identical lot list",
+        "all lots lie inside the walkable ring"
+      ],
+      "verify": "npm test -- tests/world.test.js",
+      "dependsOn": [
+        5,
+        12
+      ],
+      "status": "planned",
+      "modelType": "building"
+    },
+    {
+      "id": 14,
+      "title": "MODEL \u00b7 Shop-house building kit",
+      "kind": "model",
+      "summary": "Five-to-eight storey Nairobi blocks with shopfronts, awnings, balconies and water tanks.",
+      "build": "src/render/world/buildings.js: buildShophouse(lot, rng) \u2014 ground-floor shopfront (glass, door, awning, signboard), upper windows, balconies, ledges, roof parapet, water tank + AC units, facade colours from palette; 8 seeded variants and collision box.",
+      "acceptance": [
+        "8 distinct variants exist and are picked by seed",
+        "each building has a shopfront at street level with a readable sign",
+        "heights range 12\u201328 m across the kit",
+        "every building returns its collision AABB",
+        "screenshot shows no floating or overlapping blocks"
+      ],
+      "verify": "browser + tests/world.test.js",
+      "dependsOn": [
+        2,
+        13
+      ],
+      "status": "planned",
+      "modelType": "building"
+    },
+    {
+      "id": 15,
+      "title": "MODEL \u00b7 KICC tower landmark",
+      "kind": "model",
+      "summary": "The cylindrical Kenyatta International Convention Centre rising behind the city.",
+      "build": "src/render/world/landmarks.js: buildKICC() \u2014 25-floor cylindrical shaft with window bands, podium block, flared cone roof + helipad ring, spire; placed NE outside the ring at ~(90, -90), 78 m tall.",
+      "acceptance": [
+        "landmark registry contains 'kicc'",
+        "height is 75\u201385 m, top has cone + spire",
+        "visible from Kencom in a screenshot",
+        "no collision hole inside walkable area"
+      ],
+      "verify": "browser landmark check + screenshot",
+      "dependsOn": [
+        2,
+        12
+      ],
+      "status": "planned",
+      "modelType": "building"
+    },
+    {
+      "id": 16,
+      "title": "MODEL \u00b7 Hilton Nairobi landmark",
+      "kind": "model",
+      "summary": "Curved stepped hotel tower with canopy and rooftop sign.",
+      "build": "src/render/world/landmarks.js: buildHilton() \u2014 stepped curved tower (18 floors), entrance canopy, glass banding, rooftop 'HILTON' letters facing City Hall Way; NE block north edge.",
+      "acceptance": [
+        "registry has 'hilton'",
+        "rooftop sign reads HILTON",
+        "entrance canopy + columns exist",
+        "shadowed facade still readable at golden hour"
+      ],
+      "verify": "browser landmark check + screenshot",
+      "dependsOn": [
+        2,
+        14
+      ],
+      "status": "planned",
+      "modelType": "building"
+    },
+    {
+      "id": 17,
+      "title": "MODEL \u00b7 Kencom House landmark",
+      "kind": "model",
+      "summary": "The office block that gives Kencom stage its name, with clock and big sign.",
+      "build": "src/render/world/landmarks.js: buildKencomHouse() \u2014 9-storey office slab on the SW block's north edge, vertical fins, clock face, 'KENCOM HOUSE' roof sign, arcade at ground level facing the stage.",
+      "acceptance": [
+        "registry has 'kencomHouse'",
+        "roof sign reads KENCOM HOUSE",
+        "clock hands are present",
+        "faces Tom Mboya / City Hall Way corner"
+      ],
+      "verify": "browser landmark check + screenshot",
+      "dependsOn": [
+        2,
+        14
+      ],
+      "status": "planned",
+      "modelType": "building"
+    },
+    {
+      "id": 18,
+      "title": "MODEL \u00b7 Jeevanjee Gardens landmark",
+      "kind": "model",
+      "summary": "Walled green garden with fountain, paths, jacarandas and benches.",
+      "build": "src/render/world/landmarks.js: buildJeevanjee() \u2014 low stone wall with gates, lawn, criss-cross paths, centre fountain, jacaranda + palm clusters, benches; sits in the NW block interior.",
+      "acceptance": [
+        "registry has 'jeevanjee'",
+        ">= 8 trees and a fountain exist",
+        "paths cross at the fountain",
+        "walkable through the gates, not through the wall"
+      ],
+      "verify": "browser landmark check + screenshot",
+      "dependsOn": [
+        2,
+        12
+      ],
+      "status": "planned",
+      "modelType": "building"
+    },
+    {
+      "id": 19,
+      "title": "MODEL \u00b7 Kenya National Theatre landmark",
+      "kind": "model",
+      "summary": "Low colonnaded theatre with marquee and steps.",
+      "build": "src/render/world/landmarks.js: buildTheatre() \u2014 long low hall, column colonnade, shallow steps, red marquee sign 'KENYA NATIONAL THEATRE', side fly-tower; NW block.",
+      "acceptance": [
+        "registry has 'theatre'",
+        "marquee text present",
+        "colonnade has >= 6 columns",
+        "steps lead up to the entrance"
+      ],
+      "verify": "browser landmark check + screenshot",
+      "dependsOn": [
+        2,
+        14
+      ],
+      "status": "planned",
+      "modelType": "building"
+    },
+    {
+      "id": 20,
+      "title": "MODEL \u00b7 Khoja Mosque landmark",
+      "kind": "model",
+      "summary": "White mosque with minarets and a green dome near the Khoja stage.",
+      "build": "src/render/world/landmarks.js: buildKhojaMosque() \u2014 white prayer hall, arched entrance, two minarets with balconies, green dome, low boundary wall; NE block corner by the roundabout.",
+      "acceptance": [
+        "registry has 'khoja'",
+        "two minarets and one dome",
+        "entrance arch faces the roundabout",
+        "white material uses cream palette token"
+      ],
+      "verify": "browser landmark check + screenshot",
+      "dependsOn": [
+        2,
+        14
+      ],
+      "status": "planned",
+      "modelType": "building"
+    },
+    {
+      "id": 21,
+      "title": "MODEL \u00b7 Country Bus & Railway terminus",
+      "kind": "model",
+      "summary": "Open steel-truss terminus shed with bays, clock and sign.",
+      "build": "src/render/world/landmarks.js: buildTerminus() \u2014 long open shed with steel truss roof, 6 bus bays marked on the tarmac, station clock, 'COUNTRY BUS STATION' sign, ticket kiosk, low platform; SE block.",
+      "acceptance": [
+        "registry has 'terminus'",
+        "6 marked bays and a roof with trusses",
+        "sign text present",
+        "bays are large enough for a matatu model"
+      ],
+      "verify": "browser landmark check + screenshot",
+      "dependsOn": [
+        2,
+        12
+      ],
+      "status": "planned",
+      "modelType": "building"
+    },
+    {
+      "id": 22,
+      "title": "MODEL \u00b7 Street furniture A",
+      "kind": "model",
+      "summary": "Streetlights, traffic lights, bollards, bins, benches, hydrants and signposts.",
+      "build": "src/render/world/streetKit.js: builders for streetlight (lamp glows at night), trafficLight (red/amber/green, junction placement), bollard, bin, bench, hydrant, signpost, planter; deterministic instanced placement along kerbs.",
+      "acceptance": [
+        ">= 24 streetlights, >= 4 traffic lights, >= 20 bollards placed",
+        "streetlight heads become emissive at night",
+        "no prop stands in the driving lanes",
+        "builders return named groups for testing"
+      ],
+      "verify": "browser count check + night screenshot",
+      "dependsOn": [
+        2,
+        12
+      ],
+      "status": "planned",
+      "modelType": "street"
+    },
+    {
+      "id": 23,
+      "title": "MODEL \u00b7 Matatu stage kit",
+      "kind": "model",
+      "summary": "Shelters and signboards for all eight stages.",
+      "build": "src/render/world/stages3d.js: for each stage in stages.js build a shelter/canopy, stage sign board with stage name + route numbers, sacco timetable board, queue rails, stage flag, and a painted stage number on the kerb.",
+      "acceptance": [
+        "8 stage set-dressed groups exist at exact stage positions",
+        "each sign board lists the stage's route numbers",
+        "shelter roofs do not overlap any building",
+        "flag colour differs per stage"
+      ],
+      "verify": "browser stage check + screenshot",
+      "dependsOn": [
+        2,
+        8,
+        12
+      ],
+      "status": "planned",
+      "modelType": "street"
+    },
+    {
+      "id": 24,
+      "title": "MODEL \u00b7 Street commerce kit",
+      "kind": "model",
+      "summary": "Kiosks, hawker tables, umbrellas, carts and shoe-shine stools.",
+      "build": "src/render/world/commerce.js: buildKiosk (corrugated shack, hatch, sign), hawker table + umbrella, mango cart, roasted-maize stand (smoke curl), newspaper stand, phone-charging kiosk, shoe-shine stool; placed on sidewalks with collision boxes.",
+      "acceptance": [
+        ">= 10 commerce props placed",
+        "solid props register a collision box",
+        "umbrella colours come from the palette",
+        "kiosk signs carry short readable labels"
+      ],
+      "verify": "browser count check + screenshot",
+      "dependsOn": [
+        2,
+        12
+      ],
+      "status": "planned",
+      "modelType": "street"
+    },
+    {
+      "id": 25,
+      "title": "MODEL \u00b7 Murals & graffiti walls",
+      "kind": "model",
+      "summary": "Painted wall panels celebrating matatu culture.",
+      "build": "src/render/world/murals.js: canvas-textured mural panels (4\u00d72 m and 6\u00d73 m) applied to blank walls: 'NO RUSH', matatu silhouette with wings, Nairobi skyline, 'TAO', geometric sunburst, 'SHUKA'; 10 seeded designs.",
+      "acceptance": [
+        "10 distinct mural textures generated",
+        "at least 6 murals visible on walls in the CBD",
+        "murals are double-sided panels offset 2 cm from walls",
+        "no text spelling errors"
+      ],
+      "verify": "browser texture check + screenshot",
+      "dependsOn": [
+        2,
+        14
+      ],
+      "status": "planned",
+      "modelType": "street"
+    },
+    {
+      "id": 26,
+      "title": "MODEL \u00b7 Signage & billboards",
+      "kind": "model",
+      "summary": "Street name blades, shop signs, billboards and route boards.",
+      "build": "src/render/world/signage.js: street signs (TOM MBOYA ST, CITY HALL WAY, KENYATTA AVE, KENCOM WAY), billboard frames with ad panels (matatu-themed, palette-coloured), shop sign strips, hanging route boards.",
+      "acceptance": [
+        "4+ street name signs at correct road positions",
+        ">= 4 billboards on rooftops or poles",
+        "all sign textures generated at runtime with no external assets",
+        "signs legible in golden-hour screenshot"
+      ],
+      "verify": "browser check + screenshot",
+      "dependsOn": [
+        2,
+        12
+      ],
+      "status": "planned",
+      "modelType": "street"
+    },
+    {
+      "id": 27,
+      "title": "MODEL \u00b7 Trees & greenery kit",
+      "kind": "model",
+      "summary": "Jacarandas, palms, flame trees, hedges and planters.",
+      "build": "src/render/world/greenery.js: buildJacaranda (purple canopy), buildPalm, buildFlameTree (orange-red), buildHedge, buildPlanter; deterministic placement on sidewalks, Jeevanjee Gardens and the roundabout island.",
+      "acceptance": [
+        "4 tree species builders exist",
+        ">= 30 trees placed across the city",
+        "roundabout island has a planted centre",
+        "trees are instanced or share geometry for performance"
+      ],
+      "verify": "browser count check + screenshot",
+      "dependsOn": [
+        2,
+        12
+      ],
+      "status": "planned",
+      "modelType": "street"
+    },
+    {
+      "id": 28,
+      "title": "MODEL \u00b7 Matatu interior",
+      "kind": "model",
+      "summary": "The inside of a matatu: patterned seats, rails, LED ceiling, dere and makanga.",
+      "build": "src/render/matatuInterior.js: buildInterior(def) \u2014 floor, side walls, ceiling, 14 seats (2 + 4 rows of 3) with seat-pattern textures and headrests, chrome handrails and hanging tassels, LED ceiling strips in glowColor, front cab with dashboard/steering wheel/windscreen, driver (dere) and conductor (makanga) low-poly figures, subwoofers, small rear screen, side windows, SEAT anchor + CAMERA_SEAT transform.",
+      "acceptance": [
+        "exactly 14 passenger seats built",
+        "seat cushions use def's seat pattern texture",
+        "LED strips are emissive in def.glowColor",
+        "camera seat anchor places an eye at ~1.55 m looking forward",
+        "interior fits inside the exterior body (width <= 1.85 m, no poke-through)"
+      ],
+      "verify": "browser interior check + screenshot",
+      "dependsOn": [
+        2,
+        7,
+        10
+      ],
+      "status": "planned",
+      "modelType": "matatu"
+    },
+    {
+      "id": 29,
+      "title": "MODEL \u00b7 Seat fabric pattern generator",
+      "kind": "model",
+      "summary": "24 unique 'nice chairs' fabrics drawn on canvas.",
+      "build": "src/render/patterns.js: makeSeatPattern(def) \u2192 CanvasTexture; 10 pattern families (kikoi stripes, waves, leaves, chevron, checker, stars, equalizer, flames, feathers, disco tiles) rendered in the matatu's seat colours; cached by def id.",
+      "acceptance": [
+        "every catalog seatPattern maps to a generator family",
+        "all 24 generated patterns are unique",
+        "patterns repeat seamlessly (tileable edges)",
+        "seat colours come from the matatu definition"
+      ],
+      "verify": "browser texture check",
+      "dependsOn": [
+        2,
+        7
+      ],
+      "status": "planned",
+      "modelType": "matatu"
+    },
+    {
+      "id": 30,
+      "title": "MODEL \u00b7 Matatu decor variants & rarity trims",
+      "kind": "model",
+      "summary": "Roof luggage, bull bars, curtains, tassels, spoilers, chrome and gold kits.",
+      "build": "src/render/matatuDecor.js: decor builders keyed by def.decor \u2014 roofLuggage, bullBar, curtains, tassels, spoiler, chromeRims, goldTrim (legendary), discoBall, neonTubes, sunStrip banner; applied by buildMatatu per rarity.",
+      "acceptance": [
+        "each decor key maps to a builder function",
+        "legendary matatus carry gold trim and extra neon",
+        "Dere wa Disco has a disco ball",
+        "decor never blocks the side door opening path"
+      ],
+      "verify": "browser modelReport() + screenshot",
+      "dependsOn": [
+        10,
+        11
+      ],
+      "status": "planned",
+      "modelType": "matatu"
+    },
+    {
+      "id": 31,
+      "title": "MODEL \u00b7 Background traffic",
+      "kind": "model",
+      "summary": "Ambient vehicles: plain matatus, cars, boda-bodas, lorries and city buses.",
+      "build": "src/render/world/traffic.js: builders for plainMatatu (white + yellow stripe), car, bodaBoda (motorcycle with rider), lorry, cityBus; 2 loops of slow-moving ambient traffic on lanes (no collisions with player) + parked examples.",
+      "acceptance": [
+        "5 ambient vehicle types exist",
+        "ambient vehicles never share ids with the 24 collectibles",
+        "traffic follows the left lane and wraps without popping visibly",
+        ">= 8 ambient vehicles present"
+      ],
+      "verify": "browser count check + screenshot",
+      "dependsOn": [
+        2,
+        12
+      ],
+      "status": "planned",
+      "modelType": "vehicle"
+    },
+    {
+      "id": 32,
+      "title": "MODEL \u00b7 Pedestrians & crowd",
+      "kind": "model",
+      "summary": "Low-poly Nairobians walking, waiting at stages and hailing matatus.",
+      "build": "src/render/world/people.js: buildPerson(seed) with varied skin tones, outfits, shapes; walk cycle along sidewalk waypoint paths; idle clusters at each stage; makanga hailers with caps; ~24\u201336 people total.",
+      "acceptance": [
+        "at least 6 outfit/skin combinations exist",
+        "walking people have a visible leg/arm swing animation",
+        "crowds stand on sidewalks, not in roads",
+        "each stage has at least 2 waiting people"
+      ],
+      "verify": "browser count check + screenshot",
+      "dependsOn": [
+        2,
+        12
+      ],
+      "status": "planned",
+      "modelType": "character"
+    },
+    {
+      "id": 33,
+      "title": "MODEL \u00b7 Sky, sun/moon, clouds & Ngong Hills",
+      "kind": "model",
+      "summary": "GTA VI sunset sky dome, celestial discs, clouds and distant hills.",
+      "build": "src/render/world/sky.js: gradient sky dome (3-stop sunset bands per clock phase from clock.js), sun/moon discs, flat stylised cloud clusters, distant Ngong Hills silhouette to the south-west, stars at night, matching fog and hemisphere light.",
+      "acceptance": [
+        "sky gradient changes for morning/midday/golden/night",
+        "sun and moon are separate objects with correct phase visibility",
+        "Ngong Hills silhouette exists on the horizon",
+        "stars appear only at night"
+      ],
+      "verify": "browser phase screenshots (golden + night)",
+      "dependsOn": [
+        2,
+        5
+      ],
+      "status": "planned",
+      "modelType": "environment"
+    },
+    {
+      "id": 34,
+      "title": "MODEL \u00b7 Rare & Mythic effect kits",
+      "kind": "model",
+      "summary": "Underglow, gold shimmer, smoke, sparkles, ghost translucency and rainbow pulse.",
+      "build": "src/render/matatuFx.js: attachFx(group, def) \u2014 underglow additive plane, goldShimmer, smokePuffs (animated sprites), sparkle particles, ghostGlass (translucent body + ice glow for Ghost of Ngong Road), rainbowPulse (Nairobi Star), all driven by def.fx and animated in the loop.",
+      "acceptance": [
+        "every fx key in the catalog has a builder",
+        "ghost opacity is < 0.8 and > 0.3",
+        "rainbow pulse cycles hue over time",
+        "fx can be disposed without leaking geometries"
+      ],
+      "verify": "browser night screenshot of a legendary",
+      "dependsOn": [
+        2,
+        11,
+        30
+      ],
+      "status": "planned",
+      "modelType": "matatu"
+    },
+    {
+      "id": 35,
+      "title": "MODEL \u00b7 Hero Kencom stage canopy",
+      "kind": "model",
+      "summary": "The landmark matatu stage canopy with a big route board.",
+      "build": "src/render/world/heroStage.js: curved barrel canopy on steel posts, illuminated 'KENCOM STAGE' fascia, route board listing 46K \u00b7 46Y \u00b7 7C \u00b7 111, ticket booth, benches, crowd, queue rails, flower seller; placed at the Kencom stage position.",
+      "acceptance": [
+        "hero stage group exists at Kencom",
+        "route board lists all four routes",
+        "canopy covers the queue area but not the road lane",
+        "reads clearly in the golden-hour screenshot"
+      ],
+      "verify": "browser check + screenshot",
+      "dependsOn": [
+        2,
+        8,
+        19
+      ],
+      "status": "planned",
+      "modelType": "street"
+    },
+    {
+      "id": 36,
+      "title": "MODEL \u00b7 City edge & skyline ring",
+      "kind": "model",
+      "summary": "Backdrop blocks, boundary walls and distant skyline cards that close the world.",
+      "build": "src/render/world/skyline.js: ring of low-detail backdrop buildings outside the ring road, distant skyline cards, boundary planters/barriers at the walkable limit, placement of KICC so it crowns the skyline; world bounds constant exported.",
+      "acceptance": [
+        "player cannot walk past the boundary (|x|,|z| <= 84)",
+        ">= 16 backdrop buildings around the ring",
+        "backdrop does not z-fight with ring road",
+        "KICC is visible above the NE skyline"
+      ],
+      "verify": "npm test -- tests/world.test.js + screenshot",
+      "dependsOn": [
+        2,
+        12
+      ],
+      "status": "planned",
+      "modelType": "environment"
+    },
+    {
+      "id": 37,
+      "title": "Boarding interaction & fare economy",
+      "kind": "game",
+      "summary": "Walk up to a matatu, pay the fare, get in.",
+      "build": "src/game/interaction.js: nearestMatatu(playerPos, buses, 3.5 m), fareFor(def, hour) (base fare, +20% at night, rounded to KES 10), canAfford, board() deducts fare and starts a ride; contextual prompt text.",
+      "acceptance": [
+        "interaction radius 3.5 m picks the closest matatu only",
+        "night fare is 1.2\u00d7 base rounded to 10",
+        "boarding with insufficient funds is refused with a clear message",
+        "wallet is debited exactly once per boarding",
+        "prompt names the matatu, route and fare"
+      ],
+      "verify": "npm test -- tests/economy.test.js",
+      "dependsOn": [
+        4,
+        5,
+        7,
+        9
+      ],
+      "status": "planned"
+    },
+    {
+      "id": 38,
+      "title": "Ride mode: seated POV, drive loop & alight",
+      "kind": "game",
+      "summary": "Sit inside while the matatu drives its route, then shuka and collect the sticker.",
+      "build": "src/game/ride.js state machine (IDLE \u2192 BOARDING \u2192 RIDING \u2192 ARRIVED) with elapsed time, min ride 10 s, progress; src/render/rideView.js seats the camera at CAMERA_SEAT, allows look-around and head bob, plays door close/open, moves the bus along its loop, shows SHUKA prompt, then alights at the stage and awards the sticker.",
+      "acceptance": [
+        "state machine transitions are legal and tested",
+        "bus follows its loop and returns to the stage",
+        "camera is inside the bus body at eye height 1.5\u20131.6 m",
+        "alighting before 10 s does not award a sticker",
+        "alighting after 10 s records the ride once"
+      ],
+      "verify": "npm test -- tests/ride.test.js && browser ride check",
+      "dependsOn": [
+        6,
+        8,
+        28,
+        37
+      ],
+      "status": "planned"
+    },
+    {
+      "id": 39,
+      "title": "Collector's Book UI",
+      "kind": "ui",
+      "summary": "The sticker album: 24 slots, locked silhouettes, progress, filters, detail card.",
+      "build": "src/ui/book.js: full-screen album overlay with 24 sticker slots (6\u00d74 desktop, 1\u20132 columns mobile), locked silhouette + rarity hint + where-to-find hint, unlocked sticker SVG, progress bar and per-rarity counts, filter chips (All / Found / Missing / rarity), detail panel with slogan/route/fare/times ridden, close on B/Esc/backdrop.",
+      "acceptance": [
+        "all 24 catalog entries render either locked or unlocked",
+        "locked slots never leak the name",
+        "progress text matches ridden count",
+        "filters show exactly the right subset",
+        "B opens, Esc closes, focus returns to the game"
+      ],
+      "verify": "npm test -- tests/collection.test.js + browser screenshot",
+      "dependsOn": [
+        4,
+        37
+      ],
+      "status": "planned"
+    },
+    {
+      "id": 40,
+      "title": "Sticker generator & print proof",
+      "kind": "ui",
+      "summary": "A die-cut sticker for every matatu, plus a printable book page.",
+      "build": "src/ui/sticker.js: stickerSvg(def, record) returns standalone SVG (scalloped die-cut star frame in rarity colours, matatu name, route pill, slogan, seat-pattern swatch, palette chips, PROOF OF RIDE ribbon, date, ride count). Print stylesheet hides the game and lays out the book sheet.",
+      "acceptance": [
+        "SVG is well-formed and contains name, route, slogan, 'PROOF OF RIDE'",
+        "24 stickers are pairwise distinct",
+        "rarity frame colour matches palette.rarity",
+        "record date/count render when present",
+        "print preview shows only the book sheet"
+      ],
+      "verify": "npm test -- tests/sticker.test.js",
+      "dependsOn": [
+        2,
+        7,
+        4
+      ],
+      "status": "planned"
+    },
+    {
+      "id": 41,
+      "title": "HUD & minimap",
+      "kind": "ui",
+      "summary": "Wallet, clock, collection chip, prompts, toasts and a live minimap.",
+      "build": "src/ui/hud.js + src/render/minimap.js: wordmark, stage + clock chip, KES wallet, collection progress chip (opens book), bottom interaction prompt, sticker toast, controls hints; canvas minimap with roads, roundabout, stages, bus blips in rarity colours, player arrow.",
+      "acceptance": [
+        "HUD updates wallet/clock/progress on state change",
+        "prompt hides when nothing is in range",
+        "minimap draws roads, 8 stages, bus blips, player arrow",
+        "toast shows on new sticker only",
+        "layout works at 1280\u00d7720 and 390\u00d7844"
+      ],
+      "verify": "browser HUD screenshot",
+      "dependsOn": [
+        4,
+        37,
+        39
+      ],
+      "status": "planned"
+    },
+    {
+      "id": 42,
+      "title": "Audio: synthesized matatu soundscape",
+      "kind": "system",
+      "summary": "Horn, engine, gengetone-style beat, ambience and stamp ding \u2014 all synthesized.",
+      "build": "src/audio/audio.js: WebAudio graph started on first gesture; two-tone horn, engine oscillator tied to speed, 4-bar bass/kick/hat loop during rides, street ambience, sticker stamp arpeggio, UI click; master gain + mute persistence.",
+      "acceptance": [
+        "audio context is only created after a user gesture",
+        "mute toggles master gain and persists in settings",
+        "engine pitch follows bus speed",
+        "pure note/pattern helpers are unit-tested",
+        "no console errors when audio unsupported"
+      ],
+      "verify": "browser: press M, check state + tests/palette.test.js",
+      "dependsOn": [
+        2,
+        4
+      ],
+      "status": "planned"
+    },
+    {
+      "id": 43,
+      "title": "Title, onboarding, pause & settings",
+      "kind": "ui",
+      "summary": "The GTA-style title card, how-to-play, pause menu and reset.",
+      "build": "src/ui/screens.js: title screen (big 'GRAND MATATU RIDE' wordmark over the sunset sky, subtitle 'Ride them all. Even the rare ones.', Start/Continue, How to Play), pause menu (Resume, Collector's Book, Mute, Reset collection with confirm), first-time control hints.",
+      "acceptance": [
+        "Start enters the world and hides the title",
+        "Continue appears only when a save exists",
+        "How to Play lists move/camera/interact/book controls",
+        "Reset collection requires confirmation and clears only ride records",
+        "Esc toggles pause without losing position"
+      ],
+      "verify": "browser screen screenshots",
+      "dependsOn": [
+        1,
+        4,
+        39
+      ],
+      "status": "planned"
+    },
+    {
+      "id": 44,
+      "title": "Night mode & day/night cycle",
+      "kind": "game",
+      "summary": "The city shifts from golden hour into neon night, unlocking rare matatus.",
+      "build": "src/game/time.js + hooks in renderer: clock advances during play, phase changes retint sky/fog/lights, switch on streetlights and window glow, strengthen LED/underglow, re-roll night-only legendary/mythic spawns at stages, debug key T advances 2 hours.",
+      "acceptance": [
+        "crossing 17:00\u219220:00 changes sky, fog and streetlights",
+        "night-only matatus appear only after 20:00",
+        "pressing T advances the clock and triggers re-roll when phase changes",
+        "HUD clock shows phase name",
+        "screenshots at golden hour and night both look intentionally graded"
+      ],
+      "verify": "npm test -- tests/rng.test.js + screenshots",
+      "dependsOn": [
+        5,
+        9,
+        33
+      ],
+      "status": "planned"
+    },
+    {
+      "id": 45,
+      "title": "Main world assembly",
+      "kind": "game",
+      "summary": "Wire city, landmarks, stages, buses, player, HUD and loops into one playable scene.",
+      "build": "src/main.js + src/render/world/world.js: build ground, parcels, 25+ shophouses, landmarks, street kits, sky, skyline, traffic, people; instantiate 8 stage slots of collectible matatus; collision list; spawn player at Kencom; start loop; expose window.__GMR debug API (/boardNearest/, /openBook/, /setTime/, /teleport/, /modelReport/, /state/).",
+      "acceptance": [
+        "page loads with zero console errors",
+        "all eight stages have at least one collectible matatu",
+        "player spawns on the Kencom sidewalk facing the stage",
+        "60 fps target with draw calls under 900",
+        "window.__GMR debug API present"
+      ],
+      "verify": "browser load + screenshot",
+      "dependsOn": [
+        6,
+        9,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        41
+      ],
+      "status": "planned"
+    },
+    {
+      "id": 46,
+      "title": "Route driving: follow loops, stop, open doors",
+      "kind": "game",
+      "summary": "Matatus actually drive their loops on left lanes with stops and door animation.",
+      "build": "src/render/busDriver.js: CatmullRomCurve3 loops from routes.js, speed profile (accelerate, cruise 7 m/s, slow into stops), left-lane placement from curve tangent, wheel spin, body roll, door open/close at stage, conductor call text ('TAO! SHUKA!'), bus returns to its parked pose and spawn slot re-rolls.",
+      "acceptance": [
+        "bus returns to its exact start pose after one loop",
+        "tangent orientation keeps the bus on the left lane",
+        "door is open while parked and closed while moving",
+        "wheels rotate proportionally to distance travelled",
+        "spawn slot re-rolls with a new seed after a completed ride"
+      ],
+      "verify": "browser ride loop check + tests/ride.test.js",
+      "dependsOn": [
+        8,
+        10,
+        38
+      ],
+      "status": "planned"
+    },
+    {
+      "id": 47,
+      "title": "Logic test suite",
+      "kind": "qa",
+      "summary": "Sixty-plus fast Vitest tests over every pure module.",
+      "build": "tests/*.test.js covering prompts, palette, rng/clock, state, catalog, stages/routes, spawn, economy, ride state machine, collection, sticker, world layout, player collision; scripts/verify-prompts.mjs enforces the 50-prompt / 27-model contract.",
+      "acceptance": [
+        "npm test reports >= 60 passing tests and 0 failures",
+        "tests run in under 10 s",
+        "prompt contract test asserts 50 prompts and >= 25 model prompts",
+        "no test depends on network or a browser"
+      ],
+      "verify": "npm test",
+      "dependsOn": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        13,
+        37,
+        38,
+        40
+      ],
+      "status": "planned"
+    },
+    {
+      "id": 48,
+      "title": "Browser smoke pass & screenshot evidence",
+      "kind": "qa",
+      "summary": "Prove the real game works in Chromium: load, walk, board, ride, shuka, book, night.",
+      "build": "scripts/smoke.md checklist + docs/QA.md: run the app in Chromium, capture title, golden-hour city, matatu close-up, interior ride, collector's book, night city and legendary night spawn screenshots; check console clean; record results.",
+      "acceptance": [
+        "no uncaught console errors or 404s",
+        "board\u2192ride\u2192shuka produces a sticker in the book",
+        "save survives a page reload",
+        "screenshots for all 7 states stored in docs/screenshots/",
+        "QA.md records pass/fail per step"
+      ],
+      "verify": "browser_exec screenshots + docs/QA.md",
+      "dependsOn": [
+        45,
+        46
+      ],
+      "status": "planned"
+    },
+    {
+      "id": 49,
+      "title": "Performance & visual polish",
+      "kind": "qa",
+      "summary": "Tune the look and keep the Jetson GPU comfortable.",
+      "build": "Audit geometry counts, share materials/geometries, instance streetlights/trees/people where cheap, cap texture sizes at 512, tune posterize levels/saturation/vignette, shadow map size, pixel ratio cap, and record renderer.info stats.",
+      "acceptance": [
+        "renderer.info.render.calls < 900",
+        "geometries/materials reused (no per-frame allocations in the loop)",
+        "posterisation visible but colours stay readable",
+        "frame pacing steady in a 10 s walk test",
+        "before/after screenshots in docs/screenshots/"
+      ],
+      "verify": "browser probe window.__GMR.stats()",
+      "dependsOn": [
+        3,
+        45
+      ],
+      "status": "planned"
+    },
+    {
+      "id": 50,
+      "title": "README, docs & publish",
+      "kind": "docs",
+      "summary": "Phosphorus-voice README, docs, state file, release and GitHub push.",
+      "build": "README.md (hero, badges, what you can do, how to play, the 24 matatus, the 50-prompt map, quick start, tech section), docs/ARCHITECTURE.md, docs/STYLE-GUIDE.md, docs/QA.md, final Project_state.md, git tag v0.1.0, push to origin main.",
+      "acceptance": [
+        "README quick start works from a clean clone",
+        "badges match real test count and build status",
+        "Project_state.md has no stale 'next step'",
+        "git status is clean and origin/main == HEAD",
+        "all docs referenced by README exist in the repo"
+      ],
+      "verify": "git ls-remote origin main == git rev-parse HEAD",
+      "dependsOn": [
+        47,
+        48,
+        49
+      ],
+      "status": "planned"
+    }
+  ]
+}
