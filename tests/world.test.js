@@ -47,8 +47,8 @@ describe('shop-house lots', () => {
       const a = lotAABB(l);
       expect(inAnyBlock(a), l.id).toBe(true);
       expect(Math.max(l.w, l.d)).toBeGreaterThanOrEqual(9);
-      expect(l.floors).toBeGreaterThanOrEqual(3);
-      expect(l.floors).toBeLessThanOrEqual(7);
+      expect(l.floors).toBeGreaterThanOrEqual(1);
+      expect(l.floors).toBeLessThanOrEqual(12);
       expect(l.h).toBe(l.floors * 4);
       expect(SHOP_NAMES).toContain(l.shop);
       expect(FACADE_COLORS).toContain(l.color);

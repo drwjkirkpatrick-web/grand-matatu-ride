@@ -12,29 +12,29 @@ function sampleState() {
 }
 
 describe('collector stats', () => {
-  it('empty save is 0 / 24 with every matatu missing', () => {
+  it('empty save is 0 / 32 with every matatu missing', () => {
     const st = collectionStats(createInitialState());
     expect(st.found).toBe(0);
-    expect(st.total).toBe(24);
+    expect(st.total).toBe(32);
     expect(st.percent).toBe(0);
-    expect(st.missing).toHaveLength(24);
-    expect(st.byRarity.common).toEqual({ found: 0, total: 6 });
+    expect(st.missing).toHaveLength(32);
+    expect(st.byRarity.common).toEqual({ found: 0, total: 8 });
     expect(st.byRarity.mythic).toEqual({ found: 0, total: 1 });
   });
   it('counts unique matatus, not rides', () => {
     const st = collectionStats(sampleState());
     expect(st.found).toBe(2);
-    expect(Math.round(st.percent)).toBe(8);
+    expect(Math.round(st.percent)).toBe(6);
     expect(st.byRarity.common.found).toBe(1);
     expect(st.byRarity.rare.found).toBe(1);
     expect(st.missing).not.toContain('neon-rhino');
-    expect(st.missing).toHaveLength(22);
+    expect(st.missing).toHaveLength(30);
   });
-  it('all 24 ridden gives 100 percent', () => {
+  it('all 32 ridden gives 100 percent', () => {
     const s = createInitialState();
     for (const m of MATATUS) recordRide(s, { matatuId: m.id, fare: m.fare });
     const st = collectionStats(s);
-    expect(st.found).toBe(24);
+    expect(st.found).toBe(32);
     expect(st.percent).toBe(100);
     expect(st.missing).toEqual([]);
   });
@@ -47,14 +47,14 @@ describe('filters', () => {
     const missing = filterCollection(s, MATATUS, { status: 'missing' });
     expect(found.map((x) => x.def.id).sort()).toEqual(['jogoo-express', 'neon-rhino']);
     expect(found.every((x) => x.rec)).toBe(true);
-    expect(missing).toHaveLength(22);
+    expect(missing).toHaveLength(30);
     expect(missing.every((x) => x.rec === null)).toBe(true);
-    expect(filterCollection(s, MATATUS, { status: 'all' })).toHaveLength(24);
+    expect(filterCollection(s, MATATUS, { status: 'all' })).toHaveLength(32);
   });
   it('rarity filter keeps only that tier', () => {
     const s = sampleState();
     const legend = filterCollection(s, MATATUS, { rarity: 'legendary' });
-    expect(legend).toHaveLength(3);
+    expect(legend).toHaveLength(4);
     expect(legend.every((x) => x.def.rarity === 'legendary')).toBe(true);
     const commonFound = filterCollection(s, MATATUS, { rarity: 'common', status: 'found' });
     expect(commonFound.map((x) => x.def.id)).toEqual(['jogoo-express']);

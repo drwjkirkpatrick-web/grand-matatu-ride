@@ -19,7 +19,7 @@ export function createHud(root, { onOpenBook }) {
     <div class="hud-tr">
       <span class="chip chip-wallet" id="hud-wallet" title="Your wallet in Kenyan shillings">KES 2,500</span>
       <button class="chip chip-book" id="hud-book" type="button" title="Open the Collector's Book (B)">
-        <span class="chip-star">★</span> <span id="hud-progress">0/24</span>
+        <span class="chip-star">★</span> <span id="hud-progress">0/32</span>
       </button>
     </div>
     <div class="minimap-wrap">

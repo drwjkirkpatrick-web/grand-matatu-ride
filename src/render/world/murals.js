@@ -83,9 +83,9 @@ function drawMural(ctx, design) {
       ctx.beginPath(); ctx.moveTo(396, 70); ctx.lineTo(452, 70); ctx.lineTo(452, 170); ctx.lineTo(492, 170); ctx.lineTo(424, 250); ctx.lineTo(356, 170); ctx.lineTo(396, 170); ctx.closePath(); ctx.fill();
       label(ctx, 'GET OFF AT YOUR STAGE', 30, 262, { size: 30, color: '#14092B', stroke: null });
       break;
-    case 6: // 24 MATATUS
+    case 6: // 32 MATATUS
       ctx.fillStyle = '#14092B'; ctx.fillRect(0, 0, W, 18); ctx.fillRect(0, H - 18, W, 18);
-      label(ctx, '24 MATATUS', 256, 120, { size: 92, color: '#FFF1DC', stroke: '#14092B', strokeWidth: 10, align: 'center' });
+      label(ctx, '32 MATATUS', 256, 120, { size: 92, color: '#FFF1DC', stroke: '#14092B', strokeWidth: 10, align: 'center' });
       label(ctx, 'ONE CITY. RIDE THEM ALL.', 256, 176, { size: 34, color: '#FFD36E', stroke: null, align: 'center' });
       for (let i = 0; i < 24; i++) {
         ctx.fillStyle = i % 2 ? '#FF4FA0' : '#FFD36E';

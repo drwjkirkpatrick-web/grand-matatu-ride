@@ -1,28 +1,28 @@
 {
   "url": "http://127.0.0.1:4173/",
-  "startedAt": "2026-12-26T03:24:54.671Z",
+  "startedAt": "2026-12-26T04:23:31.053Z",
   "steps": {
     "load": {
       "ok": true,
-      "ms": 33920,
+      "ms": 34208,
       "value": {
         "fps": 3,
-        "calls": 1149,
-        "triangles": 161276,
-        "geometries": 806,
-        "textures": 39,
+        "calls": 1126,
+        "triangles": 186998,
+        "geometries": 841,
+        "textures": 42,
         "slots": 16,
         "buses": 16,
         "mode": "title",
         "time": "17:15",
-        "phase": "golden",
+        "phase": "twilight",
         "wallet": 2500,
         "found": 0
       }
     },
     "rider": {
       "ok": true,
-      "ms": 66,
+      "ms": 34,
       "value": {
         "default": {
           "meshes": 24,
@@ -38,7 +38,7 @@
     },
     "wardrobe-title": {
       "ok": true,
-      "ms": 15438,
+      "ms": 15201,
       "value": {
         "tabs": [
           "Skin",
@@ -60,7 +60,7 @@
     },
     "wardrobe-title-close": {
       "ok": true,
-      "ms": 1390,
+      "ms": 1341,
       "value": {
         "mode": "title",
         "title": true,
@@ -70,21 +70,40 @@
     },
     "models": {
       "ok": true,
-      "ms": 2018,
+      "ms": 1622,
       "value": {
-        "models": 24,
+        "models": 32,
+        "styles": {
+          "van": 24,
+          "coaster": 4,
+          "longbus": 4
+        },
         "doorSlide": 1.05,
         "bbox": {
-          "x": 2.39,
+          "x": 4.1,
           "y": 2.84,
           "z": 5.5
         },
-        "seats": 14
+        "seats": 14,
+        "interiors": {
+          "neon-rhino": {
+            "seats": 14,
+            "bodyStyle": "van"
+          },
+          "maji-bora": {
+            "seats": 26,
+            "bodyStyle": "coaster"
+          },
+          "tao-giant": {
+            "seats": 32,
+            "bodyStyle": "longbus"
+          }
+        }
       }
     },
     "start": {
       "ok": true,
-      "ms": 3575,
+      "ms": 3664,
       "value": {
         "mode": "playing",
         "screens": {
@@ -96,15 +115,15 @@
         },
         "stats": {
           "fps": 1,
-          "calls": 1758,
-          "triangles": 209336,
-          "geometries": 1092,
-          "textures": 164,
+          "calls": 1780,
+          "triangles": 240116,
+          "geometries": 1189,
+          "textures": 185,
           "slots": 16,
           "buses": 16,
           "mode": "playing",
           "time": "17:15",
-          "phase": "golden",
+          "phase": "twilight",
           "wallet": 2500,
           "found": 0
         }
@@ -112,7 +131,7 @@
     },
     "wardrobe-play": {
       "ok": true,
-      "ms": 3903,
+      "ms": 4050,
       "value": {
         "look": {
           "bag": "big",
@@ -124,7 +143,7 @@
     },
     "wardrobe-play-close": {
       "ok": true,
-      "ms": 798,
+      "ms": 745,
       "value": {
         "mode": "playing",
         "open": false,
@@ -134,7 +153,7 @@
     },
     "ui": {
       "ok": true,
-      "ms": 7768,
+      "ms": 5965,
       "value": {
         "paused": true,
         "resumed": true,
@@ -151,7 +170,7 @@
     },
     "extras": {
       "ok": true,
-      "ms": 21102,
+      "ms": 20247,
       "value": {
         "market": 8,
         "bay": 38,
@@ -169,9 +188,202 @@
         "shots": 6
       }
     },
+    "daycycle": {
+      "ok": true,
+      "ms": 20596,
+      "value": {
+        "palettes": {
+          "dawn": {
+            "label": "Dawn",
+            "skyTop": "#35419E",
+            "skyBottom": "#FFD08A",
+            "fog": "#E7A6BE",
+            "sunIntensity": 1.08,
+            "exposure": 1.03,
+            "saturation": 1.08,
+            "lightsOn": false
+          },
+          "midday": {
+            "label": "Midday",
+            "skyTop": "#2C6BE0",
+            "skyBottom": "#FFF1DC",
+            "fog": "#B9E6E4",
+            "sunIntensity": 1.5,
+            "exposure": 1,
+            "saturation": 1.06,
+            "lightsOn": false
+          },
+          "twilight": {
+            "label": "Evening Twilight",
+            "skyTop": "#2B1055",
+            "skyBottom": "#FFA948",
+            "fog": "#E88C9A",
+            "sunIntensity": 1.22,
+            "exposure": 1.05,
+            "saturation": 1.13,
+            "lightsOn": true
+          },
+          "night": {
+            "label": "Night",
+            "skyTop": "#0D0621",
+            "skyBottom": "#6A2FA8",
+            "fog": "#170B30",
+            "sunIntensity": 0.42,
+            "exposure": 1.08,
+            "saturation": 1.14,
+            "lightsOn": true
+          }
+        }
+      }
+    },
+    "buildings": {
+      "ok": true,
+      "ms": 28117,
+      "value": {
+        "byKind": {
+          "shophouse": 10,
+          "godown": 3,
+          "arcade": 4,
+          "silo": 2,
+          "tower": 2,
+          "clinic": 2,
+          "school": 2
+        },
+        "maxFloor": 10,
+        "minFloor": 1,
+        "samples": {
+          "shophouse": {
+            "meshes": 16,
+            "triangles": 218
+          },
+          "godown": {
+            "meshes": 16,
+            "triangles": 194
+          },
+          "arcade": {
+            "meshes": 58,
+            "triangles": 1204
+          },
+          "silo": {
+            "meshes": 60,
+            "triangles": 1158
+          },
+          "tower": {
+            "meshes": 14,
+            "triangles": 256
+          },
+          "clinic": {
+            "meshes": 36,
+            "triangles": 448
+          },
+          "school": {
+            "meshes": 37,
+            "triangles": 472
+          }
+        }
+      }
+    },
+    "bodies": {
+      "ok": true,
+      "ms": 24114,
+      "value": {
+        "mode": "riding",
+        "def": "tao-giant",
+        "style": "longbus",
+        "seats": 32,
+        "wallet": 2420,
+        "before": 0,
+        "after": {
+          "mode": "playing",
+          "ridden": 1
+        }
+      }
+    },
+    "nightlights": {
+      "ok": true,
+      "ms": 10111,
+      "value": {
+        "bus": {
+          "def": "genge-ambassador",
+          "style": "van",
+          "rarity": "epic"
+        },
+        "kit": {
+          "on": true,
+          "kinds": [
+            "underglow",
+            "ropes",
+            "rims",
+            "slogan",
+            "party"
+          ],
+          "count": 6,
+          "visible": true
+        },
+        "kitsOn": 16,
+        "kits": 16
+      }
+    },
+    "businesses": {
+      "ok": true,
+      "ms": 10996,
+      "value": {
+        "total": 31,
+        "byType": {
+          "kiosk": 5,
+          "hawker": 5,
+          "mango": 2,
+          "maize": 2,
+          "newspaper": 2,
+          "charging": 1,
+          "shoeshine": 2,
+          "butchery": 1,
+          "salon": 1,
+          "pharmacy": 2,
+          "hardware": 2,
+          "cyber": 1,
+          "tailor": 1,
+          "teaHouse": 1,
+          "juiceBar": 1,
+          "fishFry": 1,
+          "phoneRepair": 1
+        },
+        "newTypes": [
+          "butchery",
+          "salon",
+          "pharmacy",
+          "hardware",
+          "cyber",
+          "tailor",
+          "teaHouse",
+          "juiceBar",
+          "fishFry",
+          "phoneRepair"
+        ],
+        "newSpots": 12,
+        "solidTypes": [
+          "kiosk",
+          "teaHouse",
+          "juiceBar",
+          "phoneRepair"
+        ],
+        "newTypesPresent": [
+          "butchery",
+          "salon",
+          "pharmacy",
+          "hardware",
+          "cyber",
+          "tailor",
+          "teaHouse",
+          "juiceBar",
+          "fishFry",
+          "phoneRepair"
+        ]
+      }
+    },
     "walk": {
       "ok": true,
-      "ms": 3761,
+      "ms": 3819,
       "value": {
         "before": {
           "x": -45.5,
@@ -189,30 +401,30 @@
     },
     "goto-door": {
       "ok": true,
-      "ms": 3930,
+      "ms": 3339,
       "value": {
         "target": {
-          "def": "genge-ambassador",
+          "def": "kencom-cruiser",
           "dist": 2.43
         },
-        "prompt": "Genge Ambassador · 46K Kawangware · KES 110 · Epic",
+        "prompt": "Kencom Cruiser · 46K Kawangware · KES 60 · Common",
         "promptShown": true
       }
     },
     "board": {
       "ok": true,
-      "ms": 2171,
+      "ms": 2121,
       "value": {
-        "def": "genge-ambassador",
-        "fare": 110,
-        "walletBefore": 2500,
-        "walletAfter": 2390,
+        "def": "kencom-cruiser",
+        "fare": 60,
+        "walletBefore": 2420,
+        "walletAfter": 2360,
         "duration": 44.7
       }
     },
     "ride": {
       "ok": true,
-      "ms": 7418,
+      "ms": 6701,
       "value": {
         "elapsed": 10.7,
         "progress": 0.24,
@@ -229,48 +441,49 @@
     },
     "alight": {
       "ok": true,
-      "ms": 1705,
+      "ms": 1730,
       "value": {
         "mode": "playing",
-        "ridden": 1,
+        "ridden": 2,
         "last": {
           "count": 1,
-          "firstRideAt": "2026-12-26T03:27:14.720Z",
-          "lastRideAt": "2026-12-26T03:27:14.720Z",
-          "totalFare": 110,
+          "firstRideAt": "2026-12-26T04:26:28.553Z",
+          "lastRideAt": "2026-12-26T04:26:28.553Z",
+          "totalFare": 80,
           "routes": [
-            "46K"
+            "34"
           ],
-          "bestDuration": 11.1
+          "bestDuration": 12.1
         },
         "toast": true,
-        "wallet": 2390
+        "wallet": 2360
       }
     },
     "book": {
       "ok": true,
-      "ms": 1006,
+      "ms": 1005,
       "value": {
         "open": true,
-        "slots": 24,
-        "unlocked": 1,
-        "stickers": 1,
-        "progress": "1 / 24 ridden · 4% · keep riding",
-        "printing": 1
+        "slots": 32,
+        "unlocked": 2,
+        "stickers": 2,
+        "progress": "2 / 32 ridden · 6% · keep riding",
+        "printing": 2,
+        "allChip": "All 32"
       }
     },
     "book-detail": {
       "ok": true,
-      "ms": 1541,
+      "ms": 1384,
       "value": {
-        "detailName": "Genge Ambassador",
-        "detailSlogan": "“Genge Ni Sisi”",
+        "detailName": "Kencom Cruiser",
+        "detailSlogan": "“Tao to Home”",
         "detailRows": 6
       }
     },
     "book-close": {
       "ok": true,
-      "ms": 524,
+      "ms": 521,
       "value": {
         "title": false,
         "pause": false,
@@ -281,60 +494,58 @@
     },
     "night": {
       "ok": true,
-      "ms": 9231,
+      "ms": 7835,
       "value": {
         "stats": {
           "fps": 2,
-          "calls": 1717,
-          "triangles": 182382,
-          "geometries": 1425,
-          "textures": 213,
+          "calls": 1386,
+          "triangles": 213674,
+          "geometries": 1250,
+          "textures": 453,
           "slots": 16,
           "buses": 16,
           "mode": "playing",
-          "time": "22:03",
+          "time": "22:00",
           "phase": "night",
-          "wallet": 2390,
-          "found": 1
+          "wallet": 2360,
+          "found": 2
         },
-        "nightOnly": [
-          "railways:ghost-of-ngong-road"
-        ],
+        "nightOnly": [],
         "spawns": [
-          "kencom/0=kencom-cruiser",
-          "kencom/1=genge-ambassador",
-          "railways/0=kibera-knight",
-          "railways/1=ghost-of-ngong-road",
-          "odeon/0=green-machine",
-          "odeon/1=coastliner",
+          "kencom/0=tausi-pearl",
+          "kencom/1=jogoo-express",
+          "railways/0=coastliner",
+          "railways/1=green-machine",
+          "odeon/0=chui-ya-usiku",
+          "odeon/1=eastleigh-eagle",
           "khoja/0=safari-shuttle",
-          "khoja/1=sheng-squad",
+          "khoja/1=eastleigh-eagle",
           "tom-mboya/0=jogoo-express",
-          "tom-mboya/1=dere-wa-disco",
-          "ngara/0=maji-moto",
-          "ngara/1=khoja-comet",
-          "country-bus/0=simba-mitaa",
-          "country-bus/1=kudu-express",
+          "tom-mboya/1=mfalme-wa-mitaa",
+          "ngara/0=tao-giant",
+          "ngara/1=eastleigh-giant",
+          "country-bus/0=kudu-express",
+          "country-bus/1=sheng-squad",
           "ambassadeur/0=matatu-wa-mziki",
-          "ambassadeur/1=moto-moto"
+          "ambassadeur/1=eastleigh-eagle"
         ]
       }
     },
     "book-full": {
       "ok": true,
-      "ms": 796,
+      "ms": 889,
       "value": {
         "open": true,
-        "slots": 24,
-        "unlocked": 24,
-        "stickers": 24,
-        "progress": "24 / 24 ridden · 100% · FULL BOOK — LEGEND!",
-        "printing": 24
+        "slots": 32,
+        "unlocked": 32,
+        "stickers": 32,
+        "progress": "32 / 32 ridden · 100% · FULL BOOK — LEGEND!",
+        "printing": 32
       }
     },
     "book-full-detail": {
       "ok": true,
-      "ms": 1410,
+      "ms": 1467,
       "value": {
         "name": "The Nairobi Star",
         "rows": 6
@@ -342,20 +553,20 @@
     },
     "print": {
       "ok": true,
-      "ms": 2631,
+      "ms": 3389,
       "value": {
         "printSheetDisplay": "block",
-        "stickers": 24
+        "stickers": 32
       }
     },
     "persist": {
       "ok": true,
-      "ms": 27454,
+      "ms": 25861,
       "value": {
-        "found": 24,
+        "found": 32,
         "muted": false,
         "titleOpen": true,
-        "titleMeta": "Welcome back — 24 of 24 stickers in your Collector's Book.",
+        "titleMeta": "Welcome back — 32 of 32 stickers in your Collector's Book.",
         "look": {
           "skin": "#F6D5B8",
           "hairStyle": "fade",
@@ -374,20 +585,20 @@
     },
     "perf": {
       "ok": true,
-      "ms": 1521,
+      "ms": 1546,
       "value": {
         "fps": 2,
-        "calls": 1462,
-        "triangles": 186082,
-        "geometries": 972,
-        "textures": 77,
+        "calls": 1388,
+        "triangles": 213402,
+        "geometries": 960,
+        "textures": 86,
         "slots": 16,
         "buses": 16,
         "mode": "playing",
-        "time": "22:09",
+        "time": "22:02",
         "phase": "night",
-        "wallet": 2390,
-        "found": 24
+        "wallet": 2360,
+        "found": 32
       }
     }
   },
@@ -405,6 +616,26 @@
     "docs/screenshots/20-extras-clock-flags.png",
     "docs/screenshots/21-extras-roundabout.png",
     "docs/screenshots/22-extras-food-court.png",
+    "docs/screenshots/24-cycle-dawn.png",
+    "docs/screenshots/25-cycle-midday.png",
+    "docs/screenshots/26-cycle-twilight.png",
+    "docs/screenshots/27-cycle-night.png",
+    "docs/screenshots/28-building-godown.png",
+    "docs/screenshots/29-building-arcade.png",
+    "docs/screenshots/30-building-silo.png",
+    "docs/screenshots/31-building-tower.png",
+    "docs/screenshots/32-building-clinic.png",
+    "docs/screenshots/33-building-school.png",
+    "docs/screenshots/43-tower-night.png",
+    "docs/screenshots/34-body-coaster.png",
+    "docs/screenshots/35-body-longbus.png",
+    "docs/screenshots/36-longbus-interior.png",
+    "docs/screenshots/37-longbus-cabin.png",
+    "docs/screenshots/38-night-lights-day.png",
+    "docs/screenshots/39-night-lights-on.png",
+    "docs/screenshots/40-business-butchery.png",
+    "docs/screenshots/41-business-cyber.png",
+    "docs/screenshots/42-business-tea-house.png",
     "docs/screenshots/03-kencom-stage.png",
     "docs/screenshots/04-matatu-door.png",
     "docs/screenshots/05-ride-interior.png",
@@ -426,9 +657,11 @@
     "camToRider": 3.4
   },
   "models": {
-    "count": 24,
+    "count": 32,
     "sample": {
       "id": "jogoo-express",
+      "bodyStyle": "van",
+      "seats": 14,
       "parts": [
         "leds",
         "trimMats",
@@ -441,17 +674,31 @@
       "doors": true,
       "wheels": 4,
       "leds": 2,
+      "nightLights": {
+        "kinds": [
+          "underglow",
+          "ropes",
+          "rims",
+          "slogan"
+        ],
+        "count": 4,
+        "on": false,
+        "bulbs": 0,
+        "star": false
+      },
       "bbox": {
-        "x": 2.39,
+        "x": 4.1,
         "y": 2.84,
         "z": 5.5
       },
       "doorSlide": 1.05,
-      "def": "jogoo-express"
+      "def": "jogoo-express",
+      "rarity": "common"
     },
     "doorSlides": true,
     "interior": {
       "seats": 14,
+      "bodyStyle": "van",
       "hasCameraSeat": true,
       "cameraSeat": [
         0,
@@ -485,7 +732,15 @@
       "ghost-of-ngong-road",
       "golden-makanga",
       "malaika-wa-usiku",
-      "nairobi-star"
+      "nairobi-star",
+      "maji-bora",
+      "tao-giant",
+      "tusker-trail",
+      "eastleigh-giant",
+      "chui-ya-usiku",
+      "kibera-giant",
+      "coast-royale",
+      "mfalme-wa-mitaa"
     ]
   },
   "extras": {
@@ -503,34 +758,210 @@
     "bulbColor": "#4b4070",
     "courtLight": 0
   },
+  "buildings": {
+    "total": 25,
+    "byKind": {
+      "shophouse": 10,
+      "godown": 3,
+      "arcade": 4,
+      "silo": 2,
+      "tower": 2,
+      "clinic": 2,
+      "school": 2
+    },
+    "samples": {
+      "shophouse": {
+        "name": "shophouse:sw-east-6",
+        "kind": "shophouse",
+        "meshes": 16,
+        "triangles": 218,
+        "parts": {}
+      },
+      "godown": {
+        "name": "building:godown:nw-west-2",
+        "kind": "godown",
+        "meshes": 16,
+        "triangles": 194,
+        "parts": {
+          "roof": 1,
+          "shutter": 1,
+          "dock": 1,
+          "crate": 4,
+          "window": 1,
+          "pipe": 1,
+          "sign": 1
+        }
+      },
+      "arcade": {
+        "name": "building:arcade:sw-south-0",
+        "kind": "arcade",
+        "meshes": 58,
+        "triangles": 1204,
+        "parts": {
+          "colonnade": 1,
+          "colonnade-pillar": 5,
+          "arch": 4,
+          "shopfront": 1,
+          "door": 1,
+          "window": 2,
+          "balustrade": 1,
+          "sign": 2,
+          "tank": 1
+        }
+      },
+      "silo": {
+        "name": "building:silo:sw-west-3",
+        "kind": "silo",
+        "meshes": 60,
+        "triangles": 1158,
+        "parts": {
+          "floor": 1,
+          "deck": 3,
+          "parapet": 12,
+          "column": 6,
+          "core": 1,
+          "ramp": 1,
+          "car": 4,
+          "car-body": 4,
+          "car-cabin": 4,
+          "car-glass": 4,
+          "sign": 1
+        }
+      },
+      "tower": {
+        "name": "building:tower:sw-south-1",
+        "kind": "tower",
+        "meshes": 14,
+        "triangles": 256,
+        "parts": {
+          "curtain": 1,
+          "pilaster": 4,
+          "crown": 1,
+          "mast": 1,
+          "beacon": 1,
+          "lobby": 1
+        }
+      },
+      "clinic": {
+        "name": "building:clinic:sw-east-7",
+        "kind": "clinic",
+        "meshes": 36,
+        "triangles": 448,
+        "parts": {
+          "band": 2,
+          "roof": 1,
+          "window": 8,
+          "door": 1,
+          "canopy": 1,
+          "sign": 1,
+          "cross": 1,
+          "bench": 2,
+          "tank": 1
+        }
+      },
+      "school": {
+        "name": "building:school:nw-south-1",
+        "kind": "school",
+        "meshes": 37,
+        "triangles": 472,
+        "parts": {
+          "roof": 1,
+          "window": 8,
+          "porch": 1,
+          "pediment": 1,
+          "door": 1,
+          "bell": 1,
+          "sign": 1,
+          "flagpole": 1,
+          "flag": 1,
+          "stairhead": 1
+        }
+      }
+    },
+    "maxFloor": 10,
+    "minFloor": 1
+  },
+  "commerce": {
+    "total": 31,
+    "byType": {
+      "kiosk": 5,
+      "hawker": 5,
+      "mango": 2,
+      "maize": 2,
+      "newspaper": 2,
+      "charging": 1,
+      "shoeshine": 2,
+      "butchery": 1,
+      "salon": 1,
+      "pharmacy": 2,
+      "hardware": 2,
+      "cyber": 1,
+      "tailor": 1,
+      "teaHouse": 1,
+      "juiceBar": 1,
+      "fishFry": 1,
+      "phoneRepair": 1
+    },
+    "newTypes": [
+      "butchery",
+      "salon",
+      "pharmacy",
+      "hardware",
+      "cyber",
+      "tailor",
+      "teaHouse",
+      "juiceBar",
+      "fishFry",
+      "phoneRepair"
+    ],
+    "newSpots": 12,
+    "solidTypes": [
+      "kiosk",
+      "teaHouse",
+      "juiceBar",
+      "phoneRepair"
+    ],
+    "newTypesPresent": [
+      "butchery",
+      "salon",
+      "pharmacy",
+      "hardware",
+      "cyber",
+      "tailor",
+      "teaHouse",
+      "juiceBar",
+      "fishFry",
+      "phoneRepair"
+    ]
+  },
   "boarding": {
-    "def": "genge-ambassador",
-    "fare": 110,
-    "walletBefore": 2500,
-    "walletAfter": 2390
+    "def": "kencom-cruiser",
+    "fare": 60,
+    "walletBefore": 2420,
+    "walletAfter": 2360
   },
   "afterRide": {
     "mode": "playing",
-    "ridden": 1,
+    "ridden": 2,
     "last": {
       "count": 1,
-      "firstRideAt": "2026-12-26T03:27:14.720Z",
-      "lastRideAt": "2026-12-26T03:27:14.720Z",
-      "totalFare": 110,
+      "firstRideAt": "2026-12-26T04:26:28.553Z",
+      "lastRideAt": "2026-12-26T04:26:28.553Z",
+      "totalFare": 80,
       "routes": [
-        "46K"
+        "34"
       ],
-      "bestDuration": 11.1
+      "bestDuration": 12.1
     },
     "toast": true,
-    "wallet": 2390
+    "wallet": 2360
   },
   "nightSpawns": [
     {
       "stage": "kencom",
       "slot": 0,
-      "def": "kencom-cruiser",
-      "rarity": "common",
+      "def": "tausi-pearl",
+      "rarity": "rare",
       "x": -36,
       "z": 2.6,
       "riding": false
@@ -538,8 +969,8 @@
     {
       "stage": "kencom",
       "slot": 1,
-      "def": "genge-ambassador",
-      "rarity": "epic",
+      "def": "jogoo-express",
+      "rarity": "common",
       "x": -42.4,
       "z": 2.6,
       "riding": false
@@ -547,8 +978,8 @@
     {
       "stage": "railways",
       "slot": 0,
-      "def": "kibera-knight",
-      "rarity": "uncommon",
+      "def": "coastliner",
+      "rarity": "common",
       "x": -32,
       "z": 72.6,
       "riding": false
@@ -556,8 +987,8 @@
     {
       "stage": "railways",
       "slot": 1,
-      "def": "ghost-of-ngong-road",
-      "rarity": "legendary",
+      "def": "green-machine",
+      "rarity": "common",
       "x": -25.6,
       "z": 72.6,
       "riding": false
@@ -565,8 +996,8 @@
     {
       "stage": "odeon",
       "slot": 0,
-      "def": "green-machine",
-      "rarity": "common",
+      "def": "chui-ya-usiku",
+      "rarity": "rare",
       "x": 2.6,
       "z": -42,
       "riding": false
@@ -574,8 +1005,8 @@
     {
       "stage": "odeon",
       "slot": 1,
-      "def": "coastliner",
-      "rarity": "common",
+      "def": "eastleigh-eagle",
+      "rarity": "uncommon",
       "x": 2.6,
       "z": -35.6,
       "riding": false
@@ -592,7 +1023,7 @@
     {
       "stage": "khoja",
       "slot": 1,
-      "def": "sheng-squad",
+      "def": "eastleigh-eagle",
       "rarity": "uncommon",
       "x": 30.4,
       "z": -2.6,
@@ -610,8 +1041,8 @@
     {
       "stage": "tom-mboya",
       "slot": 1,
-      "def": "dere-wa-disco",
-      "rarity": "epic",
+      "def": "mfalme-wa-mitaa",
+      "rarity": "legendary",
       "x": -2.6,
       "z": 23.6,
       "riding": false
@@ -619,7 +1050,7 @@
     {
       "stage": "ngara",
       "slot": 0,
-      "def": "maji-moto",
+      "def": "tao-giant",
       "rarity": "common",
       "x": 32,
       "z": -72.6,
@@ -628,8 +1059,8 @@
     {
       "stage": "ngara",
       "slot": 1,
-      "def": "khoja-comet",
-      "rarity": "rare",
+      "def": "eastleigh-giant",
+      "rarity": "uncommon",
       "x": 25.6,
       "z": -72.6,
       "riding": false
@@ -637,8 +1068,8 @@
     {
       "stage": "country-bus",
       "slot": 0,
-      "def": "simba-mitaa",
-      "rarity": "rare",
+      "def": "kudu-express",
+      "rarity": "uncommon",
       "x": 40,
       "z": 72.6,
       "riding": false
@@ -646,7 +1077,7 @@
     {
       "stage": "country-bus",
       "slot": 1,
-      "def": "kudu-express",
+      "def": "sheng-squad",
       "rarity": "uncommon",
       "x": 46.4,
       "z": 72.6,
@@ -664,8 +1095,8 @@
     {
       "stage": "ambassadeur",
       "slot": 1,
-      "def": "moto-moto",
-      "rarity": "epic",
+      "def": "eastleigh-eagle",
+      "rarity": "uncommon",
       "x": 72.6,
       "z": 19.6,
       "riding": false
@@ -673,18 +1104,18 @@
   ],
   "renderStats": {
     "fps": 2,
-    "calls": 1462,
-    "triangles": 186082,
-    "geometries": 972,
-    "textures": 77,
+    "calls": 1388,
+    "triangles": 213402,
+    "geometries": 960,
+    "textures": 86,
     "slots": 16,
     "buses": 16,
     "mode": "playing",
-    "time": "22:09",
+    "time": "22:02",
     "phase": "night",
-    "wallet": 2390,
-    "found": 24
+    "wallet": 2360,
+    "found": 32
   },
-  "finishedAt": "2026-12-26T03:28:43.170Z",
+  "finishedAt": "2026-12-26T04:28:34.701Z",
   "ok": true
 }

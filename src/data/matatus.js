@@ -1,7 +1,8 @@
-// The 24 collectible matatus of Nairobi. Every entry is a tiny design brief:
+// The 32 collectible matatus of Nairobi. Every entry is a tiny design brief:
 // who it is (name, slogan), where it lives (stage, route, fare), how it looks
-// (colours, mural motif, lights, seat fabric, decorations) and when it comes out
-// (day, or night-only for the legendary and mythic ones).
+// (colours, mural motif, lights, seat fabric, decorations), what it rides on
+// (bodyStyle: van 14-seater, coaster 26-seater, longbus 32-seater) and when it comes
+// out (day, or night-only for the legendary and mythic ones).
 
 import { RARITY_ORDER } from '../core/palette.js';
 
@@ -9,12 +10,12 @@ const M = (
   id, name, rarity, routeNo, destination, stageId, fare, slogan, motif, blurb,
   body, accent, trim, glow, glow2,
   seatPattern, seatA, seatB, seatC,
-  decor, fx, spawnWindow = 'any', doorStyle = 'mural',
+  decor, fx, spawnWindow = 'any', doorStyle = 'mural', bodyStyle = 'van',
 ) => ({
   id, name, rarity, routeNo, destination, stageId, fare, slogan, motif, blurb,
   colors: { body, accent, trim, glow, glow2 },
   seat: { pattern: seatPattern, a: seatA, b: seatB, c: seatC },
-  decor: decor || [], fx: fx || [], spawnWindow, doorStyle,
+  decor: decor || [], fx: fx || [], spawnWindow, doorStyle, bodyStyle,
 });
 
 export const MATATUS = [
@@ -173,6 +174,56 @@ export const MATATUS = [
     '#FFF1DC', '#FFD36E', '#FF4FA0', '#FF4FA0', '#00E5FF',
     'stars', '#FFF1DC', '#FF4FA0', '#1B0F38',
     ['goldTrim', 'neonTubes', 'discoBall', 'chromeRims', 'spoiler'], ['rainbow', 'sparkle', 'underglow', 'goldShimmer'], 'night', 'gold'),
+
+  // ---------------- v0.3 — eight more (32 in the catalog): coasters & long buses --------
+  M('maji-bora', 'Maji Bora', 'common', '111', 'Ngong', 'railways', 110,
+    'Maji Ya Uhai', 'waves',
+    'A rolling water tank on a coaster chassis — teal panels, white crests and a horn that sounds like a waterfall.',
+    '#19C3C0', '#FFF1DC', '#FFA948', '#00E5FF', '#19C3C0',
+    'waves', '#12C2C4', '#FFF1DC', '#4C5FCA',
+    ['roofLuggage', 'tassels'], [], 'any', 'panel', 'coaster'),
+  M('tao-giant', 'Tao Giant', 'common', '34', 'Kasarani', 'ngara', 80,
+    'Tao Hadi Kasarani', 'skyline',
+    'The long blue one that swallows the whole Ngara queue — a 32-seater with a skyline painted down both flanks.',
+    '#4C5FCA', '#FFD36E', '#FFF1DC', '#FF4FA0', '#FFD36E',
+    'checker', '#4C5FCA', '#FFF1DC', '#FFD36E',
+    ['roofLuggage', 'curtains'], [], 'any', 'panel', 'longbus'),
+  M('tusker-trail', 'Tusker Trail', 'uncommon', '106', 'Banana', 'khoja', 90,
+    'Twende Mbele', 'savanna',
+    'A coaster in savanna orange with acacia silhouettes and tusks curling round the wheel arches.',
+    '#FFA948', '#1B0F38', '#FFF1DC', '#FFA948', '#FFD36E',
+    'chevron', '#FFA948', '#1B0F38', '#FFF1DC',
+    ['roofLuggage', 'bullBar'], [], 'any', 'mural', 'coaster'),
+  M('eastleigh-giant', 'Eastleigh Giant', 'uncommon', '6', 'Eastleigh', 'odeon', 90,
+    'Taa Na Mwangaza', 'eagle',
+    'A violet 32-seater with a neon outline of an eagle and cyan tubes that hum the whole way up Latema Road.',
+    '#813DBB', '#00E5FF', '#FFF1DC', '#00E5FF', '#FF4FA0',
+    'stars', '#813DBB', '#FFD36E', '#1B0F38',
+    ['neonTubes', 'chromeRims'], [], 'any', 'neon', 'longbus'),
+  M('chui-ya-usiku', 'Chui ya Usiku', 'rare', '23', 'Westlands', 'odeon', 120,
+    'Ukiiona Nenda', 'geometric',
+    'The leopard of the night: hot pink panels, black spots and an underglow that stalks the kerb.',
+    '#FF4FA0', '#14092B', '#FFD36E', '#FF4FA0', '#00E5FF',
+    'feathers', '#FF4FA0', '#14092B', '#FFF1DC',
+    ['spoiler', 'neonTubes'], ['underglow'], 'any', 'neon', 'coaster'),
+  M('kibera-giant', 'Kibera Giant', 'rare', '8', 'Kibera', 'railways', 100,
+    'Mtaa Wetu', 'lion',
+    'The 32-seat lion of the Railways stage — sunset orange, a full mane on the nose and cushions that have seen everything.',
+    '#FF7A59', '#FFF1DC', '#19C3C0', '#FF7A59', '#FFD36E',
+    'kikoi', '#FF7A59', '#FFF1DC', '#1B0F38',
+    ['roofLuggage', 'tassels', 'bullBar'], [], 'any', 'mural', 'longbus'),
+  M('coast-royale', 'Coast Royale', 'epic', '125', 'Ongata Rongai', 'railways', 170,
+    'Pwani Royal', 'peacock',
+    'The coast in a coaster: sea-teal panels, gold trim, curtains that flap like dhow sails and sparkles in the wash.',
+    '#12C2C4', '#FFD36E', '#FFF1DC', '#00E5FF', '#FFD36E',
+    'waves', '#12C2C4', '#FFD36E', '#1B0F38',
+    ['chromeRims', 'curtains', 'spoiler', 'neonTubes'], ['underglow', 'sparkle'], 'any', 'gold', 'coaster'),
+  M('mfalme-wa-mitaa', 'Mfalme wa Mitaa', 'legendary', '58', 'Buruburu', 'ambassadeur', 180,
+    'Mfalme Wa Mtaa', 'crown',
+    'The king of the streets only rides after dark: a 32-seat long bus in royal purple and gold with a disco ball and a crown of light.',
+    '#3A1B6E', '#FFD36E', '#FF4FA0', '#FF4FA0', '#FFD36E',
+    'disco', '#813DBB', '#FFD36E', '#14092B',
+    ['goldTrim', 'chromeRims', 'tassels', 'spoiler', 'neonTubes', 'discoBall'], ['sparkle', 'rainbow', 'underglow', 'goldShimmer'], 'night', 'gold', 'longbus'),
 ];
 
 export const MATATU_BY_ID = Object.fromEntries(MATATUS.map((m) => [m.id, m]));

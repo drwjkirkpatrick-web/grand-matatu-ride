@@ -15,6 +15,10 @@ import { buildWorld } from './render/world/world.js';
 import { buildRider, riderReport } from './render/player.js';
 import { buildMatatu, updateMatatu, setDoorOpen, matatuSummary } from './render/matatu.js';
 import { buildInterior, interiorSummary } from './render/matatuInterior.js';
+import { buildLotBuilding, buildingSummary } from './render/world/buildings.js';
+import { COMMERCE_SPOTS, NEW_COMMERCE_TYPES, COMMERCE_SOLIDS } from './render/world/commerce.js';
+import { computeLots, kindCounts, BUILDING_KINDS, kindFloors } from './game/layout.js';
+import { makeRng } from './core/rng.js';
 import { createRideView } from './render/rideView.js';
 import { drawMinimap, nearestStageName } from './render/minimap.js';
 import { disposeGroup } from './render/utils.js';
@@ -24,6 +28,7 @@ import {
 import { phaseForHour, formatClock, phaseLabel, advanceHour, HOURS_PER_SECOND, nextPhaseChange } from './core/clock.js';
 import { STAGES, STAGE_BY_ID } from './data/stages.js';
 import { MATATUS, MATATU_BY_ID } from './data/matatus.js';
+import { bodyFor } from './data/bodies.js';
 import { RARITY, PALETTE } from './core/palette.js';
 import { rollStageSpawns } from './game/spawn.js';
 import { stepPlayer, WORLD_BOUND, raycastAABB, pickClearDirection } from './game/player.js';
@@ -123,6 +128,7 @@ function placeBus(slot, def) {
   world.group.add(bus);
   slot.bus = bus;
   slot.def = def;
+  if (bus.userData.setNightLights) bus.userData.setNightLights(!!world.lightsOn);
 }
 
 function populateSlots(seed, hour, exceptIndex = -1) {
@@ -151,12 +157,17 @@ function rerollSlot(slot) {
 
 // One hour of the day applied to everything visual: world (sky/sun/fog/lamps/bulbs),
 // exposure + grade pass, and every parked bus's night light kit.
+function syncNightLights() {
+  const on = !!world.lightsOn;
+  for (const s of game.slots) {
+    if (s.bus && s.bus.userData.setNightLights) s.bus.userData.setNightLights(on);
+  }
+}
+
 function applyTimeOfDay(hour = state.clock) {
   const p = world.applyHour(hour);
   applyGradeLook(p);
-  for (const s of game.slots) {
-    if (s.bus && s.bus.userData.setNightLights) s.bus.userData.setNightLights(p.lightsOn);
-  }
+  syncNightLights();
   game.palette = p;
   return p;
 }
@@ -169,6 +180,7 @@ function handlePhaseChange(force = false) {
   game.rerolls++;
   const activeIdx = game.activeSlot && game.mode === 'riding' ? game.activeSlot.index : -1;
   populateSlots(`${game.seedBase}-p-${phase}-${game.rerolls}`, state.clock, activeIdx);
+  syncNightLights(); // freshly spawned buses should match the current hour
   if (force) return;
   if (game.mode === 'playing' && phase === 'twilight' && prev !== 'twilight') {
     hud.toast('<b>Evening twilight.</b> The sky turns violet and pink — street lamps, shop signs and matatu lights come on.', 'night', 5000);
@@ -310,7 +322,7 @@ function busSolids() {
   for (const s of game.slots) {
     if (!s.bus || s.riding) continue;
     const cos = Math.cos(s.rotY), sin = Math.sin(s.rotY);
-    const hw = 1.05, hl = 2.65;
+    const hw = 1.08, hl = bodyFor(s.def).halfL + 0.15;
     const ex = Math.abs(cos) * hw + Math.abs(sin) * hl;
     const ez = Math.abs(sin) * hw + Math.abs(cos) * hl;
     out.push({ x0: s.x - ex, x1: s.x + ex, z0: s.z - ez, z1: s.z + ez });
@@ -354,6 +366,7 @@ function boardSlot(slot) {
     duration: 60, fare,
   });
   game.interior = buildInterior(def);
+  if (slot.bus.userData.setRideMode) slot.bus.userData.setRideMode(true);
   slot.bus.add(game.interior);
   game.rideView = createRideView({ camera, busGroup: slot.bus, interior: game.interior, stageId: slot.stageId, def });
   game.ride.duration = game.rideView.duration; // the smoothed curve's true length
@@ -392,6 +405,7 @@ function tryAlight(auto = false) {
     disposeGroup(game.interior);
     game.interior = null;
   }
+  if (slot.bus.userData.setRideMode) slot.bus.userData.setRideMode(false);
   game.rideView = null;
   slot.riding = false;
   game.activeSlot = null;
@@ -819,6 +833,42 @@ window.__GMR = {
       camToRider: +Math.hypot(camera.position.x - game.player.x, camera.position.z - game.player.z).toFixed(2),
     };
   },
+  lotsReport() {
+    return computeLots('nairobi').map((l) => ({ id: l.id, kind: l.kind, cx: l.cx, cz: l.cz, w: l.w, d: l.d, floors: l.floors, h: l.h, rotY: +l.rotY.toFixed(2), frontDir: l.frontDir, shop: l.shop }));
+  },
+  forceSpawn(defId, slotIndex = 0) {
+    const slot = game.slots[slotIndex];
+    const def = MATATU_BY_ID[defId];
+    if (!slot || !def || slot.riding) return false;
+    clearSlot(slot);
+    placeBus(slot, def);
+    return true;
+  },
+  commerceReport() {
+    const byType = {};
+    for (const s of COMMERCE_SPOTS) byType[s.type] = (byType[s.type] || 0) + 1;
+    return {
+      total: COMMERCE_SPOTS.length,
+      byType,
+      newTypes: [...NEW_COMMERCE_TYPES],
+      newSpots: COMMERCE_SPOTS.filter((s) => NEW_COMMERCE_TYPES.includes(s.type)).length,
+      solidTypes: Object.keys(COMMERCE_SOLIDS),
+      newTypesPresent: NEW_COMMERCE_TYPES.filter((t) => byType[t] > 0),
+    };
+  },
+  buildingsReport() {
+    const lots = computeLots('nairobi');
+    const byKind = kindCounts(lots);
+    const samples = {};
+    for (const kind of BUILDING_KINDS) {
+      const src = lots.find((l) => l.kind === kind);
+      if (!src) continue;
+      const g = buildLotBuilding(src);
+      samples[kind] = buildingSummary(g);
+      g.traverse((o) => { if (o.isMesh && o.geometry) o.geometry.dispose(); });
+    }
+    return { total: lots.length, byKind, samples, maxFloor: Math.max(...lots.map((l) => l.floors)), minFloor: Math.min(...lots.map((l) => l.floors)) };
+  },
   dayReport() {
     const p = game.palette || world.palette || world.applyHour(state.clock);
     const nxt = nextPhaseChange(state.clock);
@@ -920,7 +970,7 @@ window.__GMR = {
       const sum = matatuSummary(g);
       setDoorOpen(g, 1);
       const slide = +(g.userData.parts.doorClosedZ - g.userData.parts.sideDoor.position.z).toFixed(2);
-      out.push({ ...sum, doorSlide: slide, def: def.id });
+      out.push({ ...sum, doorSlide: slide, def: def.id, rarity: def.rarity });
       disposeGroup(g);
     }
     return out;

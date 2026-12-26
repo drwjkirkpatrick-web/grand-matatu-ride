@@ -7,26 +7,35 @@ import { MATATU_MOTIFS } from '../src/render/patterns.js';
 const SEAT_PATTERNS = ['kikoi', 'waves', 'leaves', 'chevron', 'checker', 'stars', 'equalizer', 'flames', 'feathers', 'disco'];
 
 describe('matatu catalog', () => {
-  it('has exactly 24 matatus with unique kebab-case ids', () => {
-    expect(MATATUS).toHaveLength(24);
+  it('has exactly 32 matatus with unique kebab-case ids', () => {
+    expect(MATATUS).toHaveLength(32);
     for (const m of MATATUS) expect(m.id, m.name).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
-    expect(new Set(MATATUS.map((m) => m.id)).size).toBe(24);
-    expect(Object.keys(MATATU_BY_ID)).toHaveLength(24);
+    expect(new Set(MATATUS.map((m) => m.id)).size).toBe(32);
+    expect(Object.keys(MATATU_BY_ID)).toHaveLength(32);
   });
-  it('rarity distribution is 6 / 5 / 5 / 4 / 3 / 1', () => {
-    expect(RARITY_COUNTS).toEqual({ common: 6, uncommon: 5, rare: 5, epic: 4, legendary: 3, mythic: 1 });
+  it('rarity distribution is 8 / 7 / 7 / 5 / 4 / 1', () => {
+    expect(RARITY_COUNTS).toEqual({ common: 8, uncommon: 7, rare: 7, epic: 5, legendary: 4, mythic: 1 });
     expect(Object.keys(RARITY_COUNTS)).toEqual(RARITY_ORDER);
     for (const r of RARITY_ORDER) expect(RARITY[r].label).toBeTruthy();
   });
   it('every matatu has a unique name and slogan', () => {
-    expect(new Set(MATATUS.map((m) => m.name)).size).toBe(24);
+    expect(new Set(MATATUS.map((m) => m.name)).size).toBe(32);
     const slogans = MATATUS.map((m) => m.slogan.toLowerCase());
-    expect(new Set(slogans).size).toBeGreaterThanOrEqual(23);
+    expect(new Set(slogans).size).toBeGreaterThanOrEqual(31);
     for (const m of MATATUS) { expect(m.name.length).toBeGreaterThan(3); expect(m.slogan.length).toBeGreaterThan(3); expect(m.blurb.length).toBeGreaterThan(20); }
   });
   it('every stage reference exists and every stage has at least one home matatu', () => {
     for (const m of MATATUS) expect(STAGE_BY_ID[m.stageId], m.id).toBeTruthy();
-    for (const s of STAGES) expect(matatusForStage(s.id).length, s.id).toBeGreaterThanOrEqual(1);
+    for (const s of STAGES) expect(matatusForStage(s.id).length, s.id).toBeGreaterThanOrEqual(2);
+  });
+  it('v0.3 adds eight buses on the new bodies (≥ 6 coaster or long bus)', () => {
+    const v03 = ['maji-bora', 'tao-giant', 'tusker-trail', 'eastleigh-giant', 'chui-ya-usiku', 'kibera-giant', 'coast-royale', 'mfalme-wa-mitaa'];
+    for (const id of v03) expect(MATATU_BY_ID[id], id).toBeTruthy();
+    const newOnNewBodies = v03.filter((id) => ['coaster', 'longbus'].includes(MATATU_BY_ID[id].bodyStyle));
+    expect(newOnNewBodies.length).toBe(8);
+    expect(MATATUS.filter((m) => m.bodyStyle === 'coaster').length).toBeGreaterThanOrEqual(4);
+    expect(MATATUS.filter((m) => m.bodyStyle === 'longbus').length).toBeGreaterThanOrEqual(4);
+    expect(MATATUS.every((m) => ['van', 'coaster', 'longbus'].includes(m.bodyStyle))).toBe(true);
   });
   it('all colours are valid hex and body/accent/trim/glow are all present', () => {
     for (const m of MATATUS) {
@@ -53,8 +62,10 @@ describe('matatu catalog', () => {
       if (m.rarity === 'legendary' || m.rarity === 'mythic') expect(m.spawnWindow, m.id).toBe('night');
       else expect(m.spawnWindow, m.id).toBe('any');
     }
-    expect(NIGHT_ONLY_IDS.sort()).toEqual(['ghost-of-ngong-road', 'golden-makanga', 'malaika-wa-usiku', 'nairobi-star']);
+    expect(NIGHT_ONLY_IDS.slice().sort()).toEqual(['ghost-of-ngong-road', 'golden-makanga', 'malaika-wa-usiku', 'mfalme-wa-mitaa', 'nairobi-star']);
+    expect(NIGHT_ONLY_IDS).toHaveLength(5);
     expect(NIGHT_ONLY_IDS.filter((id) => MATATU_BY_ID[id].rarity === 'mythic')).toHaveLength(1);
+    expect(NIGHT_ONLY_IDS.filter((id) => MATATU_BY_ID[id].rarity === 'legendary')).toHaveLength(4);
   });
   it('each matatu carries decor and at least some carry fx; palette tokens appear', () => {
     for (const m of MATATUS) { expect(Array.isArray(m.decor)).toBe(true); expect(Array.isArray(m.fx)).toBe(true); }

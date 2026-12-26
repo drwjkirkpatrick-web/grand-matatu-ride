@@ -39,10 +39,10 @@ describe('spawn director', () => {
       }
     }
   });
-  it('over 2000 night rolls every one of the 24 matatus appears', () => {
+  it('over 2000 night rolls every one of the 32 matatus appears', () => {
     const seen = new Set();
     for (let i = 0; i < 2000; i++) for (const s of rollStageSpawns(`night-${i}`, 22.5)) seen.add(s.matatuId);
-    expect(seen.size).toBe(24);
+    expect(seen.size).toBe(32);
     for (const id of NIGHT_ONLY_IDS) expect(seen.has(id), id).toBe(true);
   });
   it('mythic is rare: under 2% of night picks, and appears at Kencom only in-pool', () => {

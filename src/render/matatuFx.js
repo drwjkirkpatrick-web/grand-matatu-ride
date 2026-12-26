@@ -7,12 +7,12 @@ import { PALETTE } from '../core/palette.js';
 
 export const FX_KEYS = ['underglow', 'ghost', 'sparkle', 'smoke', 'goldShimmer', 'rainbow'];
 
-export function attachFx(group, def, parts) {
+export function attachFx(group, def, parts, body = null) {
   const updaters = [];
   const fx = def.fx || [];
 
   if (fx.includes('underglow')) {
-    const plane = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.8), glowMat(def.colors.glow, 0.6));
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry((body ? body.halfL * 2 : 5) - 0.8, 1.8), glowMat(def.colors.glow, 0.6));
     plane.rotation.x = -Math.PI / 2;
     plane.position.y = 0.045;
     plane.name = 'fx:underglow';

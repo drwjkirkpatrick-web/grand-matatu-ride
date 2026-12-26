@@ -6,7 +6,7 @@ import { CITY } from '../../data/city.js';
 import { STAGES, baySlot } from '../../data/stages.js';
 import { computeLots, collisionSolids } from '../../game/layout.js';
 import { buildGround } from './ground.js';
-import { buildShophouse } from './buildings.js';
+import { buildLotBuilding } from './buildings.js';
 import { buildAllLandmarks } from './landmarks.js';
 import { buildStreetFurniture, setStreetLights } from './streetKit.js';
 import { buildStages3D } from './stages3d.js';
@@ -55,7 +55,12 @@ export function buildWorld(scene) {
   const lots = computeLots('nairobi');
   const buildings = new THREE.Group();
   buildings.name = 'buildings';
-  for (const lot of lots) buildings.add(buildShophouse(lot));
+  const nightMats = []; // tower curtain-wall materials that light their windows after dark
+  for (const lot of lots) {
+    const b = buildLotBuilding(lot);
+    buildings.add(b);
+    for (const m of b.userData.nightMats || []) nightMats.push(m);
+  }
   group.add(bakeStatic(buildings));
   solids.push(...collisionSolids(lots));
 
@@ -134,6 +139,7 @@ export function buildWorld(scene) {
     applySkyPhase(sky, p, hour);
     setStreetLights(furniture, p.lightsOn);
     if (extras.userData.setPhase) extras.userData.setPhase(p.lightsOn);
+    for (const m of nightMats) m.emissiveIntensity = p.lightsOn ? 0.55 : 0.05;
     return p;
   };
 

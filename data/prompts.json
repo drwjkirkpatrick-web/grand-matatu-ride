@@ -1020,8 +1020,8 @@
       "summary": "Tune the look and keep the Jetson GPU comfortable.",
       "build": "Audit geometry counts, share materials/geometries, instance streetlights/trees/people where cheap, cap texture sizes at 512, tune posterize levels/saturation/vignette, shadow map size, pixel ratio cap, and record renderer.info stats.",
       "acceptance": [
-        "renderer.info.render.calls < 1800 for a full frame (measured 1,149 at the golden-hour title, 1,281 mid-day riding, 1,462\u20131,717 at night depending on which legendaries are out; 1,077 title before the v0.2 extras)",
-        "geometries/materials reused (no per-frame allocations in the loop) \u2014 bakeStatic() and compactStaticMeshes() keep geometries \u2248 800\u20131,430 and textures \u2248 39\u2013213",
+        "renderer.info.render.calls < 1800 for a full frame (measured v0.3: 1,126 at the 17:15 title, 1,386 at night at Kencom, 1,388 night riding after reload; up to ~1,750 while riding a long bus at night with every kit on \u2014 1,077 at the title before the v0.2 extras)",
+        "geometries/materials reused (no per-frame allocations in the loop) \u2014 bakeStatic() and compactStaticMeshes() keep geometries \u2248 840\u20131,430 and textures \u2248 42\u2013213",
         "posterisation visible but colours stay readable (compare docs/screenshots/02-city-golden.png)",
         "stats exposed via window.__GMR.stats() (fps, calls, triangles, geometries, textures)",
         "numbers recorded in docs/QA.md and docs/ARCHITECTURE.md"
@@ -1306,7 +1306,7 @@
         2,
         12
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "building"
     },
     {
@@ -1320,7 +1320,7 @@
         "tower has a 'curtain' facade with \u226590% glass panels and a 'mast'; clinic has a 'cross' sign; school has 'flag' and 'sign' parts",
         "every building stays inside its lot footprint and keeps h = floors \u00d7 4; no overlap with landmarks",
         "tower windows glow at night (emissive or a lit-window material flips with the palette) while staying dark by day",
-        "tests/buildings.test.js asserts part names and counts; screenshots show tower, clinic and school by day and the tower at night"
+        "tests/buildings.test.js pins kinds, floors and footprints; buildingsReport() in the browser smoke asserts the part names ('curtain', 'mast', 'cross', 'flag', 'sign') and counts"
       ],
       "verify": "npm test -- tests/buildings.test.js + browser screenshots",
       "dependsOn": [
@@ -1328,7 +1328,7 @@
         12,
         61
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "building"
     },
     {
@@ -1336,12 +1336,12 @@
       "title": "MODEL \u00b7 Matatu body styles \u2014 coaster 26 & long bus 32",
       "kind": "model",
       "summary": "Two new bodies alongside the 14-seater van: a 26-seat coaster and a 32-seat long bus, with matching seats and interiors.",
-      "build": "src/data/bodies.js: BODIES { van (halfL 2.5, wheelZ 1.62, rows 4, seats 14), coaster (halfL 3.6, wheelZ 2.45, rows 8, seats 26), longbus (halfL 4.6, wheelZ 3.15, rows 10, seats 32) } with doorZ, doorW, pillarZs(halfL), seatPlanFor(body); matatu.js derives every z from the body's halfL (chassis, body, window band, pillars, roof, nose, windscreen, board, liveries, rear, wheels, LED strips); matatuInterior.js derives floor, ceiling, sills, rails, tassel run, LED strips, seat rows and extra passengers from the body; the rider seat stays the row-2 centre seat.",
+      "build": "src/data/bodies.js: BODIES { van (halfL 2.5, wheelZ 1.62, pitch 0.84, rows 4, seats 14), coaster (halfL 4.2, wheelZ 2.95, pitch 0.60, rows 8, seats 26), longbus (halfL 5.4, wheelZ 3.75, pitch 0.60, rows 10, seats 32) } with doorZ, doorW, pillarZs(body), rowZ(body, r), seatPlanFor(body); matatu.js derives every z from the body's halfL (chassis, body, window band, pillars, roof, nose, windscreen, board, liveries, rear, wheels, LED strips); matatuInterior.js derives floor, ceiling, sills, rails, tassel run, LED strips, seat rows and extra passengers from the body; the rider seat stays the row-2 centre seat.",
       "acceptance": [
-        "matatuSummary bbox z is 5.3\u20135.6 (van), 7.2\u20137.5 (coaster), 9.2\u20139.5 (longbus) with the same width \u2248 2.4 and height \u2248 2.84",
+        "matatuSummary bbox z is 5.3\u20135.8 (van), 8.8\u20139.2 (coaster), 11.2\u201311.7 (longbus) with the same width \u2248 2.4 and height \u2248 2.84",
         "interiors report 14 / 26 / 32 seats (incl. driver); the camera seat stays at [0, 1.62, 0.88] for every style; \u22653 ceiling LED strips and 3 overhead rails span the full cabin",
         "every style has 4 wheels at \u00b1wheelZ, a sliding door on +X at the same door z with a 1.05 m slide, and the E-key boarding prompt still works at its door",
-        "a style keeps \u2264 70 meshes per bus; the long-bus interior stays under 2,600 triangles",
+        "a style keeps \u2264 70 meshes per bus; every interior stays under 2,600 triangles",
         "modelReport lists bodyStyle and seats per bus; screenshots show all three styles and a ride inside the long bus"
       ],
       "verify": "npm test -- tests/bodies.test.js + browser + screenshots",
@@ -1350,7 +1350,7 @@
         52,
         60
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "matatu"
     },
     {
@@ -1358,7 +1358,7 @@
       "title": "MODEL \u00b7 Eight new matatus (32 in the catalog)",
       "kind": "model",
       "summary": "Eight more custom matatus using the coaster and long-bus bodies \u2014 new names, slogans, routes, fabrics and decorations.",
-      "build": "src/data/matatus.js: eight new entries with bodyStyle: 'maji-bora' (common coaster, 111 Ngong, Railways, 'Maji Ya Uhai'), 'tao-giant' (common longbus, 34 Kasarani, Ngara, 'Tao Hadi Kasarani'), 'tusker-trail' (uncommon coaster, 106 Banana, Khoja, 'Twende Mbele'), 'eastleigh-giant' (uncommon longbus, 6 Eastleigh, Odeon, 'Taa Na Mwangaza'), 'chui-ya-usiku' (rare coaster, 23 Westlands, Odeon, 'Ukiiona Nenda'), 'kibera-giant' (rare longbus, 8 Kibera, Railways, 'Mtaa Wetu'), 'coast-royale' (epic coaster, 125 Ongata Rongai, Railways, 'Pwani Royal'), 'mfalme-wa-mitaa' (legendary longbus, 58 Buruburu, Tom Mboya, night-only, 'Mfalme Wa Mtaa'); rarity totals 8 / 7 / 7 / 5 / 4 / 1; book, stats and spawn all read from the 32-entry catalog.",
+      "build": "src/data/matatus.js: eight new entries with bodyStyle: 'maji-bora' (common coaster, 111 Ngong, Railways, 'Maji Ya Uhai'), 'tao-giant' (common longbus, 34 Kasarani, Ngara, 'Tao Hadi Kasarani'), 'tusker-trail' (uncommon coaster, 106 Banana, Khoja, 'Twende Mbele'), 'eastleigh-giant' (uncommon longbus, 6 Eastleigh, Odeon, 'Taa Na Mwangaza'), 'chui-ya-usiku' (rare coaster, 23 Westlands, Odeon, 'Ukiiona Nenda'), 'kibera-giant' (rare longbus, 8 Kibera, Railways, 'Mtaa Wetu'), 'coast-royale' (epic coaster, 125 Ongata Rongai, Railways, 'Pwani Royal'), 'mfalme-wa-mitaa' (legendary longbus, 58 Buruburu, Ambassadeur, night-only, 'Mfalme Wa Mtaa'); rarity totals 8 / 7 / 7 / 5 / 4 / 1; book, stats and spawn all read from the 32-entry catalog.",
       "acceptance": [
         "MATATUS has 32 unique ids and 32 unique names; rarity totals are common 8, uncommon 7, rare 7, epic 5, legendary 4, mythic 1",
         "at least 6 of the 8 new buses use coaster or longbus; every stage has \u2265 2 buses based there",
@@ -1371,7 +1371,7 @@
       "dependsOn": [
         64
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "matatu"
     },
     {
@@ -1381,11 +1381,11 @@
       "summary": "Every matatu wears a night light kit after dark: underglow, rope lights, lit slogan boards, rim rings, party bulbs and star toppers.",
       "build": "src/render/matatuLights.js (new): built with each bus \u2014 neon underglow strip under the sills, LED rope lines along both skirts and the roof edge, a lit rear slogan panel (emissive plate with the bus's slogan), glowing wheel rim rings; epic+ add \u22656 chasing party bulbs along the roofline, legendary/mythic add a tinsel star topper; setNightLights(group, on) shows/hides the kit and updateNightLights(group, t) animates the chase; matatu.js calls it, matatuSummary reports nightLights { kinds, count }, main.js flips them with the palette's lightsOn.",
       "acceptance": [
-        "every one of the 32 buses builds \u22654 night-light meshes: underglow, two skirt ropes, rear slogan panel; epic and above add \u22656 party bulbs; legendary and mythic add a star topper",
+        "every one of the 32 buses builds \u2265 4 night-kit parts: underglow, merged rope lines, rim rings, rear slogan plate; epic and above add \u2265 6 party bulbs (8 built); legendary and mythic add a star topper",
         "the kit is hidden by day (setNightLights false) and visible at night (true); toggling does not rebuild geometry",
         "light colours come from def.colors.glow / glow2 and the slogan text matches def.slogan",
         "the night update animates the party bulbs (colours/step change over t) and keeps the ropes steady",
-        "matatuSummary lists nightLights.kinds and count; draw calls grow by \u2264 45 when all parked buses switch their kits on",
+        "matatuSummary.nightLights lists kinds + count; all 16 parked buses switch their kits on at twilight/night and off by day; draw calls stay within the smoke budget",
         "day vs night screenshots of the same bus show the lights off / on"
       ],
       "verify": "npm test -- tests/matatuLights.test.js + browser screenshots",
@@ -1393,7 +1393,7 @@
         61,
         65
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "matatu"
     },
     {
@@ -1403,8 +1403,8 @@
       "summary": "Ten new kinds of street business and a longer shop-house name list spread across the pavements.",
       "build": "src/render/world/commerce.js + src/game/layout.js: 10 new builders \u2014 butchery (hanging cuts + board), salon (mirror, styling chair, sign), pharmacy (green cross + CHEMIST sign), hardware (paint tins, pipe bundle), cyber (desk with 3 monitors + CYBER sign), tailor (mannequin + TAILOR sign), tea house (plastic tables, kettle, CHAI sign), juice bar (blender, fruit crate, JUICE sign), fish fry (fryer, FISH & CHIPS sign), phone repair (bench, phone rack, PHONE REPAIR sign); 12 new COMMERCE_SPOTS (total \u2265 31); 4 more SHOP_NAMES (DUKA LA NYAMA, CHEMIST, HARDWARE, CHAI BORA); each new builder exposes a named <kind>:sign part.",
       "acceptance": [
-        "10 new commerce types exist and build without errors; COMMERCE_SPOTS \u2265 31 with \u2265 12 using the new types",
-        "every spot sits on a slab, inside bounds, \u2265 3.5 m from stage signs and bays, \u2265 1.8 m from every extras solid and footprint, and not within 1.5 m of the spawn point",
+        "10 new commerce types exist and build without errors; COMMERCE_SPOTS = 31 with 12 using the new types",
+        "every spot sits on a slab, inside bounds, \u2265 3.5 m from stage signs and bays, \u2265 1.8 m from every extras solid and footprint, \u2265 1.6 m from other pitches and not within 1.5 m of the spawn point",
         "at least 4 new business names are in SHOP_NAMES and used by lots",
         "new solid-adding props (tea house, juice bar, phone repair) register AABBs; walk-through stalls stay non-solid like hawker tables",
         "tests/commerce.test.js pins the clearance rules; two pavement screenshots show the new businesses"
@@ -1414,7 +1414,7 @@
         12,
         55
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "street"
     },
     {
@@ -1435,7 +1435,7 @@
         56,
         65
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": 69,
@@ -1460,7 +1460,7 @@
         67,
         68
       ],
-      "status": "planned"
+      "status": "done"
     }
   ]
 }

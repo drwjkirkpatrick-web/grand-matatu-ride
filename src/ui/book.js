@@ -1,4 +1,4 @@
-// The Collector's Book: a sticker album with 24 slots, locked silhouettes, progress,
+// The Collector's Book: a sticker album with one slot per matatu (32 since v0.3), locked silhouettes, progress,
 // rarity/status filters, a detail panel and a printable sheet. Sticker art comes from
 // sticker.js (SVG strings).
 
@@ -21,7 +21,7 @@ export function createBook(root, { getState, onClose, onPrint }) {
         <div>
           <div class="book-kicker">NAIROBI · STICKER PROOF</div>
           <h1 class="book-title">COLLECTOR'S BOOK</h1>
-          <p class="book-sub">Every matatu you ride stamps its own sticker here. Ride all 24 — even the rare ones.</p>
+          <p class="book-sub">Every matatu you ride stamps its own sticker here. Ride all ${MATATUS.length} — even the rare ones.</p>
         </div>
         <div class="book-head-actions">
           <button class="btn btn-ghost" data-act="print" type="button">Print book</button>
@@ -62,7 +62,7 @@ export function createBook(root, { getState, onClose, onPrint }) {
 
   function renderFilters() {
     const buttons = [];
-    buttons.push(`<button class="chip-btn ${filter.status === 'all' && filter.rarity === 'all' ? 'active' : ''}" data-status="all" type="button">All 24</button>`);
+    buttons.push(`<button class="chip-btn ${filter.status === 'all' && filter.rarity === 'all' ? 'active' : ''}" data-status="all" type="button">All ${MATATUS.length}</button>`);
     buttons.push(`<button class="chip-btn ${filter.status === 'found' && filter.rarity === 'all' ? 'active' : ''}" data-status="found" type="button">Found</button>`);
     buttons.push(`<button class="chip-btn ${filter.status === 'missing' && filter.rarity === 'all' ? 'active' : ''}" data-status="missing" type="button">Missing</button>`);
     buttons.push('<span class="filter-sep"></span>');

@@ -23,9 +23,9 @@ describe('sticker artwork', () => {
       for (const word of m.name.toUpperCase().split(' ')) expect(flat, `${m.id}:${word}`).toContain(word);
     }
   });
-  it('all 24 stickers are pairwise distinct', () => {
+  it('all 32 stickers are pairwise distinct', () => {
     const all = MATATUS.map((m) => stickerSvg(m, record));
-    expect(new Set(all).size).toBe(24);
+    expect(new Set(all).size).toBe(32);
   });
   it('works without a ride record (plain proof ribbon)', () => {
     const svg = stickerSvg(MATATUS[0]);

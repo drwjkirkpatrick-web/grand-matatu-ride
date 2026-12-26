@@ -7,7 +7,7 @@ export function createScreens(root, handlers = {}) {
   title.className = 'screen title-screen';
   title.innerHTML = `
     <div class="title-inner">
-      <div class="title-kicker">NAIROBI · 24 CUSTOM MATATUS · ONE CITY</div>
+      <div class="title-kicker">NAIROBI · 32 CUSTOM MATATUS · ONE CITY</div>
       <h1 class="title-logo"><span>GRAND</span><span class="title-logo-big">MATATU</span><span class="title-logo-ride">RIDE</span></h1>
       <p class="title-tag">Ride them all. Even the rare ones.</p>
       <p class="title-lede">Walk the CBD from Kencom to Country Bus, board every custom matatu — murals, coloured lights, nice chairs and all — ride inside while it works its route, then collect the sticker that proves you did.</p>
@@ -123,7 +123,7 @@ export function createScreens(root, handlers = {}) {
   function hideHelp() { help.classList.remove('open'); }
 
   return {
-    showTitle({ found = 0, total = 24 } = {}) {
+    showTitle({ found = 0, total = 32 } = {}) {
       title.classList.add('open');
       btnStart.textContent = found > 0 ? 'CONTINUE RIDING' : 'START RIDING';
       meta.textContent = found > 0 ? `Welcome back — ${found} of ${total} stickers in your Collector's Book.` : `${total} matatus waiting · start at Kencom at golden hour`;

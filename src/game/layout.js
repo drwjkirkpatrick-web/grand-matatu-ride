@@ -18,7 +18,56 @@ export const SHOP_NAMES = [
   'MAMA NJERI STORES', 'TAO PHONES', 'HAIR SALON', 'BUTCHERY', 'CYBER CAFE', 'HOTEL KENYA',
   'SACCO OFFICE', 'UNGA & OIL', 'M-PESA AGENT', 'TAILOR', 'BOOKSHOP', 'SAMOSA HOT',
   'DUKA LA DAWA', 'SOLAR & LIGHTS', 'SHOE REPAIR', 'MATATU SPARES',
+  'DUKA LA NYAMA', 'CHEMIST', 'HARDWARE', 'CHAI BORA',
 ];
+
+// v0.3 building mix: classic shop-houses plus six new archetypes.
+export const BUILDING_KINDS = Object.freeze(['shophouse', 'godown', 'arcade', 'silo', 'tower', 'clinic', 'school']);
+export const KIND_MINIMUMS = Object.freeze({ godown: 3, arcade: 4, silo: 2, tower: 2, clinic: 2, school: 1 });
+const KIND_WEIGHTS = { shophouse: 0.62, godown: 0.08, arcade: 0.09, silo: 0.05, tower: 0.06, clinic: 0.06, school: 0.04 };
+
+// Floors per kind (h is always floors * 4).
+export function kindFloors(kind, rng) {
+  switch (kind) {
+    case 'godown': return rng.int(1, 2);
+    case 'arcade': return 2;
+    case 'silo': return 3;
+    case 'tower': return rng.int(8, 12);
+    case 'clinic': return 3;
+    case 'school': return 2;
+    default: return rng.int(3, 7);
+  }
+}
+
+function assignBuildingKinds(lots, seed) {
+  const rng = makeRng(`kinds|${seed}`);
+  const weighted = [];
+  for (const [k, w] of Object.entries(KIND_WEIGHTS)) for (let i = 0; i < Math.round(w * 100); i++) weighted.push(k);
+  for (const lot of lots) {
+    lot.kind = weighted[rng.int(0, weighted.length - 1)];
+    lot.floors = kindFloors(lot.kind, rng);
+    lot.h = lot.floors * 4;
+  }
+  // Guarantee the new archetypes appear (each minimum is filled from surplus shop-houses).
+  for (const [kind, min] of Object.entries(KIND_MINIMUMS)) {
+    let have = lots.filter((l) => l.kind === kind).length;
+    for (const lot of lots) {
+      if (have >= min) break;
+      if (lot.kind !== 'shophouse') continue;
+      lot.kind = kind;
+      lot.floors = kindFloors(kind, rng);
+      lot.h = lot.floors * 4;
+      have++;
+    }
+  }
+  return lots;
+}
+
+export function kindCounts(lots) {
+  const out = Object.fromEntries(BUILDING_KINDS.map((k) => [k, 0]));
+  for (const l of lots) out[l.kind] = (out[l.kind] || 0) + 1;
+  return out;
+}
 
 export const FACADE_COLORS = ['#813DBB', '#4C5FCA', '#CC46A0', '#F76685', '#FF885F', '#19C3C0', '#FFD36E', '#FFF1DC', '#6A5E8C', '#3D3558', '#B5537A', '#4F8F8C'];
 
@@ -94,8 +143,9 @@ export function computeLots(seed = 'nairobi') {
       }
     }
   }
-  // Stable order keeps rendering deterministic.
-  return lots.sort((a, b) => a.cx - b.cx || a.cz - b.cz);
+  // Stable order keeps rendering deterministic; kinds are assigned in that order.
+  lots.sort((a, b) => a.cx - b.cx || a.cz - b.cz);
+  return assignBuildingKinds(lots, seed);
 }
 
 // Simple point-in-rect used by props placement.

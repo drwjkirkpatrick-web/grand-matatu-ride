@@ -1,5 +1,7 @@
-// Street commerce: kiosks, hawker tables with umbrellas, mango and maize carts,
-// newspaper stands, phone-charging kiosks and shoe-shine stools.
+// Street commerce. v0.1–v0.2: kiosks, hawker tables with umbrellas, mango and maize
+// carts, newspaper stands, phone-charging kiosks and shoe-shine stools. v0.3 adds ten
+// more businesses: butchery, salon, pharmacy, hardware, cyber café, tailor, tea house,
+// juice bar, fish fry and phone repair.
 
 import * as THREE from 'three';
 import { toonMat, basicMat } from '../materials.js';
@@ -145,6 +147,188 @@ export function buildShoeShine() {
   return g;
 }
 
+// ────────────────────────────────────────────────────────────────────────────────
+// v0.3 businesses. Each builder returns a Group whose sign mesh is named '<kind>:sign'
+// so the commerce report can prove the new stalls are on the street.
+// ────────────────────────────────────────────────────────────────────────────────
+function boardSign(text, accent, w = 1.6, h = 0.42, name = 'sign') {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), basicMat('#FFFFFF', { map: kioskSign(text, accent) }));
+  m.name = name;
+  return m;
+}
+const mesh = (geo, mat, x = 0, y = 0, z = 0, name = '') => {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z); m.castShadow = true;
+  if (name) m.name = name;
+  return m;
+};
+
+export function buildButchery() {
+  const g = new THREE.Group(); g.name = 'prop:butchery';
+  g.add(mesh(new THREE.BoxGeometry(1.9, 0.9, 0.8), toonMat('#8A6A4F'), 0, 0.45, 0));
+  g.add(mesh(new THREE.BoxGeometry(2.0, 0.08, 0.95), toonMat('#FFF1DC'), 0, 0.94, 0));
+  for (const sx of [-0.9, 0.9]) g.add(mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.2, 6), toonMat('#2A2144'), sx, 1.1, -0.3));
+  const bar = mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.9, 6), toonMat('#2A2144'), 0, 2.16, -0.3);
+  bar.rotation.z = Math.PI / 2; g.add(bar);
+  const cuts = ['#D7263D', '#F76685', '#C0392B', '#FF8FA3', '#D7263D'];
+  cuts.forEach((c, i) => {
+    g.add(mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.26, 4), toonMat('#FFF1DC'), -0.72 + i * 0.36, 2.0, -0.3));
+    g.add(mesh(new THREE.BoxGeometry(0.2, 0.36, 0.07), toonMat(c), -0.72 + i * 0.36, 1.68, -0.3, 'cut'));
+  });
+  const sign = boardSign('BUTCHERY', '#D7263D', 1.7, 0.44, 'butchery:sign');
+  sign.position.set(0, 2.62, -0.28); g.add(sign);
+  g.add(mesh(new THREE.BoxGeometry(0.3, 0.05, 0.2), toonMat('#C9A25B'), 0.55, 1.01, 0.1));
+  return g;
+}
+
+export function buildSalon() {
+  const g = new THREE.Group(); g.name = 'prop:salon';
+  g.add(mesh(new THREE.BoxGeometry(1.8, 2.3, 0.12), toonMat('#CC46A0'), 0, 1.15, -0.5));
+  g.add(mesh(new THREE.PlaneGeometry(0.8, 1.15), basicMat('#BFE3FF'), 0, 1.45, -0.43));
+  g.add(mesh(new THREE.BoxGeometry(0.94, 0.08, 0.08), toonMat('#FFD36E'), 0, 2.06, -0.44));
+  g.add(mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.08, 10), toonMat('#14092B'), 0.25, 0.05, 0.25));
+  g.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 6), toonMat('#D8D6E8'), 0.25, 0.32, 0.25));
+  g.add(mesh(new THREE.BoxGeometry(0.56, 0.14, 0.56), toonMat('#14092B'), 0.25, 0.62, 0.25, 'salon-chair'));
+  g.add(mesh(new THREE.BoxGeometry(0.56, 0.6, 0.12), toonMat('#14092B'), 0.25, 1.0, 0.0));
+  g.add(mesh(new THREE.BoxGeometry(1.1, 0.05, 0.2), toonMat('#FFF1DC'), -0.45, 1.25, -0.4));
+  ['#FF4FA0', '#19C3C0', '#FFD36E'].forEach((c, i) => g.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.2, 6), toonMat(c), -0.8 + i * 0.2, 1.38, -0.4)));
+  const sign = boardSign('HAIR SALON', '#FF4FA0', 1.7, 0.44, 'salon:sign');
+  sign.position.set(0, 2.42, -0.42); g.add(sign);
+  return g;
+}
+
+export function buildPharmacy() {
+  const g = new THREE.Group(); g.name = 'prop:pharmacy';
+  g.add(mesh(new THREE.BoxGeometry(1.7, 2.2, 1.0), toonMat('#F1E9DA'), 0, 1.1, 0));
+  g.add(mesh(new THREE.BoxGeometry(1.9, 0.12, 1.2), toonMat('#2E9E6B'), 0, 2.26, 0));
+  g.add(mesh(new THREE.BoxGeometry(1.2, 0.8, 0.05), basicMat('#14092B'), 0, 1.55, 0.51));
+  for (let i = 0; i < 3; i++) g.add(mesh(new THREE.BoxGeometry(0.3, 0.18, 0.12), toonMat(['#FFF1DC', '#19C3C0', '#FFD36E'][i]), -0.4 + i * 0.4, 1.12, 0.55));
+  g.add(mesh(new THREE.BoxGeometry(0.62, 0.2, 0.12), toonMat('#1E8A50'), 0, 2.78, 0, 'pharmacy:cross'));
+  g.add(mesh(new THREE.BoxGeometry(0.2, 0.62, 0.12), toonMat('#1E8A50'), 0, 2.78, 0, 'pharmacy:cross'));
+  g.add(mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.35, 5), toonMat('#2A2144'), 0, 2.42, 0));
+  const sign = boardSign('CHEMIST', '#2E9E6B', 1.5, 0.4, 'pharmacy:sign');
+  sign.position.set(0, 2.02, 0.56); g.add(sign);
+  return g;
+}
+
+export function buildHardware() {
+  const g = new THREE.Group(); g.name = 'prop:hardware';
+  g.add(mesh(new THREE.BoxGeometry(1.9, 0.08, 0.95), toonMat('#8A6A4F'), 0, 0.82, 0));
+  for (const [x, z] of [[-0.8, -0.35], [0.8, -0.35], [-0.8, 0.35], [0.8, 0.35]]) g.add(mesh(new THREE.BoxGeometry(0.07, 0.8, 0.07), toonMat('#2A2144'), x, 0.4, z));
+  ['#FF4FA0', '#19C3C0', '#FFD36E', '#4C5FCA', '#FF7A59'].forEach((c, i) => {
+    g.add(mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.24, 10), toonMat(c), -0.7 + i * 0.34, 0.98, 0.2, 'paint-tin'));
+    g.add(mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.03, 10), toonMat('#D8D6E8'), -0.7 + i * 0.34, 1.11, 0.2));
+  });
+  for (let i = 0; i < 3; i++) {
+    const pipe = mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.7, 6), toonMat('#9AA0B8'), 0, 0.98, -0.25 + i * 0.09, 'pipe');
+    pipe.rotation.z = Math.PI / 2; g.add(pipe);
+  }
+  for (const sx of [-0.85, 0.85]) g.add(mesh(new THREE.BoxGeometry(0.05, 1.5, 0.05), toonMat('#2A2144'), sx, 1.5, -0.3));
+  const sign = boardSign('HARDWARE', '#FFA948', 1.8, 0.44, 'hardware:sign');
+  sign.position.set(0, 2.2, -0.28); g.add(sign);
+  return g;
+}
+
+export function buildCyber() {
+  const g = new THREE.Group(); g.name = 'prop:cyber';
+  g.add(mesh(new THREE.BoxGeometry(1.9, 0.08, 0.7), toonMat('#3D3558'), 0, 0.78, 0));
+  for (const [x, z] of [[-0.85, -0.25], [0.85, -0.25], [-0.85, 0.25], [0.85, 0.25]]) g.add(mesh(new THREE.BoxGeometry(0.07, 0.76, 0.07), toonMat('#2A2144'), x, 0.39, z));
+  [-0.55, 0, 0.55].forEach((x, i) => {
+    g.add(mesh(new THREE.BoxGeometry(0.5, 0.36, 0.06), toonMat('#14092B'), x, 1.16, -0.15, 'monitor'));
+    g.add(mesh(new THREE.PlaneGeometry(0.42, 0.28), basicMat(['#00E5FF', '#FF4FA0', '#FFD36E'][i]), x, 1.16, -0.11));
+    g.add(mesh(new THREE.BoxGeometry(0.42, 0.03, 0.14), toonMat('#FFF1DC'), x, 0.84, 0.12));
+    g.add(mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.07, 8), toonMat('#19C3C0'), x, 0.5, 0.62));
+    g.add(mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.46, 6), toonMat('#2A2144'), x, 0.23, 0.62));
+  });
+  for (const sx of [-0.9, 0.9]) g.add(mesh(new THREE.BoxGeometry(0.05, 1.35, 0.05), toonMat('#2A2144'), sx, 1.42, -0.3));
+  const sign = boardSign('CYBER CAFE', '#00E5FF', 1.8, 0.44, 'cyber:sign');
+  sign.position.set(0, 2.14, -0.28); g.add(sign);
+  return g;
+}
+
+export function buildTailor() {
+  const g = new THREE.Group(); g.name = 'prop:tailor';
+  g.add(mesh(new THREE.BoxGeometry(1.3, 0.07, 0.7), toonMat('#8A6A4F'), -0.2, 0.82, 0));
+  for (const [x, z] of [[-0.75, -0.25], [0.35, -0.25], [-0.75, 0.25], [0.35, 0.25]]) g.add(mesh(new THREE.BoxGeometry(0.06, 0.8, 0.06), toonMat('#2A2144'), x, 0.4, z));
+  g.add(mesh(new THREE.BoxGeometry(0.5, 0.1, 0.24), toonMat('#14092B'), -0.3, 1.02, 0));
+  g.add(mesh(new THREE.BoxGeometry(0.14, 0.34, 0.24), toonMat('#14092B'), -0.05, 1.05, 0));
+  g.add(mesh(new THREE.CylinderGeometry(0.03, 0.16, 0.25, 8), toonMat('#2A2144'), 0.7, 0.13, 0.15));
+  g.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.55, 6), toonMat('#D8D6E8'), 0.7, 0.5, 0.15));
+  g.add(mesh(new THREE.CylinderGeometry(0.2, 0.15, 0.55, 8), toonMat('#FFD36E'), 0.7, 1.05, 0.15, 'mannequin'));
+  g.add(mesh(new THREE.SphereGeometry(0.09, 8, 6), toonMat('#FFF1DC'), 0.7, 1.4, 0.15));
+  ['#FF4FA0', '#19C3C0', '#813DBB'].forEach((c, i) => g.add(mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.8, 8), toonMat(c), -0.82 + i * 0.16, 1.25, -0.26, 'fabric')));
+  const sign = boardSign('TAILOR', '#813DBB', 1.4, 0.4, 'tailor:sign');
+  sign.position.set(0, 2.1, -0.3); g.add(sign);
+  for (const sx of [-0.6, 0.6]) g.add(mesh(new THREE.BoxGeometry(0.05, 1.3, 0.05), toonMat('#2A2144'), sx, 1.45, -0.3));
+  return g;
+}
+
+export function buildTeaHouse() {
+  const g = new THREE.Group(); g.name = 'prop:tea-house';
+  g.add(mesh(new THREE.BoxGeometry(1.6, 0.95, 0.7), toonMat('#8A6A4F'), 0, 0.48, 0, 'tea-counter'));
+  g.add(mesh(new THREE.BoxGeometry(1.7, 0.08, 0.8), toonMat('#FFF1DC'), 0, 0.98, 0));
+  g.add(mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.3, 10), toonMat('#19C3C0'), -0.35, 1.17, 0, 'kettle'));
+  const spout = mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.26, 6), toonMat('#19C3C0'), -0.12, 1.22, 0); spout.rotation.z = -0.8; g.add(spout);
+  for (let i = 0; i < 4; i++) g.add(mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.1, 8), toonMat('#FFF1DC'), 0.1 + i * 0.12, 1.07, 0.18, 'cup'));
+  for (let i = 0; i < 3; i++) g.add(mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.02, 10), toonMat('#FFD36E'), 0.35, 1.03 + i * 0.025, -0.15, 'chapati'));
+  for (const [tx, tz] of [[0.95, 0.55], [-0.95, 0.55]]) {
+    g.add(mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.05, 10), toonMat('#FF7A59'), tx, 0.66, tz, 'tea-table'));
+    g.add(mesh(new THREE.CylinderGeometry(0.04, 0.12, 0.64, 6), toonMat('#2A2144'), tx, 0.33, tz));
+    g.add(mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.32, 8), toonMat('#19C3C0'), tx + 0.42, 0.16, tz + (tx > 0 ? 0.1 : -0.1)));
+  }
+  for (const sx of [-0.75, 0.75]) g.add(mesh(new THREE.BoxGeometry(0.05, 1.3, 0.05), toonMat('#2A2144'), sx, 1.6, -0.3));
+  const sign = boardSign('CHAI BORA', '#FFA948', 1.6, 0.42, 'tea:sign');
+  sign.position.set(0, 2.2, -0.28); g.add(sign);
+  return g;
+}
+
+export function buildJuiceBar() {
+  const g = new THREE.Group(); g.name = 'prop:juice-bar';
+  g.add(mesh(new THREE.BoxGeometry(1.15, 0.9, 0.7), toonMat('#19C3C0'), 0, 0.68, 0, 'juice-cart'));
+  g.add(mesh(new THREE.BoxGeometry(1.2, 0.07, 0.76), toonMat('#FFF1DC'), 0, 1.16, 0));
+  for (const sx of [-0.5, 0.5]) { const w = mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.08, 10), toonMat('#14092B'), sx, 0.16, 0.28); w.rotation.z = Math.PI / 2; g.add(w); }
+  g.add(mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.2, 8), toonMat('#D8D6E8'), -0.3, 1.3, 0, 'blender'));
+  g.add(mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.26, 8), basicMat('#BFE3FF'), -0.3, 1.53, 0));
+  [['#FF9A3C', -0.02], ['#FFD36E', 0.16], ['#2E9E6B', 0.34], ['#E8455A', 0.5]].forEach(([c, x], i) => {
+    g.add(mesh(new THREE.SphereGeometry(0.09, 7, 6), toonMat(c), x - 0.1, 1.27 + (i % 2) * 0.06, 0.12, 'fruit'));
+  });
+  g.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.5, 6), toonMat('#2A2144'), 0.55, 1.25, -0.25));
+  const canopy = mesh(new THREE.ConeGeometry(1.15, 0.45, 10), toonMat('#FFD36E', { side: 'double' }), 0.55, 2.6, -0.25); g.add(canopy);
+  const sign = boardSign('JUICE BAR', '#FFA948', 1.3, 0.36, 'juice:sign');
+  sign.position.set(-0.15, 1.95, 0.36); g.add(sign);
+  return g;
+}
+
+export function buildFishFry() {
+  const g = new THREE.Group(); g.name = 'prop:fish-fry';
+  g.add(mesh(new THREE.BoxGeometry(1.2, 0.85, 0.7), toonMat('#9AA0B8'), 0, 0.43, 0, 'fryer'));
+  g.add(mesh(new THREE.BoxGeometry(0.95, 0.12, 0.5), toonMat('#14092B'), 0, 0.93, 0.02));
+  const oil = mesh(new THREE.PlaneGeometry(0.86, 0.42), basicMat('#FFB347'), 0, 1.0, 0.02); oil.rotation.x = -Math.PI / 2; g.add(oil);
+  for (let i = 0; i < 6; i++) g.add(mesh(new THREE.BoxGeometry(0.1, 0.05, 0.24), toonMat(i % 2 ? '#FFD36E' : '#FFA948'), -0.32 + i * 0.13, 1.03 + (i % 2) * 0.03, 0.02 + (i % 2 ? 0.12 : -0.1), 'chips'));
+  for (let i = 0; i < 2; i++) g.add(mesh(new THREE.BoxGeometry(0.3, 0.08, 0.14), toonMat('#E8D7BA'), -0.3 + i * 0.42, 1.07, -0.16, 'fish'));
+  g.add(mesh(new THREE.SphereGeometry(0.16, 6, 5), basicMat('#FFF1DC', { opacity: 0.3 }), 0.1, 1.3, 0, 'smoke'));
+  for (const sx of [-0.6, 0.6]) g.add(mesh(new THREE.BoxGeometry(0.05, 1.3, 0.05), toonMat('#2A2144'), sx, 1.5, -0.28));
+  const sign = boardSign('FISH & CHIPS', '#00E5FF', 1.7, 0.42, 'fish:sign');
+  sign.position.set(0, 2.12, -0.26); g.add(sign);
+  return g;
+}
+
+export function buildPhoneRepair() {
+  const g = new THREE.Group(); g.name = 'prop:phone-repair';
+  g.add(mesh(new THREE.BoxGeometry(1.6, 0.07, 0.7), toonMat('#3D3558'), 0, 0.82, 0));
+  for (const [x, z] of [[-0.7, -0.25], [0.7, -0.25], [-0.7, 0.25], [0.7, 0.25]]) g.add(mesh(new THREE.BoxGeometry(0.06, 0.8, 0.06), toonMat('#2A2144'), x, 0.4, z));
+  g.add(mesh(new THREE.BoxGeometry(1.4, 0.8, 0.06), toonMat('#14092B'), 0, 1.45, -0.3, 'phone-rack'));
+  ['#FF4FA0', '#FFD36E', '#19C3C0', '#FFF1DC', '#813DBB', '#FF7A59'].forEach((c, i) => {
+    g.add(mesh(new THREE.BoxGeometry(0.17, 0.3, 0.05), toonMat(c), -0.5 + (i % 3) * 0.5, 1.62 - Math.floor(i / 3) * 0.38, -0.26, 'phone'));
+  });
+  g.add(mesh(new THREE.BoxGeometry(0.42, 0.05, 0.3), basicMat('#2E9E6B'), 0.3, 0.88, 0.05));
+  g.add(mesh(new THREE.BoxGeometry(0.16, 0.05, 0.05), toonMat('#FFD36E'), -0.3, 0.88, 0.05));
+  for (const sx of [-0.78, 0.78]) g.add(mesh(new THREE.BoxGeometry(0.05, 1.3, 0.05), toonMat('#2A2144'), sx, 1.5, -0.33));
+  const sign = boardSign('PHONE REPAIR', '#19C3C0', 1.75, 0.44, 'phone:sign');
+  sign.position.set(0, 2.2, -0.3); g.add(sign);
+  return g;
+}
+
 // Fixed, hand-picked pitches along the pavements. rotY faces the road.
 export const COMMERCE_SPOTS = [
   { type: 'kiosk', x: -25, z: 13.4, rotY: Math.PI, accent: '#FF4FA0', name: 'M-PESA' },
@@ -166,6 +350,19 @@ export const COMMERCE_SPOTS = [
   { type: 'charging', x: 13.2, z: 60, rotY: -Math.PI / 2 },
   { type: 'shoeshine', x: -50, z: 12.9, rotY: Math.PI },
   { type: 'shoeshine', x: 13.0, z: 32, rotY: -Math.PI / 2 },
+  // v0.3 — ten more kinds of business, twelve more pitches
+  { type: 'butchery', x: -33, z: 13.2, rotY: Math.PI, name: 'DUKA LA NYAMA' },
+  { type: 'salon', x: -57, z: 13.4, rotY: Math.PI, name: 'HAIR SALON' },
+  { type: 'pharmacy', x: -24, z: -13.2, rotY: 0, name: 'CHEMIST' },
+  { type: 'hardware', x: 32, z: -12.9, rotY: 0, name: 'HARDWARE' },
+  { type: 'cyber', x: 18, z: 13.6, rotY: Math.PI, name: 'CYBER CAFE' },
+  { type: 'tailor', x: -13.1, z: -20.5, rotY: Math.PI / 2, name: 'TAILOR' },
+  { type: 'teaHouse', x: 12.9, z: 52.0, rotY: -Math.PI / 2, name: 'CHAI BORA' },
+  { type: 'juiceBar', x: 13.1, z: 8.8, rotY: -Math.PI / 2, name: 'JUICE BAR' },
+  { type: 'fishFry', x: -12.9, z: -59.0, rotY: Math.PI / 2, name: 'FISH & CHIPS' },
+  { type: 'phoneRepair', x: 38.5, z: 13.3, rotY: Math.PI, name: 'PHONE REPAIR' },
+  { type: 'hardware', x: -62, z: -13.0, rotY: 0, name: 'HARDWARE' },
+  { type: 'pharmacy', x: 24.5, z: 13.6, rotY: Math.PI, name: 'CHEMIST' },
 ];
 
 const BUILDERS = {
@@ -176,7 +373,26 @@ const BUILDERS = {
   newspaper: () => buildNewspaperStand(),
   charging: () => buildChargingKiosk(),
   shoeshine: () => buildShoeShine(),
+  butchery: () => buildButchery(),
+  salon: () => buildSalon(),
+  pharmacy: () => buildPharmacy(),
+  hardware: () => buildHardware(),
+  cyber: () => buildCyber(),
+  tailor: () => buildTailor(),
+  teaHouse: () => buildTeaHouse(),
+  juiceBar: () => buildJuiceBar(),
+  fishFry: () => buildFishFry(),
+  phoneRepair: () => buildPhoneRepair(),
 };
+
+// Pitches that block walking through them (kiosks and the new solid stalls).
+export const COMMERCE_SOLIDS = Object.freeze({
+  kiosk: Object.freeze({ hw: 1.1, hd: 1.1 }),
+  teaHouse: Object.freeze({ hw: 1.0, hd: 0.55 }),
+  juiceBar: Object.freeze({ hw: 0.78, hd: 0.5 }),
+  phoneRepair: Object.freeze({ hw: 0.95, hd: 0.5 }),
+});
+export const NEW_COMMERCE_TYPES = Object.freeze(['butchery', 'salon', 'pharmacy', 'hardware', 'cyber', 'tailor', 'teaHouse', 'juiceBar', 'fishFry', 'phoneRepair']);
 
 export function buildCommerce(addSolid) {
   const group = new THREE.Group();
@@ -188,8 +404,12 @@ export function buildCommerce(addSolid) {
     g.rotation.y = spot.rotY;
     group.add(g);
     g.traverse((o) => { if (o.name === 'smoke') smokes.push(o); });
-    if (spot.type === 'kiosk' && addSolid) {
-      addSolid({ id: `kiosk@${spot.x},${spot.z}`, x0: spot.x - 1.1, x1: spot.x + 1.1, z0: spot.z - 1.1, z1: spot.z + 1.1 });
+    const box = COMMERCE_SOLIDS[spot.type];
+    if (box && addSolid) {
+      // rotated footprints: swap half extents when the pitch faces along ±X
+      const alongX = Math.abs(Math.abs(spot.rotY) - Math.PI / 2) < 0.01;
+      const hw = alongX ? box.hd : box.hw, hd = alongX ? box.hw : box.hd;
+      addSolid({ id: `${spot.type}@${spot.x},${spot.z}`, x0: spot.x - hw, x1: spot.x + hw, z0: spot.z - hd, z1: spot.z + hd });
     }
   }
   group.userData.smokes = smokes;

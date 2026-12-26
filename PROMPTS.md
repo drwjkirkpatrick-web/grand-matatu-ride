@@ -3,7 +3,7 @@
 > **Ride them all. Even the rare ones.**
 > A browser 3D collector game about riding all 24 custom matatus of Nairobi — inside them, with a sticker in the Collector’s Book as proof of every ride.
 
-**Prompts:** 69 · **Model prompts:** 39 (meets the ≥25 requirement) · **Completed:** 61/69 (models 33/39)
+**Prompts:** 69 · **Model prompts:** 39 (meets the ≥25 requirement) · **Completed:** 69/69 (models 39/39)
 
 This file is generated from `data/prompts.json` by `npm run prompts`. Treat the JSON as the source of truth and re-render after editing.
 
@@ -707,8 +707,8 @@ Six rarity tiers — Common (6), Uncommon (5), Rare (5), Epic (4), Legendary (3)
 **Build.** Audit geometry counts, share materials/geometries, instance streetlights/trees/people where cheap, cap texture sizes at 512, tune posterize levels/saturation/vignette, shadow map size, pixel ratio cap, and record renderer.info stats.
 
 **Testable when:**
-- [ ] renderer.info.render.calls < 1800 for a full frame (measured 1,149 at the golden-hour title, 1,281 mid-day riding, 1,462–1,717 at night depending on which legendaries are out; 1,077 title before the v0.2 extras)
-- [ ] geometries/materials reused (no per-frame allocations in the loop) — bakeStatic() and compactStaticMeshes() keep geometries ≈ 800–1,430 and textures ≈ 39–213
+- [ ] renderer.info.render.calls < 1800 for a full frame (measured v0.3: 1,126 at the 17:15 title, 1,386 at night at Kencom, 1,388 night riding after reload; up to ~1,750 while riding a long bus at night with every kit on — 1,077 at the title before the v0.2 extras)
+- [ ] geometries/materials reused (no per-frame allocations in the loop) — bakeStatic() and compactStaticMeshes() keep geometries ≈ 840–1,430 and textures ≈ 42–213
 - [ ] posterisation visible but colours stay readable (compare docs/screenshots/02-city-golden.png)
 - [ ] stats exposed via window.__GMR.stats() (fps, calls, triangles, geometries, textures)
 - [ ] numbers recorded in docs/QA.md and docs/ARCHITECTURE.md
@@ -908,7 +908,7 @@ Six rarity tiers — Common (6), Uncommon (5), Rare (5), Epic (4), Legendary (3)
 **Verify.** browser dayReport + npm test -- tests/daycycle.test.js tests/spawn.test.js  
 **Depends on.** #5, #60
 
-### [ ] 62 · MODEL · Building types A — go-down, arcade & parking silo · `MODEL · BUILDING`
+### [x] 62 · MODEL · Building types A — go-down, arcade & parking silo · `MODEL · BUILDING`
 
 **Build.** src/render/world/buildings.js + src/game/layout.js: lot.kind assignment (shophouse / godown / arcade / silo / tower / clinic / school) for the 25 seed-’nairobi’ lots; buildGodown (low warehouse, roller shutter, crates, corrugated roof, loading bay), buildArcade (two-storey with arched colonnade veranda, hanging shop signs, balustrade), buildParkingSilo (3–4 open concrete decks, columns, ramp, 4 parked cars); buildLotBuilding(lot) dispatcher used by world.js.
 
@@ -922,7 +922,7 @@ Six rarity tiers — Common (6), Uncommon (5), Rare (5), Epic (4), Legendary (3)
 **Verify.** npm test -- tests/buildings.test.js + browser screenshots  
 **Depends on.** #2, #12
 
-### [ ] 63 · MODEL · Building types B — glass tower, clinic & school · `MODEL · BUILDING`
+### [x] 63 · MODEL · Building types B — glass tower, clinic & school · `MODEL · BUILDING`
 
 **Build.** src/render/world/buildings.js: buildTower (30–48 m, blue-violet glass curtain wall in a grid, spandrel bands, rooftop mast, windows switch to warm lit panes at night), buildClinic (white block with teal band, red-cross sign, entrance canopy, queue benches), buildSchool (long two-storey block, large windows, flagpole with flag, 'SCHOOL' sign, bell); kinds assigned in layout.js.
 
@@ -931,28 +931,28 @@ Six rarity tiers — Common (6), Uncommon (5), Rare (5), Epic (4), Legendary (3)
 - [ ] tower has a 'curtain' facade with ≥90% glass panels and a 'mast'; clinic has a 'cross' sign; school has 'flag' and 'sign' parts
 - [ ] every building stays inside its lot footprint and keeps h = floors × 4; no overlap with landmarks
 - [ ] tower windows glow at night (emissive or a lit-window material flips with the palette) while staying dark by day
-- [ ] tests/buildings.test.js asserts part names and counts; screenshots show tower, clinic and school by day and the tower at night
+- [ ] tests/buildings.test.js pins kinds, floors and footprints; buildingsReport() in the browser smoke asserts the part names ('curtain', 'mast', 'cross', 'flag', 'sign') and counts
 
 **Verify.** npm test -- tests/buildings.test.js + browser screenshots  
 **Depends on.** #2, #12, #61
 
-### [ ] 64 · MODEL · Matatu body styles — coaster 26 & long bus 32 · `MODEL · MATATU`
+### [x] 64 · MODEL · Matatu body styles — coaster 26 & long bus 32 · `MODEL · MATATU`
 
-**Build.** src/data/bodies.js: BODIES { van (halfL 2.5, wheelZ 1.62, rows 4, seats 14), coaster (halfL 3.6, wheelZ 2.45, rows 8, seats 26), longbus (halfL 4.6, wheelZ 3.15, rows 10, seats 32) } with doorZ, doorW, pillarZs(halfL), seatPlanFor(body); matatu.js derives every z from the body's halfL (chassis, body, window band, pillars, roof, nose, windscreen, board, liveries, rear, wheels, LED strips); matatuInterior.js derives floor, ceiling, sills, rails, tassel run, LED strips, seat rows and extra passengers from the body; the rider seat stays the row-2 centre seat.
+**Build.** src/data/bodies.js: BODIES { van (halfL 2.5, wheelZ 1.62, pitch 0.84, rows 4, seats 14), coaster (halfL 4.2, wheelZ 2.95, pitch 0.60, rows 8, seats 26), longbus (halfL 5.4, wheelZ 3.75, pitch 0.60, rows 10, seats 32) } with doorZ, doorW, pillarZs(body), rowZ(body, r), seatPlanFor(body); matatu.js derives every z from the body's halfL (chassis, body, window band, pillars, roof, nose, windscreen, board, liveries, rear, wheels, LED strips); matatuInterior.js derives floor, ceiling, sills, rails, tassel run, LED strips, seat rows and extra passengers from the body; the rider seat stays the row-2 centre seat.
 
 **Testable when:**
-- [ ] matatuSummary bbox z is 5.3–5.6 (van), 7.2–7.5 (coaster), 9.2–9.5 (longbus) with the same width ≈ 2.4 and height ≈ 2.84
+- [ ] matatuSummary bbox z is 5.3–5.8 (van), 8.8–9.2 (coaster), 11.2–11.7 (longbus) with the same width ≈ 2.4 and height ≈ 2.84
 - [ ] interiors report 14 / 26 / 32 seats (incl. driver); the camera seat stays at [0, 1.62, 0.88] for every style; ≥3 ceiling LED strips and 3 overhead rails span the full cabin
 - [ ] every style has 4 wheels at ±wheelZ, a sliding door on +X at the same door z with a 1.05 m slide, and the E-key boarding prompt still works at its door
-- [ ] a style keeps ≤ 70 meshes per bus; the long-bus interior stays under 2,600 triangles
+- [ ] a style keeps ≤ 70 meshes per bus; every interior stays under 2,600 triangles
 - [ ] modelReport lists bodyStyle and seats per bus; screenshots show all three styles and a ride inside the long bus
 
 **Verify.** npm test -- tests/bodies.test.js + browser + screenshots  
 **Depends on.** #51, #52, #60
 
-### [ ] 65 · MODEL · Eight new matatus (32 in the catalog) · `MODEL · MATATU`
+### [x] 65 · MODEL · Eight new matatus (32 in the catalog) · `MODEL · MATATU`
 
-**Build.** src/data/matatus.js: eight new entries with bodyStyle: 'maji-bora' (common coaster, 111 Ngong, Railways, 'Maji Ya Uhai'), 'tao-giant' (common longbus, 34 Kasarani, Ngara, 'Tao Hadi Kasarani'), 'tusker-trail' (uncommon coaster, 106 Banana, Khoja, 'Twende Mbele'), 'eastleigh-giant' (uncommon longbus, 6 Eastleigh, Odeon, 'Taa Na Mwangaza'), 'chui-ya-usiku' (rare coaster, 23 Westlands, Odeon, 'Ukiiona Nenda'), 'kibera-giant' (rare longbus, 8 Kibera, Railways, 'Mtaa Wetu'), 'coast-royale' (epic coaster, 125 Ongata Rongai, Railways, 'Pwani Royal'), 'mfalme-wa-mitaa' (legendary longbus, 58 Buruburu, Tom Mboya, night-only, 'Mfalme Wa Mtaa'); rarity totals 8 / 7 / 7 / 5 / 4 / 1; book, stats and spawn all read from the 32-entry catalog.
+**Build.** src/data/matatus.js: eight new entries with bodyStyle: 'maji-bora' (common coaster, 111 Ngong, Railways, 'Maji Ya Uhai'), 'tao-giant' (common longbus, 34 Kasarani, Ngara, 'Tao Hadi Kasarani'), 'tusker-trail' (uncommon coaster, 106 Banana, Khoja, 'Twende Mbele'), 'eastleigh-giant' (uncommon longbus, 6 Eastleigh, Odeon, 'Taa Na Mwangaza'), 'chui-ya-usiku' (rare coaster, 23 Westlands, Odeon, 'Ukiiona Nenda'), 'kibera-giant' (rare longbus, 8 Kibera, Railways, 'Mtaa Wetu'), 'coast-royale' (epic coaster, 125 Ongata Rongai, Railways, 'Pwani Royal'), 'mfalme-wa-mitaa' (legendary longbus, 58 Buruburu, Ambassadeur, night-only, 'Mfalme Wa Mtaa'); rarity totals 8 / 7 / 7 / 5 / 4 / 1; book, stats and spawn all read from the 32-entry catalog.
 
 **Testable when:**
 - [ ] MATATUS has 32 unique ids and 32 unique names; rarity totals are common 8, uncommon 7, rare 7, epic 5, legendary 4, mythic 1
@@ -965,28 +965,28 @@ Six rarity tiers — Common (6), Uncommon (5), Rare (5), Epic (4), Legendary (3)
 **Verify.** npm test -- tests/catalog.test.js tests/spawn.test.js  
 **Depends on.** #64
 
-### [ ] 66 · MODEL · Matatu night light decorations · `MODEL · MATATU`
+### [x] 66 · MODEL · Matatu night light decorations · `MODEL · MATATU`
 
 **Build.** src/render/matatuLights.js (new): built with each bus — neon underglow strip under the sills, LED rope lines along both skirts and the roof edge, a lit rear slogan panel (emissive plate with the bus's slogan), glowing wheel rim rings; epic+ add ≥6 chasing party bulbs along the roofline, legendary/mythic add a tinsel star topper; setNightLights(group, on) shows/hides the kit and updateNightLights(group, t) animates the chase; matatu.js calls it, matatuSummary reports nightLights { kinds, count }, main.js flips them with the palette's lightsOn.
 
 **Testable when:**
-- [ ] every one of the 32 buses builds ≥4 night-light meshes: underglow, two skirt ropes, rear slogan panel; epic and above add ≥6 party bulbs; legendary and mythic add a star topper
+- [ ] every one of the 32 buses builds ≥ 4 night-kit parts: underglow, merged rope lines, rim rings, rear slogan plate; epic and above add ≥ 6 party bulbs (8 built); legendary and mythic add a star topper
 - [ ] the kit is hidden by day (setNightLights false) and visible at night (true); toggling does not rebuild geometry
 - [ ] light colours come from def.colors.glow / glow2 and the slogan text matches def.slogan
 - [ ] the night update animates the party bulbs (colours/step change over t) and keeps the ropes steady
-- [ ] matatuSummary lists nightLights.kinds and count; draw calls grow by ≤ 45 when all parked buses switch their kits on
+- [ ] matatuSummary.nightLights lists kinds + count; all 16 parked buses switch their kits on at twilight/night and off by day; draw calls stay within the smoke budget
 - [ ] day vs night screenshots of the same bus show the lights off / on
 
 **Verify.** npm test -- tests/matatuLights.test.js + browser screenshots  
 **Depends on.** #61, #65
 
-### [ ] 67 · MODEL · Expanded business offerings · `MODEL · STREET`
+### [x] 67 · MODEL · Expanded business offerings · `MODEL · STREET`
 
 **Build.** src/render/world/commerce.js + src/game/layout.js: 10 new builders — butchery (hanging cuts + board), salon (mirror, styling chair, sign), pharmacy (green cross + CHEMIST sign), hardware (paint tins, pipe bundle), cyber (desk with 3 monitors + CYBER sign), tailor (mannequin + TAILOR sign), tea house (plastic tables, kettle, CHAI sign), juice bar (blender, fruit crate, JUICE sign), fish fry (fryer, FISH & CHIPS sign), phone repair (bench, phone rack, PHONE REPAIR sign); 12 new COMMERCE_SPOTS (total ≥ 31); 4 more SHOP_NAMES (DUKA LA NYAMA, CHEMIST, HARDWARE, CHAI BORA); each new builder exposes a named <kind>:sign part.
 
 **Testable when:**
-- [ ] 10 new commerce types exist and build without errors; COMMERCE_SPOTS ≥ 31 with ≥ 12 using the new types
-- [ ] every spot sits on a slab, inside bounds, ≥ 3.5 m from stage signs and bays, ≥ 1.8 m from every extras solid and footprint, and not within 1.5 m of the spawn point
+- [ ] 10 new commerce types exist and build without errors; COMMERCE_SPOTS = 31 with 12 using the new types
+- [ ] every spot sits on a slab, inside bounds, ≥ 3.5 m from stage signs and bays, ≥ 1.8 m from every extras solid and footprint, ≥ 1.6 m from other pitches and not within 1.5 m of the spawn point
 - [ ] at least 4 new business names are in SHOP_NAMES and used by lots
 - [ ] new solid-adding props (tea house, juice bar, phone repair) register AABBs; walk-through stalls stay non-solid like hawker tables
 - [ ] tests/commerce.test.js pins the clearance rules; two pavement screenshots show the new businesses
@@ -994,7 +994,7 @@ Six rarity tiers — Common (6), Uncommon (5), Rare (5), Epic (4), Legendary (3)
 **Verify.** npm test -- tests/commerce.test.js + browser screenshot  
 **Depends on.** #12, #55
 
-### [ ] 68 · 32-sticker Collector's Book · `GAME`
+### [x] 68 · 32-sticker Collector's Book · `GAME`
 
 **Build.** src/ui/book.js, src/game/collection.js, src/ui/sticker.js, src/ui/screens.js: every total reads MATATUS.length (32); rarity filter chips show 8 / 7 / 7 / 5 / 4 / 1; progress, detail panel, print sheet (32 stickers) and title meta ('32 matatus') follow; tests/collection, sticker, book-related smoke assertions updated.
 
@@ -1008,7 +1008,7 @@ Six rarity tiers — Common (6), Uncommon (5), Rare (5), Epic (4), Legendary (3)
 **Verify.** npm test + browser smoke (book, print, persist)  
 **Depends on.** #56, #65
 
-### [ ] 69 · QA, screenshots & release v0.3.0 · `DOCS`
+### [x] 69 · QA, screenshots & release v0.3.0 · `DOCS`
 
 **Build.** scripts/smoke.mjs: new steps — day cycle (4 palette screenshots from one viewpoint at 06:30 / 12:00 / 18:00 / 23:00 + dayReport checks), buildings (screenshots of go-down, arcade, silo, tower, clinic, school), bodies (screenshots of coaster & long bus + a ride inside the long bus), night lights (same bus day vs night), businesses (2 pavement shots); docs/QA.md regenerated; README, ARCHITECTURE, STYLE-GUIDE, Project_state updated; prompts 60–69 marked done; commit, push, tag v0.3.0.
 

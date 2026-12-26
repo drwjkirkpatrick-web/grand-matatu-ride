@@ -145,9 +145,29 @@ await step('models', async () => {
   report.models = { count: models.length, sample: models[0], doorSlides: models.every((m) => m.doorSlide >= 0.8), interior, ids: models.map((m) => m.def) };
   const bad = models.filter((m) => !m.doors || m.wheels !== 4 || m.leds < 2 || m.doorSlide < 0.8);
   if (bad.length) throw new Error('bad matatu models: ' + JSON.stringify(bad.map((b) => b.def)));
-  if (!(models[0].bbox.z > 4.8 && models[0].bbox.z < 7.5)) throw new Error('unexpected bbox: ' + JSON.stringify(models[0].bbox));
-  if (interior.seats !== 14) throw new Error('interior seats=' + interior.seats);
-  return { models: models.length, doorSlide: models[0].doorSlide, bbox: models[0].bbox, seats: interior.seats };
+  if (models.length !== 32) throw new Error('expected 32 matatus, got ' + models.length);
+  const styles = models.reduce((a, m) => { a[m.bodyStyle] = (a[m.bodyStyle] || 0) + 1; return a; }, {});
+  if (styles.coaster !== 4 || styles.longbus !== 4 || styles.van !== 24) throw new Error('body styles: ' + JSON.stringify(styles));
+  for (const m of models) {
+    const z = m.bbox.z;
+    if (m.bodyStyle === 'coaster' && (z < 8.8 || z > 9.2)) throw new Error('coaster bbox ' + m.def + ' ' + z);
+    if (m.bodyStyle === 'longbus' && (z < 11.2 || z > 11.7)) throw new Error('longbus bbox ' + m.def + ' ' + z);
+    if (m.bodyStyle === 'van' && (z < 5.3 || z > 5.8)) throw new Error('van bbox ' + m.def + ' ' + z);
+    const wantSeats = m.bodyStyle === 'coaster' ? 26 : m.bodyStyle === 'longbus' ? 32 : 14;
+    if (m.seats !== wantSeats) throw new Error(`${m.def} seats ${m.seats}`);
+    const nl = m.nightLights;
+    if (!nl || !['underglow', 'ropes', 'rims', 'slogan'].every((k) => nl.kinds.includes(k))) throw new Error('night kit base missing: ' + m.def);
+    if (nl.kinds.includes('party') !== ['epic', 'legendary', 'mythic'].includes(m.rarity)) throw new Error('party bulbs mismatch: ' + m.def);
+    if (nl.kinds.includes('star') !== ['legendary', 'mythic'].includes(m.rarity)) throw new Error('star mismatch: ' + m.def);
+  }
+  const interiors = {};
+  for (const [id, want] of [['neon-rhino', 14], ['maji-bora', 26], ['tao-giant', 32]]) {
+    const ir = await gmr(`G.interiorReport('${id}')`);
+    if (ir.seats !== want) throw new Error(`interior ${id} seats ${ir.seats}`);
+    if (JSON.stringify(ir.cameraSeat) !== JSON.stringify([0, 1.62, 0.88])) throw new Error(`camera seat moved for ${id}: ${JSON.stringify(ir.cameraSeat)}`);
+    interiors[id] = { seats: ir.seats, bodyStyle: ir.bodyStyle };
+  }
+  return { models: models.length, styles, doorSlide: models[0].doorSlide, bbox: models[0].bbox, seats: interior.seats, interiors };
 });
 
 // 3 ─ start the game
@@ -229,6 +249,180 @@ await step('extras', async () => {
   await gmr('G.teleport(-45.5, 9.4, 1.32)');
   await sleep(600);
   return { ...rep, shots: spots.length };
+});
+
+// 3d ─ v0.3 day cycle: four palette screenshots + continuity + lights
+await step('daycycle', async () => {
+  await gmr('G.teleport(-3.5, 16.5, Math.atan2(3.5, -16.5))');
+  const looks = {};
+  for (const [name, hour, phase, label] of [
+    ['24-cycle-dawn', 6.5, 'dawn', 'Dawn'], ['25-cycle-midday', 12.0, 'midday', 'Midday'],
+    ['26-cycle-twilight', 18.0, 'twilight', 'Evening Twilight'], ['27-cycle-night', 23.0, 'night', 'Night'],
+  ]) {
+    await gmr(`G.setTime(${hour})`);
+    await sleep(900);
+    const d = await gmr('G.dayReport()');
+    if (d.phase !== phase || d.label !== label) throw new Error(`palette at ${hour}: ${d.phase}/${d.label}`);
+    if (d.applied.exposure !== d.exposure) throw new Error(`exposure not applied at ${hour}: ${JSON.stringify(d.applied)}`);
+    if (Math.abs(d.applied.saturation - d.grade.saturation) > 0.002) throw new Error(`grade not applied at ${hour}`);
+    if (d.lightsOn !== ['twilight', 'night'].includes(phase)) throw new Error(`lightsOn wrong at ${hour}: ${d.lightsOn}`);
+    if (phase === 'night' && d.nightKitsOn !== d.nightKits) throw new Error(`night kits not all on: ${d.nightKitsOn}/${d.nightKits}`);
+    if (phase === 'midday' && d.nightKitsOn !== 0) throw new Error(`night kits on at midday: ${d.nightKitsOn}`);
+    looks[phase] = { label: d.label, skyTop: d.skyTop, skyBottom: d.skyBottom, fog: d.fog, sunIntensity: d.sunIntensity, exposure: d.exposure, saturation: d.grade.saturation, lightsOn: d.lightsOn };
+    await shot(name, 1100);
+  }
+  // continuity across the twilight boundaries
+  for (const h of [15.9, 16.0, 16.1, 19.9, 20.0, 20.1]) {
+    await gmr(`G.setTime(${h})`);
+    await sleep(120);
+    const a = await gmr('G.dayReport()');
+    looks[`h${h}`] = { sunIntensity: a.sunIntensity, phase: a.phase };
+  }
+  // 0.1 h apart: the twilight→night ramp dims the sun by 0.8 over an hour, so 6 minutes ≈ 0.12 is the expected smooth rate
+  if (Math.abs(looks['h16'].sunIntensity - looks['h15.9'].sunIntensity) > 0.16) throw new Error('sun jumps at 16:00');
+  if (Math.abs(looks['h20'].sunIntensity - looks['h19.9'].sunIntensity) > 0.16) throw new Error('sun jumps at 20:00');
+  if (Math.abs(looks['h16.1'].sunIntensity - looks['h16'].sunIntensity) > 0.16) throw new Error('sun jumps after 16:00');
+  if (looks['h16.1'].sunIntensity > looks['h16'].sunIntensity || looks['h20.1'].sunIntensity > looks['h20'].sunIntensity) throw new Error('sun should keep dimming through the boundary');
+  if (new Set([looks.dawn.skyTop, looks.midday.skyTop, looks.twilight.skyTop, looks.night.skyTop]).size !== 4) throw new Error('sky tops not distinct');
+  await gmr('G.setTime(15.5)');
+  await sleep(600);
+  return { palettes: Object.fromEntries(Object.entries(looks).filter(([k]) => ['dawn', 'midday', 'twilight', 'night'].includes(k))) };
+});
+
+// 3e ─ v0.3 building archetypes: report + six screenshots
+await step('buildings', async () => {
+  const rep = await gmr('G.buildingsReport()');
+  report.buildings = rep;
+  for (const [kind, min] of [['godown', 3], ['arcade', 3], ['silo', 2], ['tower', 2], ['clinic', 2], ['school', 1]]) {
+    if (rep.byKind[kind] < min) throw new Error(`only ${rep.byKind[kind]} ${kind} lots`);
+  }
+  const wantParts = {
+    godown: ['shutter', 'crate', 'sign', 'roof'], arcade: ['colonnade', 'arch', 'sign'], silo: ['deck', 'ramp', 'car', 'sign'],
+    tower: ['curtain', 'mast', 'lobby'], clinic: ['band', 'cross', 'sign', 'bench'], school: ['porch', 'bell', 'sign', 'flag', 'window'],
+  };
+  for (const [kind, parts] of Object.entries(wantParts)) {
+    const s = rep.samples[kind];
+    if (!s) throw new Error('no ' + kind + ' sample');
+    for (const p of parts) if (!s.parts[p]) throw new Error(`${kind} missing part ${p}: ${JSON.stringify(s.parts)}`);
+  }
+  if (rep.samples.arcade.parts.arch < 4) throw new Error('arcade arches: ' + rep.samples.arcade.parts.arch);
+  if (rep.samples.silo.parts.deck < 3) throw new Error('silo decks: ' + rep.samples.silo.parts.deck);
+  if (rep.samples.silo.parts.car < 3) throw new Error('silo cars: ' + rep.samples.silo.parts.car);
+  const lots = await gmr('G.lotsReport()');
+  const views = { godown: 9.5, arcade: 10.5, silo: 14.5, tower: 15.5, clinic: 11.5, school: 11.5 };
+  const names = { godown: '28-building-godown', arcade: '29-building-arcade', silo: '30-building-silo', tower: '31-building-tower', clinic: '32-building-clinic', school: '33-building-school' };
+  const pickLot = (kind) => lots.find((l) => l.kind === kind && l.frontDir.x === -1) || lots.find((l) => l.kind === kind);
+  for (const kind of ['godown', 'arcade', 'silo', 'tower', 'clinic', 'school']) {
+    const lot = pickLot(kind);
+    let px, pz;
+    if (kind === 'tower') { px = lot.cx - lot.d / 2 - 26; pz = lot.cz; } // across Tom Mboya St so the whole glass face fits
+    else { const off = lot.d / 2 + views[kind]; px = lot.cx + lot.frontDir.x * off; pz = lot.cz + lot.frontDir.z * off; }
+    // keep the viewpoint on the pavement / road inside the ring
+    px = Math.max(-82, Math.min(82, px)); pz = Math.max(-82, Math.min(82, pz));
+    await gmr(`G.setTime(12.0)`);
+    await gmr(`G.teleport(${px}, ${pz}, ${Math.atan2(lot.cx - px, lot.cz - pz)})`);
+    await sleep(900);
+    await shot(names[kind], 700);
+  }
+  // tower windows glow at night (same across-the-street view)
+  const tw = pickLot('tower');
+  const px = tw.cx - tw.d / 2 - 26, pz = tw.cz;
+  await gmr('G.setTime(22.0)');
+  await sleep(500);
+  await gmr(`G.teleport(${Math.max(-82, Math.min(82, px))}, ${Math.max(-82, Math.min(82, pz))}, ${Math.atan2(tw.cx - px, tw.cz - pz)})`);
+  await sleep(1100);
+  await shot('43-tower-night', 500);
+  await gmr('G.setTime(15.5)');
+  await gmr('G.teleport(-45.5, 9.4, 1.32)');
+  await sleep(600);
+  return { byKind: rep.byKind, maxFloor: rep.maxFloor, minFloor: rep.minFloor, samples: Object.fromEntries(Object.entries(rep.samples).map(([k, v]) => [k, { meshes: v.meshes, triangles: v.triangles }])) };
+});
+
+// 3f ─ v0.3 body styles: coaster & long bus at the door, then a ride INSIDE the long bus
+await step('bodies', async () => {
+  if (!(await gmr("G.forceSpawn('coast-royale', 0)"))) throw new Error('forceSpawn coaster failed');
+  if (!(await gmr("G.forceSpawn('tao-giant', 1)"))) throw new Error('forceSpawn longbus failed');
+  const view = async (stage, slot, name) => {
+    await gmr(`G.goToDoor('${stage}', ${slot})`);
+    await sleep(900);
+    await shot(name, 900);
+  };
+  await view('kencom', 0, '34-body-coaster');
+  await view('kencom', 1, '35-body-longbus');
+  // board the long bus with a real E press
+  const before = await gmr('Object.keys(G.state.ridden).length');
+  await page.keyboard.press('KeyE');
+  await sleep(1500);
+  const info = await gmr('({ mode: G.mode, def: G.game.activeSlot?.def?.id, style: G.game.activeSlot?.def?.bodyStyle, seats: G.game.interior?.userData?.seatCount, wallet: G.state.wallet })');
+  if (info.mode !== 'riding' || info.style !== 'longbus') throw new Error('did not board the long bus: ' + JSON.stringify(info));
+  if (info.seats !== 32) throw new Error('long bus interior seats: ' + info.seats);
+  await gmr('G.skipRide(8)');
+  await sleep(1400);
+  await shot('36-longbus-interior', 1200);
+  await gmr('(() => { G.game.lookYaw = 2.75; G.game.lookPitch = -0.12; return true; })()');
+  await sleep(1100);
+  await shot('37-longbus-cabin', 400);
+  await gmr('(() => { G.game.lookYaw = 0; G.game.lookPitch = -0.04; return true; })()');
+  await sleep(400);
+  await gmr('G.skipRide(12)'); // past the 10 s minimum so the E press can shuka
+  await sleep(600);
+  await page.keyboard.press('KeyE'); // shuka — this counts as sticker #1
+  await sleep(1500);
+  const after = await gmr('({ mode: G.mode, ridden: Object.keys(G.state.ridden).length })');
+  if (after.mode !== 'playing' || after.ridden !== before + 1) throw new Error('long-bus alight failed: ' + JSON.stringify(after));
+  return { ...info, before, after };
+});
+
+// 3g ─ v0.3 night lights: same bus by day (off) and at night (on)
+await step('nightlights', async () => {
+  const viewPt = async () => {
+    const p = await gmr("(() => { const s = G.game.slots[2]; const cos = Math.cos(s.rotY), sin = Math.sin(s.rotY); const lx = 5.4, lz = 3.6; const px = s.x + cos * lx + sin * lz, pz = s.z - sin * lx + cos * lz; G.teleport(px, pz, Math.atan2(s.x - px, s.z - pz)); return { def: s.def.id, style: s.def.bodyStyle, rarity: s.def.rarity }; })()");
+    await sleep(1100);
+    return p;
+  };
+  await gmr('G.setTime(12.0)');
+  await sleep(400);
+  if (!(await gmr("G.forceSpawn('genge-ambassador', 2)"))) throw new Error('forceSpawn epic failed');
+  const day = await viewPt();
+  const dReport = await gmr('G.dayReport()');
+  if (dReport.lightsOn || dReport.nightKitsOn !== 0) throw new Error('night kit on by day: ' + JSON.stringify({ l: dReport.lightsOn, on: dReport.nightKitsOn }));
+  await shot('38-night-lights-day', 500);
+  await gmr('G.setTime(22.0)');
+  await sleep(500);
+  if (!(await gmr("G.forceSpawn('genge-ambassador', 2)"))) throw new Error('forceSpawn epic at night failed');
+  await viewPt();
+  const nReport = await gmr('G.dayReport()');
+  if (!nReport.lightsOn || nReport.nightKitsOn !== nReport.nightKits) throw new Error(`night kits off at night: ${nReport.nightKitsOn}/${nReport.nightKits}`);
+  const kit = await gmr("(() => { const b = G.game.slots[2].bus; return { on: b.userData.nightLightsOn, kinds: b.userData.nightLights.kinds, count: b.userData.nightLights.count, visible: b.userData.nightLights.group.visible }; })()");
+  if (!kit.on || !kit.visible || !kit.kinds.includes('party')) throw new Error('epic kit state: ' + JSON.stringify(kit));
+  await shot('39-night-lights-on', 500);
+  await gmr('G.setTime(15.5)');
+  await gmr('G.teleport(-45.5, 9.4, 1.32)');
+  await sleep(500);
+  return { bus: day, kit, kitsOn: nReport.nightKitsOn, kits: nReport.nightKits };
+});
+
+// 3h ─ v0.3 businesses: report + three pavement screenshots
+await step('businesses', async () => {
+  const rep = await gmr('G.commerceReport()');
+  report.commerce = rep;
+  if (rep.total < 31) throw new Error('commerce pitches: ' + rep.total);
+  if (rep.newTypesPresent.length !== 10) throw new Error('missing new business types: ' + JSON.stringify(rep.newTypesPresent));
+  if (rep.newSpots < 12) throw new Error('new pitches: ' + rep.newSpots);
+  for (const t of ['kiosk', 'teaHouse', 'juiceBar', 'phoneRepair']) if (!rep.solidTypes.includes(t)) throw new Error('solid type missing: ' + t);
+  const spots = [
+    ['40-business-butchery', -33, 8.2, 0],
+    ['41-business-cyber', 12.9, 15.6, Math.atan2(5.1, -2.0)],
+    ['42-business-tea-house', 7.6, 52.0, Math.PI / 2],
+  ];
+  for (const [name, x, z, yaw] of spots) {
+    await gmr(`G.teleport(${x}, ${z}, ${yaw})`);
+    await sleep(1100);
+    await shot(name, 500);
+  }
+  await gmr('G.teleport(-45.5, 9.4, 1.32)');
+  await sleep(500);
+  return rep;
 });
 
 // 4 ─ walk a step with real keyboard input
@@ -320,10 +514,12 @@ await step('book', async () => {
   await sleep(900);
   const info = await gmr('G.bookInfo()');
   if (!info.open) throw new Error('book did not open');
-  if (info.slots !== 24) throw new Error('book slots=' + info.slots);
-  if (info.unlocked !== 1) throw new Error('book unlocked=' + info.unlocked);
-  if (info.printing < 1) throw new Error('print sheet missing stickers');
-  return info;
+  if (info.slots !== 32) throw new Error('book slots=' + info.slots);
+  if (info.unlocked !== 2) throw new Error('book unlocked=' + info.unlocked);
+  if (info.printing < 2) throw new Error('print sheet missing stickers');
+  const allChip = await gmr('document.querySelector(".book-filters .chip-btn[data-status=all]")?.textContent || ""');
+  if (!/32/.test(allChip)) throw new Error('All chip should say 32: ' + allChip);
+  return { ...info, allChip };
 });
 await shot('09-collectors-book', 900);
 
@@ -386,6 +582,7 @@ await step('print', async () => {
     printSheetDisplay: getComputedStyle(document.querySelector('.print-sheet')).display,
     stickers: document.querySelectorAll('.print-sheet .sticker-svg').length,
   }));
+  if (info.stickers !== 32) throw new Error('print sheet should hold 32 stickers, got ' + info.stickers);
   await page.screenshot({ path: join(SHOTS, '14-print-sheet.png'), fullPage: false });
   report.shots.push('docs/screenshots/14-print-sheet.png');
   await page.emulateMedia({ media: 'screen' });
@@ -399,7 +596,8 @@ await step('persist', async () => {
   await page.waitForFunction('window.__GMR && window.__GMR.state', null, { timeout: 150000 });
   await sleep(1500);
   const info = await gmr('({ found: Object.keys(G.state.ridden).length, muted: G.state.settings.muted, titleOpen: G.screenInfo().title, titleMeta: document.querySelector("#title-meta").textContent, look: { ...G.state.look }, version: G.state.version })');
-  if (info.found !== 24) throw new Error('save did not persist: ' + JSON.stringify(info));
+  if (info.found !== 32) throw new Error('save did not persist: ' + JSON.stringify(info));
+  if (!/32 of 32/.test(info.titleMeta)) throw new Error('title meta should say 32 of 32: ' + info.titleMeta);
   if (info.look.skin !== '#F6D5B8' || info.look.top !== '#19C3C0' || info.look.hat !== 'beanie' || info.look.bag !== 'big') throw new Error('rider look did not persist: ' + JSON.stringify(info.look));
   if (info.version !== 2) throw new Error('save version should be 2, got ' + info.version);
   return info;
