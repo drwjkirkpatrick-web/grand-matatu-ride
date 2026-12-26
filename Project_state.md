@@ -1,7 +1,7 @@
 # Project State: Grand Matatu Ride
 
 > **Last updated:** 2026-12-25 (v0.3)
-> **Current phase:** v0.3.0 — the slow four-palette day, new building types, coaster & long-bus bodies, 32 matatus, night lights, expanded businesses, 69 prompts
+> **Current phase:** v0.3.0 published — the slow four-palette day, new building types, coaster & long-bus bodies, 32 matatus, night lights, expanded businesses, 69 prompts
 > **Overall health:** green
 
 ---
@@ -26,13 +26,13 @@ A browser 3D collector game about riding every custom matatu in Nairobi (32 of t
 - [x] **v0.3 businesses (67):** ten new builders (butchery, salon, pharmacy, hardware, cyber, tailor, teaHouse, juiceBar, fishFry, phoneRepair) with `<kind>:sign` names; 12 new pitches (31 total); solids for kiosk/teaHouse/juiceBar/phoneRepair; 4 new SHOP_NAMES; `commerceReport()`; clearance tests.
 - [x] **v0.3 book (68):** 32 slots, All-32 chip, title kicker "32 CUSTOM MATATUS", HUD 0/32, mural "32 MATATUS", print sheet 32; tests updated.
 - [x] **Tests:** 166 Vitest tests in 20 files (new: daycycle, bodies, buildings, commerce, matatuLights; updated: rng, catalog, spawn, collection, sticker, world, prompts).
-- [x] **Browser smoke:** 29 steps, 44 screenshots (pending final confirmation of this pass), 0 console errors.
+- [x] **Browser smoke:** **29/29 steps green**, 0 console / page errors, **44 screenshots** → `docs/QA.md` / `docs/QA.json` (re-measured: title 1,126 calls; night 1,386; reloaded night ride 1,388).
 - [x] **Docs:** README (32 matatus, 69 prompts, 39 models, 166 tests, v0.3 screenshots), ARCHITECTURE, STYLE-GUIDE §9, QA.md, PROMPTS.md, this file.
 - [x] **Desktop:** GUI on; dev server on :5173; preview on :4173 for smoke.
 
 ### In Progress
 
-- [ ] Final smoke pass + QA.md regeneration + v0.3.0 commit, push, tag.
+- [ ] Nothing open — v0.3.0 is published (`main` at 45ff7a7, tag `v0.3.0`).
 
 ### Not Started (post-v0.3 ideas)
 
@@ -58,7 +58,7 @@ A browser 3D collector game about riding every custom matatu in Nairobi (32 of t
 
 ## 5. Next Step (only ONE)
 
-> Run the final smoke, regenerate `docs/QA.md`, commit + push v0.3.0, tag, confirm CI green and remote == HEAD.
+> Playtest v0.3 in the desktop browser (the dev server on :5173 hot-reloads the new build): let the clock run past 16:00 for the twilight palette, watch a bus's night kit come on, walk to the new buildings and businesses, and board a coaster or the long bus. Note any tuning for v0.3.1.
 
 ## 6. Environment & Tooling Notes
 
@@ -70,7 +70,7 @@ A browser 3D collector game about riding every custom matatu in Nairobi (32 of t
 
 - **v0.1:** prompts 1–50, game, 107 tests, smoke 18/18, tag v0.1.0.
 - **v0.2:** prompts 51–59, look/wardrobe, 5 extras clusters, 130 tests, smoke 24/24, tag v0.2.0.
-- **v0.3 (this pass):** prompts 60–69; four-palette day cycle + slow clock + HUD; 6 building types; bodies + 8 matatus (32); night light kits; 10 businesses; 32-slot book; 166 tests; smoke extended to 29 steps / 44 shots; docs; releasing v0.3.0.
+- **v0.3 (this pass):** prompts 60–69; four-palette day cycle + slow clock + HUD; 6 building types; bodies + 8 matatus (32); night light kits; 10 businesses; 32-slot book; 166 tests; smoke extended to 29 steps / 44 shots (also fixed the rider view being blocked by the bus's own exterior top face — `setRideMode()` hides the shell while riding and the cabin floor now shows properly); docs; published v0.3.0.
 
 ## 8. References
 
