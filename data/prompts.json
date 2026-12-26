@@ -229,7 +229,7 @@
       "build": "src/render/world/ground.js: tarmac slab, ring road (|x|/|z| = 76), cross streets x=0 (Tom Mboya St) and z=0 (City Hall Way), roundabout ring r 11\u201319 with island, dashed left-lane lines, zebra crossings, raised sidewalks, kerbs, potholes, manholes, storm drains; exports ROADS metadata for layout/tests.",
       "acceptance": [
         "roads form a connected graph touching all 8 stage positions",
-        "roundabout ring and island radii are 11 m and 7 m",
+        "roundabout island radius is 4.5 m inside an 8.5 m painted ring",
         "sidewalks are raised 0.12 m with kerbs",
         "no texture seams or z-fighting in screenshot",
         "potholes/puddles are flat decals that do not block walking"
