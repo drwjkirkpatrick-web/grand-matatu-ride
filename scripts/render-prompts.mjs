@@ -16,6 +16,7 @@ const PHASES = [
   { from: 45, to: 50, name: 'Phase 5 — Integration, QA & publish', blurb: 'Assemble the world, check it in a real browser, tune it, document it, ship it.' },
   { from: 51, to: 54, name: 'Phase 6 — v0.2: Mtindo Wako (your look)', blurb: 'Skin tones, hair, clothes, hats, shoes and bags for the rider, a live customization menu, and a dressing-room camera with three ways in.' },
   { from: 55, to: 59, name: 'Phase 7 — v0.2: more to see (5 object prompts)', blurb: 'Five new sets of objects for the city: a pavement market corner, a matatu service bay, a pedestrian footbridge, a roundabout monument with clock pillar and flags, and a street-food court with string lights.' },
+  { from: 60, to: 69, name: 'Phase 8 — v0.3: the city never sleeps', blurb: 'A slow four-palette day cycle (Dawn, Midday, Evening Twilight, Night), six more building types, two new matatu body styles and eight new buses, night light kits for every bus, ten new businesses, a 32-sticker book, and the release pass.' },
 ];
 
 const KIND_LABEL = {
@@ -27,7 +28,7 @@ const done = P.filter(p => p.status === 'done').length;
 const modelDone = P.filter(p => p.kind === 'model' && p.status === 'done').length;
 const models = P.filter(p => p.kind === 'model').length;
 
-let md = `# Grand Matatu Ride — 59 Testable Build Prompts
+let md = `# Grand Matatu Ride — 69 Testable Build Prompts
 
 > **Ride them all. Even the rare ones.**
 > A browser 3D collector game about riding all 24 custom matatus of Nairobi — inside them, with a sticker in the Collector’s Book as proof of every ride.
@@ -79,13 +80,15 @@ md += `## Dependency map (quick view)
 #45 assembly ─ #46 route driving ─ #47 tests ─ #48 browser smoke ─ #49 polish ─ #50 README & publish
 #51 look catalog ─ #52 rider avatar ─ #53 wardrobe menu ─ #54 wardrobe camera & persistence
 #55 market corner ─ #56 service bay ─ #57 footbridge ─ #58 roundabout monument ─ #59 food court
+#60 day-cycle palettes ─ #61 slow cycle + HUD ─ #62 go-down/arcade/silo ─ #63 tower/clinic/school ─ #64 coaster & long bus
+#65 8 new matatus (32) ─ #66 night light kits ─ #67 new businesses ─ #68 32-sticker book ─ #69 QA & release v0.3.0
 \`\`\`
 
 ## Editing a prompt
 
 1. Edit the entry in \`data/prompts.json\`.
 2. Run \`npm run prompts\` (re-renders this file and verifies the contract).
-3. \`npm test\` fails if the list drops below 50 prompts or 25 model prompts (59 prompts / 33 models today).
+3. \`npm test\` fails if the list drops below 50 prompts or 25 model prompts (69 prompts / 39 models today).
 `;
 
 writeFileSync(join(ROOT, 'PROMPTS.md'), md);

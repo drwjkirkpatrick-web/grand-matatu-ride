@@ -1,9 +1,9 @@
-# Grand Matatu Ride — 59 Testable Build Prompts
+# Grand Matatu Ride — 69 Testable Build Prompts
 
 > **Ride them all. Even the rare ones.**
 > A browser 3D collector game about riding all 24 custom matatus of Nairobi — inside them, with a sticker in the Collector’s Book as proof of every ride.
 
-**Prompts:** 59 · **Model prompts:** 33 (meets the ≥25 requirement) · **Completed:** 59/59 (models 33/33)
+**Prompts:** 69 · **Model prompts:** 39 (meets the ≥25 requirement) · **Completed:** 61/69 (models 33/39)
 
 This file is generated from `data/prompts.json` by `npm run prompts`. Treat the JSON as the source of truth and re-render after editing.
 
@@ -12,7 +12,7 @@ This file is generated from `data/prompts.json` by `npm run prompts`. Treat the 
 ## How to read a prompt
 
 Every prompt is a small, testable unit of work. It names what to **build**, the **acceptance criteria** that make it "done", and the **verify** command or check that proves it. `[x]` means built and verified; `[ ]` means still on the list.
-`MODEL` prompts build visible 3D geometry or textures: 33 of the 59 are models — matatus, building exteriors, street things, sky, people, and the rider's own wardrobe.
+`MODEL` prompts build visible 3D geometry or textures: 39 of the 69 are models — matatus, building exteriors, street things, sky, people, and the rider's own wardrobe.
 
 ## The look
 
@@ -874,6 +874,155 @@ Six rarity tiers — Common (6), Uncommon (5), Rare (5), Epic (4), Legendary (3)
 
 ---
 
+## Phase 8 — v0.3: the city never sleeps
+
+*A slow four-palette day cycle (Dawn, Midday, Evening Twilight, Night), six more building types, two new matatu body styles and eight new buses, night light kits for every bus, ten new businesses, a 32-sticker book, and the release pass.*
+
+### [x] 60 · Four-palette day cycle · `DATA`
+
+**Build.** src/data/daycycle.js: PALETTES for dawn / midday / twilight / night — label, skyTop, skyMid, skyBottom, fog, fogNear, fogFar, sun, sunPos, sunIntensity, hemiSky, hemiGround, hemi, ambient, starOpacity, lightsOn, exposure, grade {saturation, contrast, vignette}; a KEYFRAMES timeline; dayPaletteAt(hour) blends neighbouring keyframes with smoothstep into one palette-shaped object (all colours as hex strings) plus phase & nextLabel; dayPhaseForHour(hour) → dawn | midday | twilight | night; DAY_CYCLE_SECONDS = 1920 (32 real minutes per day) and HOURS_PER_SECOND = 24 / 1920. clock.js re-exports the phase helpers so the game still has one clock.
+
+**Testable when:**
+- [ ] all four palettes carry the same key set, every colour is valid hex, and skyTop / skyMid / skyBottom differ within each palette and across the four
+- [ ] dayPhaseForHour boundaries are exact: night below 5:00, dawn 5:00–9:00, midday 9:00–16:00, twilight 16:00–20:00, night from 20:00
+- [ ] dayPaletteAt returns the exact palette at its keyframe hours and a smooth blend between them (no NaN, blended colours differ from both ends, midpoints stay perceptually between the neighbours)
+- [ ] one full day is 32 real minutes (DAY_CYCLE_SECONDS = 1920, HOURS_PER_SECOND = 0.0125); the blended palette is continuous across 5:00, 9:00, 16:00 and 20:00 (no step in sunIntensity or fog colour)
+- [ ] lightsOn is true for twilight and night keyframes only; starOpacity is ≥ 0.9 for night, 0 at midday, and small-positive at dawn
+- [ ] dayPhaseLabel(hour) returns Dawn | Midday | Evening Twilight | Night
+
+**Verify.** npm test -- tests/daycycle.test.js  
+**Depends on.** #2, #5
+
+### [x] 61 · Slow day-cycle integration & HUD · `GAME`
+
+**Build.** main.js: the clock advances at HOURS_PER_SECOND (previously 0.04 h/s); world.applyPalette(p) replaces applyHour and sets sky dome colours, sun position/colour/intensity, hemisphere and ambient fill, fog colour/near/far, tone-mapping exposure, street lights, v0.2 extras bulbs, matatu night lights and grade saturation/vignette; sky.js consumes a palette object; HUD clock chip reads 'HH:MM · Phase'; T jumps +2 h; spawn hours follow the night palette (20:00–05:00); __GMR.dayReport().
+
+**Testable when:**
+- [ ] one second of play advances at most 0.013 h — a full day takes 32 minutes, not 10
+- [ ] setTime 6:30 / 12:00 / 18:00 / 23:00 gives dayReport phases dawn / midday / twilight / night with different skyTop, fog, sun colour, lightsOn and grade saturation
+- [ ] blending is continuous: a 16:00→20:00 sweep changes sunIntensity and fog colour smoothly with no jump at 17:00 or 20:00
+- [ ] street lamps, extras bulbs and every matatu's night lights switch on exactly when lightsOn flips and off by day
+- [ ] the HUD clock shows the phase label ('18:00 · Evening Twilight'); the title screen chip and T key still work
+- [ ] night-only matatus spawn only while the phase is night (20:00–05:00)
+
+**Verify.** browser dayReport + npm test -- tests/daycycle.test.js tests/spawn.test.js  
+**Depends on.** #5, #60
+
+### [ ] 62 · MODEL · Building types A — go-down, arcade & parking silo · `MODEL · BUILDING`
+
+**Build.** src/render/world/buildings.js + src/game/layout.js: lot.kind assignment (shophouse / godown / arcade / silo / tower / clinic / school) for the 25 seed-’nairobi’ lots; buildGodown (low warehouse, roller shutter, crates, corrugated roof, loading bay), buildArcade (two-storey with arched colonnade veranda, hanging shop signs, balustrade), buildParkingSilo (3–4 open concrete decks, columns, ramp, 4 parked cars); buildLotBuilding(lot) dispatcher used by world.js.
+
+**Testable when:**
+- [ ] computeLots() assigns kinds deterministically and there are ≥3 godowns, ≥4 arcades and ≥2 silos among the lots
+- [ ] each builder fills its lot footprint (w × d) and names its parts: godown has 'shutter' + 'crates', arcade has a 'colonnade' with ≥4 arches + 'sign', silo has ≥3 'deck' slabs + 'ramp' + ≥3 'car' parts
+- [ ] heights stay honest: godown ≤ 2 floors, every lot keeps h = floors × 4, footprints are unchanged so collisionSolids stays one AABB per lot
+- [ ] no lot overlaps a landmark or another lot (existing layout tests still pass)
+- [ ] pavement screenshots show each of the three types clearly
+
+**Verify.** npm test -- tests/buildings.test.js + browser screenshots  
+**Depends on.** #2, #12
+
+### [ ] 63 · MODEL · Building types B — glass tower, clinic & school · `MODEL · BUILDING`
+
+**Build.** src/render/world/buildings.js: buildTower (30–48 m, blue-violet glass curtain wall in a grid, spandrel bands, rooftop mast, windows switch to warm lit panes at night), buildClinic (white block with teal band, red-cross sign, entrance canopy, queue benches), buildSchool (long two-storey block, large windows, flagpole with flag, 'SCHOOL' sign, bell); kinds assigned in layout.js.
+
+**Testable when:**
+- [ ] lots include ≥2 towers (8–12 floors), ≥2 clinics and ≥1 school
+- [ ] tower has a 'curtain' facade with ≥90% glass panels and a 'mast'; clinic has a 'cross' sign; school has 'flag' and 'sign' parts
+- [ ] every building stays inside its lot footprint and keeps h = floors × 4; no overlap with landmarks
+- [ ] tower windows glow at night (emissive or a lit-window material flips with the palette) while staying dark by day
+- [ ] tests/buildings.test.js asserts part names and counts; screenshots show tower, clinic and school by day and the tower at night
+
+**Verify.** npm test -- tests/buildings.test.js + browser screenshots  
+**Depends on.** #2, #12, #61
+
+### [ ] 64 · MODEL · Matatu body styles — coaster 26 & long bus 32 · `MODEL · MATATU`
+
+**Build.** src/data/bodies.js: BODIES { van (halfL 2.5, wheelZ 1.62, rows 4, seats 14), coaster (halfL 3.6, wheelZ 2.45, rows 8, seats 26), longbus (halfL 4.6, wheelZ 3.15, rows 10, seats 32) } with doorZ, doorW, pillarZs(halfL), seatPlanFor(body); matatu.js derives every z from the body's halfL (chassis, body, window band, pillars, roof, nose, windscreen, board, liveries, rear, wheels, LED strips); matatuInterior.js derives floor, ceiling, sills, rails, tassel run, LED strips, seat rows and extra passengers from the body; the rider seat stays the row-2 centre seat.
+
+**Testable when:**
+- [ ] matatuSummary bbox z is 5.3–5.6 (van), 7.2–7.5 (coaster), 9.2–9.5 (longbus) with the same width ≈ 2.4 and height ≈ 2.84
+- [ ] interiors report 14 / 26 / 32 seats (incl. driver); the camera seat stays at [0, 1.62, 0.88] for every style; ≥3 ceiling LED strips and 3 overhead rails span the full cabin
+- [ ] every style has 4 wheels at ±wheelZ, a sliding door on +X at the same door z with a 1.05 m slide, and the E-key boarding prompt still works at its door
+- [ ] a style keeps ≤ 70 meshes per bus; the long-bus interior stays under 2,600 triangles
+- [ ] modelReport lists bodyStyle and seats per bus; screenshots show all three styles and a ride inside the long bus
+
+**Verify.** npm test -- tests/bodies.test.js + browser + screenshots  
+**Depends on.** #51, #52, #60
+
+### [ ] 65 · MODEL · Eight new matatus (32 in the catalog) · `MODEL · MATATU`
+
+**Build.** src/data/matatus.js: eight new entries with bodyStyle: 'maji-bora' (common coaster, 111 Ngong, Railways, 'Maji Ya Uhai'), 'tao-giant' (common longbus, 34 Kasarani, Ngara, 'Tao Hadi Kasarani'), 'tusker-trail' (uncommon coaster, 106 Banana, Khoja, 'Twende Mbele'), 'eastleigh-giant' (uncommon longbus, 6 Eastleigh, Odeon, 'Taa Na Mwangaza'), 'chui-ya-usiku' (rare coaster, 23 Westlands, Odeon, 'Ukiiona Nenda'), 'kibera-giant' (rare longbus, 8 Kibera, Railways, 'Mtaa Wetu'), 'coast-royale' (epic coaster, 125 Ongata Rongai, Railways, 'Pwani Royal'), 'mfalme-wa-mitaa' (legendary longbus, 58 Buruburu, Tom Mboya, night-only, 'Mfalme Wa Mtaa'); rarity totals 8 / 7 / 7 / 5 / 4 / 1; book, stats and spawn all read from the 32-entry catalog.
+
+**Testable when:**
+- [ ] MATATUS has 32 unique ids and 32 unique names; rarity totals are common 8, uncommon 7, rare 7, epic 5, legendary 4, mythic 1
+- [ ] at least 6 of the 8 new buses use coaster or longbus; every stage has ≥ 2 buses based there
+- [ ] night-only set = 5 (four legendaries + the mythic); day buses never use spawnWindow night
+- [ ] 2000 night spawn rolls see all 32 matatus; mythic stays under 2% of picks
+- [ ] every entry has the full field set (colors, seat, motif, blurb, fare) and its motif exists in MATATU_MOTIFS
+- [ ] catalog, sticker and collection totals read 32
+
+**Verify.** npm test -- tests/catalog.test.js tests/spawn.test.js  
+**Depends on.** #64
+
+### [ ] 66 · MODEL · Matatu night light decorations · `MODEL · MATATU`
+
+**Build.** src/render/matatuLights.js (new): built with each bus — neon underglow strip under the sills, LED rope lines along both skirts and the roof edge, a lit rear slogan panel (emissive plate with the bus's slogan), glowing wheel rim rings; epic+ add ≥6 chasing party bulbs along the roofline, legendary/mythic add a tinsel star topper; setNightLights(group, on) shows/hides the kit and updateNightLights(group, t) animates the chase; matatu.js calls it, matatuSummary reports nightLights { kinds, count }, main.js flips them with the palette's lightsOn.
+
+**Testable when:**
+- [ ] every one of the 32 buses builds ≥4 night-light meshes: underglow, two skirt ropes, rear slogan panel; epic and above add ≥6 party bulbs; legendary and mythic add a star topper
+- [ ] the kit is hidden by day (setNightLights false) and visible at night (true); toggling does not rebuild geometry
+- [ ] light colours come from def.colors.glow / glow2 and the slogan text matches def.slogan
+- [ ] the night update animates the party bulbs (colours/step change over t) and keeps the ropes steady
+- [ ] matatuSummary lists nightLights.kinds and count; draw calls grow by ≤ 45 when all parked buses switch their kits on
+- [ ] day vs night screenshots of the same bus show the lights off / on
+
+**Verify.** npm test -- tests/matatuLights.test.js + browser screenshots  
+**Depends on.** #61, #65
+
+### [ ] 67 · MODEL · Expanded business offerings · `MODEL · STREET`
+
+**Build.** src/render/world/commerce.js + src/game/layout.js: 10 new builders — butchery (hanging cuts + board), salon (mirror, styling chair, sign), pharmacy (green cross + CHEMIST sign), hardware (paint tins, pipe bundle), cyber (desk with 3 monitors + CYBER sign), tailor (mannequin + TAILOR sign), tea house (plastic tables, kettle, CHAI sign), juice bar (blender, fruit crate, JUICE sign), fish fry (fryer, FISH & CHIPS sign), phone repair (bench, phone rack, PHONE REPAIR sign); 12 new COMMERCE_SPOTS (total ≥ 31); 4 more SHOP_NAMES (DUKA LA NYAMA, CHEMIST, HARDWARE, CHAI BORA); each new builder exposes a named <kind>:sign part.
+
+**Testable when:**
+- [ ] 10 new commerce types exist and build without errors; COMMERCE_SPOTS ≥ 31 with ≥ 12 using the new types
+- [ ] every spot sits on a slab, inside bounds, ≥ 3.5 m from stage signs and bays, ≥ 1.8 m from every extras solid and footprint, and not within 1.5 m of the spawn point
+- [ ] at least 4 new business names are in SHOP_NAMES and used by lots
+- [ ] new solid-adding props (tea house, juice bar, phone repair) register AABBs; walk-through stalls stay non-solid like hawker tables
+- [ ] tests/commerce.test.js pins the clearance rules; two pavement screenshots show the new businesses
+
+**Verify.** npm test -- tests/commerce.test.js + browser screenshot  
+**Depends on.** #12, #55
+
+### [ ] 68 · 32-sticker Collector's Book · `GAME`
+
+**Build.** src/ui/book.js, src/game/collection.js, src/ui/sticker.js, src/ui/screens.js: every total reads MATATUS.length (32); rarity filter chips show 8 / 7 / 7 / 5 / 4 / 1; progress, detail panel, print sheet (32 stickers) and title meta ('32 matatus') follow; tests/collection, sticker, book-related smoke assertions updated.
+
+**Testable when:**
+- [ ] bookInfo() reports 32 slots; after collectAll() unlocked = 32, pct = 100, grid and print sheet hold 32 sticker SVGs
+- [ ] rarity filter chips read 8, 7, 7, 5, 4, 1 and filter to exactly those counts
+- [ ] title meta and welcome-back line say 32; stats missing = 32 when empty
+- [ ] 32 unique sticker SVG strings, one per matatu id; print sheet media query shows 32
+- [ ] collection and sticker tests updated to 32
+
+**Verify.** npm test + browser smoke (book, print, persist)  
+**Depends on.** #56, #65
+
+### [ ] 69 · QA, screenshots & release v0.3.0 · `DOCS`
+
+**Build.** scripts/smoke.mjs: new steps — day cycle (4 palette screenshots from one viewpoint at 06:30 / 12:00 / 18:00 / 23:00 + dayReport checks), buildings (screenshots of go-down, arcade, silo, tower, clinic, school), bodies (screenshots of coaster & long bus + a ride inside the long bus), night lights (same bus day vs night), businesses (2 pavement shots); docs/QA.md regenerated; README, ARCHITECTURE, STYLE-GUIDE, Project_state updated; prompts 60–69 marked done; commit, push, tag v0.3.0.
+
+**Testable when:**
+- [ ] smoke run green with ≥ 28 steps and 0 console / page errors; ≥ 32 screenshots in docs/screenshots
+- [ ] npm test ≥ 150 passing; npm run verify:prompts reports 69 prompts / 39 model prompts, 69 done
+- [ ] README lists 69 prompts, 39 models, new systems and screenshot tables; QA.md regenerated from QA.json
+- [ ] main pushed, tag v0.3.0 on origin, CI green, git ls-remote origin main == local HEAD
+
+**Verify.** browser smoke + git ls-remote  
+**Depends on.** #61, #62, #63, #64, #65, #66, #67, #68
+
+---
+
 ## Dependency map (quick view)
 
 ```
@@ -886,10 +1035,12 @@ Six rarity tiers — Common (6), Uncommon (5), Rare (5), Epic (4), Legendary (3)
 #45 assembly ─ #46 route driving ─ #47 tests ─ #48 browser smoke ─ #49 polish ─ #50 README & publish
 #51 look catalog ─ #52 rider avatar ─ #53 wardrobe menu ─ #54 wardrobe camera & persistence
 #55 market corner ─ #56 service bay ─ #57 footbridge ─ #58 roundabout monument ─ #59 food court
+#60 day-cycle palettes ─ #61 slow cycle + HUD ─ #62 go-down/arcade/silo ─ #63 tower/clinic/school ─ #64 coaster & long bus
+#65 8 new matatus (32) ─ #66 night light kits ─ #67 new businesses ─ #68 32-sticker book ─ #69 QA & release v0.3.0
 ```
 
 ## Editing a prompt
 
 1. Edit the entry in `data/prompts.json`.
 2. Run `npm run prompts` (re-renders this file and verifies the contract).
-3. `npm test` fails if the list drops below 50 prompts or 25 model prompts (59 prompts / 33 models today).
+3. `npm test` fails if the list drops below 50 prompts or 25 model prompts (69 prompts / 39 models today).

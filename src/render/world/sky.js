@@ -115,26 +115,17 @@ export function applySkyPhase(sky, phase, hour = 17) {
   u.domeMat.uniforms.bottomColor.value.set(phase.skyBottom);
   u.starMat.opacity = phase.starOpacity;
   u.stars.visible = phase.starOpacity > 0.02;
-  const night = phase.lightsOn;
-  // sun path: east (morning) → overhead (midday) → west low (golden) → below (night)
-  const t = (hour % 24) / 24;
-  const ang = (t - 0.25) * Math.PI * 2; // 6:00 → 0, 12:00 → π/2, 18:00 → π
-  const sx = Math.cos(ang) * 320;
-  const sy = Math.sin(ang) * 260;
-  const sz = -120 - Math.abs(Math.cos(ang)) * 40;
-  u.sun.position.set(-Math.abs(sx) * (t > 0.5 ? 1 : -1) * (t > 0.5 ? 1 : 1), Math.max(18, sy), sz);
-  // simpler & reliable: golden hour sun sits low in the west (-X), midday high, morning east (+X)
-  if (hour >= 6 && hour < 11) u.sun.position.set(240, 120 + (hour - 6) * 26, -160);
-  else if (hour >= 11 && hour < 17) u.sun.position.set(60, 260, -80);
-  else if (hour >= 17 && hour < 21) u.sun.position.set(-280, 70 - (hour - 17) * 14, 40);
-  else u.sun.position.set(-280, -60, 60);
-  u.sun.visible = !night;
+  // The sun disc and moon follow the blended palette (sunPos comes from daycycle.js);
+  // the lamps can be on while the sun is still setting, so night here means the Night phase.
+  const night = phase.phase ? phase.phase === 'night' : phase.lightsOn;
+  const sp = phase.sunPos || [0, 120, -100];
+  u.sun.position.set(sp[0] * 2.0, Math.max(8, sp[1] * 1.45), -140 + sp[2] * 0.6);
+  u.sun.visible = !night && phase.sunIntensity > 0.5;
   u.sunMat.color.set(phase.sun);
   u.moon.visible = night;
   u.moon.position.set(160, 200, -240);
   u.moonMat.color.set('#E6F1FF');
   u.hillMat.color.set(new THREE.Color(phase.skyMid).lerp(new THREE.Color(phase.skyTop), 0.55));
-  u.cloudMat = null;
   u.clouds.children.forEach((c) => c.children.forEach((p) => { p.material.color.set(night ? '#3A2F66' : phase.skyMid); p.material.opacity = night ? 0.35 : 0.5; }));
 }
 

@@ -21,7 +21,7 @@ import { disposeGroup } from './render/utils.js';
 import {
   createStorage, createInitialState, START_POS, spend, recordRide, resetCollection, riddenCount,
 } from './core/state.js';
-import { phaseForHour, formatClock, phaseLabel, advanceHour } from './core/clock.js';
+import { phaseForHour, formatClock, phaseLabel, advanceHour, HOURS_PER_SECOND, nextPhaseChange } from './core/clock.js';
 import { STAGES, STAGE_BY_ID } from './data/stages.js';
 import { MATATUS, MATATU_BY_ID } from './data/matatus.js';
 import { RARITY, PALETTE } from './core/palette.js';
@@ -46,12 +46,21 @@ const canvas = document.getElementById('game-canvas');
 const uiRoot = document.getElementById('ui');
 const { renderer, scene, camera, composer, gradePass, setSize } = createRenderer(canvas);
 void setSize;
-void gradePass;
 
 const storage = createStorage();
 let state = storage.load();
 const world = buildWorld(scene);
-world.applyHour(state.clock);
+
+// Tone-mapping exposure and the grade pass follow the blended day palette.
+function applyGradeLook(p) {
+  renderer.toneMappingExposure = p.exposure;
+  if (gradePass && gradePass.uniforms) {
+    gradePass.uniforms.saturation.value = p.grade.saturation;
+    gradePass.uniforms.contrast.value = p.grade.contrast;
+    gradePass.uniforms.vignette.value = p.grade.vignette;
+  }
+}
+applyGradeLook(world.applyHour(state.clock));
 
 const avatar = buildRider(state.look);
 avatar.visible = false;
@@ -140,6 +149,18 @@ function rerollSlot(slot) {
   }
 }
 
+// One hour of the day applied to everything visual: world (sky/sun/fog/lamps/bulbs),
+// exposure + grade pass, and every parked bus's night light kit.
+function applyTimeOfDay(hour = state.clock) {
+  const p = world.applyHour(hour);
+  applyGradeLook(p);
+  for (const s of game.slots) {
+    if (s.bus && s.bus.userData.setNightLights) s.bus.userData.setNightLights(p.lightsOn);
+  }
+  game.palette = p;
+  return p;
+}
+
 function handlePhaseChange(force = false) {
   const phase = phaseForHour(state.clock);
   if (!force && phase === game.lastPhase) return;
@@ -149,11 +170,14 @@ function handlePhaseChange(force = false) {
   const activeIdx = game.activeSlot && game.mode === 'riding' ? game.activeSlot.index : -1;
   populateSlots(`${game.seedBase}-p-${phase}-${game.rerolls}`, state.clock, activeIdx);
   if (force) return;
-  if (game.mode === 'playing' && phase === 'night' && prev !== 'night') {
-    hud.toast('<b>Night falls on Nairobi.</b> Streetlights on, LEDs bright — the Legendary and Mythic matatus are out tonight.', 'night', 5200);
+  if (game.mode === 'playing' && phase === 'twilight' && prev !== 'twilight') {
+    hud.toast('<b>Evening twilight.</b> The sky turns violet and pink — street lamps, shop signs and matatu lights come on.', 'night', 5000);
   }
-  if (game.mode === 'playing' && prev === 'night' && phase !== 'night') {
-    hud.toast('Morning comes to the city. The night-only legends slip away until after dark.', 'info', 4200);
+  if (game.mode === 'playing' && phase === 'night' && prev !== 'night') {
+    hud.toast('<b>Night falls on Nairobi.</b> Every matatu lights up — the Legendary and Mythic ones are out tonight.', 'night', 5200);
+  }
+  if (game.mode === 'playing' && prev === 'night' && (phase === 'dawn' || phase === 'midday')) {
+    hud.toast('Dawn breaks over the city. The night-only legends slip away until after dark.', 'info', 4200);
   }
 }
 
@@ -582,8 +606,8 @@ function pushOutOfBuses(px, pz, radius = 0.4) {
 // Frame update
 // ---------------------------------------------------------------------------
 function updatePlaying(dt) {
-  // clock creeps forward; 1 real second ≈ 2.4 game minutes (so night arrives in ~70 s)
-  state.clock = advanceHour(state.clock, dt * 0.04);
+  // the slow day: 32 real minutes for 24 game hours (80 s per hour, 8 min per palette)
+  state.clock = advanceHour(state.clock, dt * HOURS_PER_SECOND);
   state.stats.playSeconds = (state.stats.playSeconds || 0) + dt;
   handlePhaseChange();
 
@@ -619,7 +643,7 @@ function updatePlaying(dt) {
 }
 
 function updateRiding(dt) {
-  state.clock = advanceHour(state.clock, dt * 0.04);
+  state.clock = advanceHour(state.clock, dt * HOURS_PER_SECOND);
   state.stats.playSeconds = (state.stats.playSeconds || 0) + dt;
   handlePhaseChange();
   // arrow keys look around inside the bus
@@ -703,7 +727,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 // ---------------------------------------------------------------------------
 function debugSetTime(hour, announce = false) {
   state.clock = ((Number(hour) % 24) + 24) % 24;
-  world.applyHour(state.clock);
+  applyTimeOfDay(state.clock);
   game.lastHourApplied = state.clock;
   const phase = phaseForHour(state.clock);
   handlePhaseChange(true);
@@ -732,7 +756,7 @@ function frame(now) {
   // apply the clock to sky/lights a few times a second
   if (Math.abs(state.clock - game.lastHourApplied) > 0.008) {
     game.lastHourApplied = state.clock;
-    world.applyHour(state.clock);
+    applyTimeOfDay(state.clock);
   }
 
   if (game.mode === 'title') {
@@ -767,7 +791,7 @@ function frame(now) {
 // ---------------------------------------------------------------------------
 populateSlots(game.seedBase, state.clock);
 game.lastPhase = phaseForHour(state.clock);
-world.applyHour(state.clock);
+applyTimeOfDay(state.clock);
 hud.setVisible(false);
 screens.showTitle({ found: riddenCount(state), total: MATATUS.length });
 requestAnimationFrame(frame);
@@ -793,6 +817,28 @@ window.__GMR = {
       look: { ...state.look },
       camera: { ...wardrobeCam },
       camToRider: +Math.hypot(camera.position.x - game.player.x, camera.position.z - game.player.z).toFixed(2),
+    };
+  },
+  dayReport() {
+    const p = game.palette || world.palette || world.applyHour(state.clock);
+    const nxt = nextPhaseChange(state.clock);
+    return {
+      hour: +state.clock.toFixed(3), clock: formatClock(state.clock), phase: p.phase, label: p.label,
+      next: nxt.label, nextAt: nxt.at, hoursToNext: +nxt.hoursAway.toFixed(2),
+      skyTop: p.skyTop, skyMid: p.skyMid, skyBottom: p.skyBottom, fog: p.fog, sun: p.sun,
+      sunIntensity: +p.sunIntensity.toFixed(3), hemi: +p.hemi.toFixed(3), ambient: +p.ambient.toFixed(3),
+      exposure: +p.exposure.toFixed(3), starOpacity: +p.starOpacity.toFixed(2), lightsOn: p.lightsOn,
+      grade: { saturation: +p.grade.saturation.toFixed(3), contrast: +p.grade.contrast.toFixed(3), vignette: +p.grade.vignette.toFixed(3) },
+      applied: {
+        exposure: +renderer.toneMappingExposure.toFixed(3),
+        saturation: +gradePass.uniforms.saturation.value.toFixed(3),
+        contrast: +gradePass.uniforms.contrast.value.toFixed(3),
+        vignette: +gradePass.uniforms.vignette.value.toFixed(3),
+      },
+      hoursPerSecond: HOURS_PER_SECOND, daySeconds: +(24 / HOURS_PER_SECOND).toFixed(1),
+      streetLightsOn: !!world.lightsOn, mix: p.mix,
+      nightKitsOn: game.slots.filter((s) => s.bus && s.bus.userData.nightLightsOn).length,
+      nightKits: game.slots.filter((s) => s.bus && s.bus.userData.nightLights).length,
     };
   },
   extrasReport() {

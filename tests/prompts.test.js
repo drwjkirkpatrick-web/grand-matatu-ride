@@ -6,16 +6,17 @@ const data = JSON.parse(readFileSync(join(process.cwd(), 'data', 'prompts.json')
 const P = data.prompts;
 
 describe('prompt suite contract', () => {
-  it('has 59 prompts, numbered 1..59', () => {
-    expect(P).toHaveLength(59);
-    expect(P.map((p) => p.id)).toEqual(Array.from({ length: 59 }, (_, i) => i + 1));
+  it('has 69 prompts, numbered 1..69', () => {
+    expect(P).toHaveLength(69);
+    expect(P.map((p) => p.id)).toEqual(Array.from({ length: 69 }, (_, i) => i + 1));
   });
-  it('has at least 25 model prompts (33 expected, including the rider avatar and 5 new object sets)', () => {
+  it('has at least 25 model prompts (39 expected, including the avatar, v0.2 objects and v0.3 models)', () => {
     const models = P.filter((p) => p.kind === 'model');
     expect(models.length).toBeGreaterThanOrEqual(25);
-    expect(models.length).toBe(33);
-    for (const id of [51, 52, 53, 54, 55, 56, 57, 58, 59]) expect(P.some((p) => p.id === id)).toBe(true);
+    expect(models.length).toBe(39);
+    for (const id of [51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69]) expect(P.some((p) => p.id === id)).toBe(true);
     expect(P.filter((p) => p.id >= 55 && p.id <= 59 && p.kind === 'model')).toHaveLength(5);
+    expect(P.filter((p) => p.id >= 62 && p.id <= 67 && p.kind === 'model')).toHaveLength(6);
     const types = new Set(models.map((m) => m.modelType));
     for (const t of ['matatu', 'building', 'street', 'environment', 'character', 'vehicle']) expect(types.has(t)).toBe(true);
   });
@@ -29,7 +30,7 @@ describe('prompt suite contract', () => {
     }
   });
   it('titles are unique and dependencies point backwards', () => {
-    expect(new Set(P.map((p) => p.title)).size).toBe(59);
+    expect(new Set(P.map((p) => p.title)).size).toBe(69);
     for (const p of P) for (const d of p.dependsOn) expect(d).toBeLessThan(p.id);
   });
   it('covers every phase: models are at least half the list and the book/inside-riding prompts exist', () => {
@@ -40,10 +41,10 @@ describe('prompt suite contract', () => {
     expect(text).toContain('posterisation');
     expect(P.filter((p) => p.kind === 'model').length).toBeGreaterThanOrEqual(P.length / 2);
   });
-  it('PROMPTS.md is rendered and mentions 59 prompts / 33 model prompts', () => {
+  it('PROMPTS.md is rendered and mentions 69 prompts / 39 model prompts', () => {
     const md = readFileSync(join(process.cwd(), 'PROMPTS.md'), 'utf8');
-    expect(md).toContain('59 Testable Build Prompts');
-    expect(md).toContain('**Model prompts:** 33');
-    expect((md.match(/^### \[[ x]\] /gm) || []).length).toBe(59);
+    expect(md).toContain('69 Testable Build Prompts');
+    expect(md).toContain('**Model prompts:** 39');
+    expect((md.match(/^### \[[ x]\] /gm) || []).length).toBe(69);
   });
 });

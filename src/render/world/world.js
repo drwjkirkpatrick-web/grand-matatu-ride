@@ -20,23 +20,11 @@ import { buildSkyline } from './skyline.js';
 import { buildSky, applySkyPhase, updateSky } from './sky.js';
 import { buildRoundaboutGarden, buildTree, treeSpots } from './greenery.js';
 import { makeRng } from '../../core/rng.js';
-import { skyForHour } from '../../core/clock.js';
+import { dayPaletteAt } from '../../data/daycycle.js';
 import { bakeStatic } from '../utils.js';
 
-const SUN_POS = {
-  morning: [130, 85, -50],
-  midday: [50, 170, -30],
-  golden: [-130, 95, 60],
-  night: [70, 130, -90],
-};
-
-// Fill light per phase so shadowed surfaces never crush to black before the grade.
-const FILL = {
-  morning: { hemi: 1.05, ambient: 0.34 },
-  midday: { hemi: 1.15, ambient: 0.38 },
-  golden: { hemi: 1.0, ambient: 0.36 },
-  night: { hemi: 0.78, ambient: 0.38 },
-};
+// Sun position, sun colour/intensity, hemisphere + ambient fill, fog and exposure all
+// come from the blended day palette (src/data/daycycle.js) via world.applyHour(hour).
 
 export function buildWorld(scene) {
   const group = new THREE.Group();
@@ -123,26 +111,30 @@ export function buildWorld(scene) {
     hour: 17.25,
   };
 
+  // Applies one hour of the slow day cycle: sky dome, sun/moon, fill lights, fog,
+  // background, street lamps, extras bulbs. Returns the blended palette for main.js
+  // (exposure, grade pass, matatu night kits).
   world.applyHour = (hour) => {
     world.hour = hour;
-    const phase = skyForHour(hour);
-    const name = phase.label === 'Golden Hour' ? 'golden' : phase.label === 'Night' ? 'night' : phase.label === 'Midday' ? 'midday' : 'morning';
-    hemi.color.set(phase.hemiSky);
-    hemi.groundColor.set(phase.hemiGround);
-    hemi.intensity = FILL[name].hemi;
-    sun.color.set(phase.sun);
-    sun.intensity = phase.sunIntensity;
-    ambient.intensity = FILL[name].ambient;
-    scene.fog.color.set(phase.fog);
-    scene.fog.near = phase.fogNear;
-    scene.fog.far = phase.fogFar;
-    scene.background = new THREE.Color(phase.skyTop);
-    const sp = SUN_POS[name];
-    sun.position.set(sp[0], sp[1], sp[2]);
+    const p = dayPaletteAt(hour);
+    world.palette = p;
+    world.lightsOn = p.lightsOn;
+    hemi.color.set(p.hemiSky);
+    hemi.groundColor.set(p.hemiGround);
+    hemi.intensity = p.hemi;
+    sun.color.set(p.sun);
+    sun.intensity = p.sunIntensity;
+    ambient.intensity = p.ambient;
+    scene.fog.color.set(p.fog);
+    scene.fog.near = p.fogNear;
+    scene.fog.far = p.fogFar;
+    scene.background = new THREE.Color(p.skyTop);
+    sun.position.set(p.sunPos[0], p.sunPos[1], p.sunPos[2]);
     sun.target.position.set(0, 0, 0);
-    applySkyPhase(sky, phase, hour);
-    setStreetLights(furniture, phase.lightsOn);
-    if (extras.userData.setPhase) extras.userData.setPhase(phase.lightsOn);
+    applySkyPhase(sky, p, hour);
+    setStreetLights(furniture, p.lightsOn);
+    if (extras.userData.setPhase) extras.userData.setPhase(p.lightsOn);
+    return p;
   };
 
   world.update = (dt, t) => {

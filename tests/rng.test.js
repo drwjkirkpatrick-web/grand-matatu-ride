@@ -41,14 +41,14 @@ describe('seeded rng', () => {
 });
 
 describe('Nairobi clock', () => {
-  it('phase boundaries are exact at 06 / 11 / 17 / 20', () => {
-    expect(phaseForHour(5.999)).toBe('night');
-    expect(phaseForHour(6)).toBe('morning');
-    expect(phaseForHour(10.999)).toBe('morning');
-    expect(phaseForHour(11)).toBe('midday');
-    expect(phaseForHour(16.999)).toBe('midday');
-    expect(phaseForHour(17)).toBe('golden');
-    expect(phaseForHour(19.999)).toBe('golden');
+  it('delegates to the four-palette day cycle (Dawn 05 / Midday 09 / Twilight 16 / Night 20)', () => {
+    expect(phaseForHour(4.999)).toBe('night');
+    expect(phaseForHour(5)).toBe('dawn');
+    expect(phaseForHour(8.999)).toBe('dawn');
+    expect(phaseForHour(9)).toBe('midday');
+    expect(phaseForHour(15.999)).toBe('midday');
+    expect(phaseForHour(16)).toBe('twilight');
+    expect(phaseForHour(19.999)).toBe('twilight');
     expect(phaseForHour(20)).toBe('night');
   });
   it('wraps past midnight and negative hours', () => {
@@ -64,7 +64,7 @@ describe('Nairobi clock', () => {
     expect(formatClock(24)).toBe('00:00');
   });
   it('every phase has a complete sky/tint config and the right night flag', () => {
-    expect(PHASE_ORDER).toEqual(['morning', 'midday', 'golden', 'night']);
+    expect(PHASE_ORDER).toEqual(['dawn', 'midday', 'twilight', 'night']);
     for (const name of PHASE_ORDER) {
       const p = PHASES[name];
       for (const k of ['label', 'skyTop', 'skyMid', 'skyBottom', 'fog', 'sun', 'sunIntensity', 'ambient', 'starOpacity', 'lightsOn']) {
@@ -73,14 +73,21 @@ describe('Nairobi clock', () => {
       expect(p.skyTop).toMatch(/^#[0-9A-F]{6}$/i);
     }
     expect(PHASES.night.lightsOn).toBe(true);
-    expect(PHASES.golden.lightsOn).toBe(false);
-    expect(PHASES.golden.starOpacity).toBeLessThan(0.2);
-    expect(PHASES.midday.skyTop).not.toBe(PHASES.golden.skyTop);
+    expect(PHASES.twilight.lightsOn).toBe(true);
+    expect(PHASES.dawn.lightsOn).toBe(false);
+    expect(PHASES.midday.lightsOn).toBe(false);
+    expect(PHASES.dawn.starOpacity).toBeLessThan(0.3);
+    expect(PHASES.midday.skyTop).not.toBe(PHASES.twilight.skyTop);
   });
   it('labels and helpers agree', () => {
-    expect(phaseLabel(17.2)).toBe('Golden Hour');
+    expect(phaseLabel(6.8)).toBe('Dawn');
+    expect(phaseLabel(13)).toBe('Midday');
+    expect(phaseLabel(18)).toBe('Evening Twilight');
+    expect(phaseLabel(22)).toBe('Night');
     expect(isNight(21)).toBe(true);
+    expect(isNight(4.9)).toBe(true);
+    expect(isNight(5)).toBe(false);
     expect(isNight(12)).toBe(false);
-    expect(skyForHour(21)).toBe(PHASES.night);
+    expect(skyForHour(21).skyTop).toBe(PHASES.night.skyTop);
   });
 });
