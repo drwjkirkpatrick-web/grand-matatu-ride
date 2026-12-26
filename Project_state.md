@@ -1,7 +1,7 @@
 # Project State: Grand Matatu Ride
 
 > **Last updated:** 2026-12-25
-> **Current phase:** v0.1 build complete — QA green, publishing
+> **Current phase:** v0.1 published (public GitHub) — awaiting playtest
 > **Overall health:** green
 
 ---
@@ -22,11 +22,12 @@ A browser 3D collector game about riding every custom matatu in Nairobi (24 of t
 - [x] **QA:** 107 Vitest tests green (`npm test`); browser smoke 18/18 steps green on the production preview build (`docs/QA.json`, 14 screenshots in `docs/screenshots/`); measured ~1,077 draw calls by day / ~1,341 at night while riding, ~750–900 geometries.
 - [x] **Desktop:** GDM/GNOME turned on at Walker's request; Chromium opened on `http://127.0.0.1:5173/` (dev server still running).
 - [x] **GitHub auth:** device-flow re-auth completed (`gh auth status` → drwjkirkpatrick-web).
+- [x] **Final smoke:** 18/18 steps green on the production build after the row-2-centre-seat change (`docs/QA.json`, `docs/QA.md`, 15 screenshots).
+- [x] **Published:** `https://github.com/drwjkirkpatrick-web/grand-matatu-ride` (public, `main`, description + 12 topics, CI workflow, tag `v0.1.0`); `git ls-remote origin main` == local HEAD.
 
 ### In Progress
 
-- [ ] Final smoke re-run after the interior camera change (row-2 centre seat) — running now; refresh screenshots + `docs/QA.json`.
-- [ ] Final docs (QA.md), commit, GitHub repo create + push, topics/description.
+- [ ] Walker's playtest in the desktop Chromium window (`http://127.0.0.1:5173/`) — notes for a v0.1.1 tuning pass.
 
 ### Not Started (post-v0.1 ideas)
 
@@ -47,14 +48,15 @@ A browser 3D collector game about riding every custom matatu in Nairobi (24 of t
 
 ## 4. Blockers & Risks
 
-- **Resolved:** `gh` token was invalid at session start; device-flow login (`C224-52F0`) was approved and `gh auth status` now shows drwjkirkpatrick-web.
+- **Resolved:** `gh` token was invalid at session start; device-flow login (`C224-52F0`) was approved, `gh auth status` shows drwjkirkpatrick-web, and the repo was created + pushed over HTTPS.
+- **Note:** CI workflow `.github/workflows/ci.yml` runs `npm ci`, `npm test`, `npm run verify:prompts`, `npm run build` on GitHub-hosted runners (no browser needed).
 - **Resolved:** black ground in first renders — caused by contrast in linear space inside the grade pass; fixed by reordering passes.
 - **Risk (low):** the software renderer used by CI is slow (2–4 fps); real-GPU performance is the design target (~1.1k draw calls) and is untested on the Jetson's Tegra GPU inside the desktop session.
 - **Note:** GDM is currently **on** (turned on for the desktop look). Stop it again with `sudo systemctl stop gdm` if LLM RAM is needed.
 
 ## 5. Next Step (only ONE)
 
-> Create `drwjkirkpatrick-web/grand-matatu-ride` on GitHub, push `main`, verify `git ls-remote origin main` equals local `HEAD`, then set the repo description and topics.
+> Playtest in the desktop Chromium window at `http://127.0.0.1:5173/`: Start → walk to a door → E to board → look around → E to shuka → B for the Collector's Book; collect any feel/tuning notes for v0.1.1.
 
 ## 6. Environment & Tooling Notes
 
@@ -69,6 +71,7 @@ A browser 3D collector game about riding every custom matatu in Nairobi (24 of t
 ## 7. Recent Session Log
 
 - **2026-12-25 (evening):** Prompts (50 / 27 models) written and saved; repo scaffolded; foundation + 24-matatu catalog + loops + spawn (68 tests); all 27 model prompts built into render modules + world assembly + game logic (104 tests); UI, audio, main loop, smoke harness, docs (107 tests); smoke 18/18 green on dev and preview builds; grade-pass order bug fixed; draw calls halved with static baking; desktop GUI + Chromium turned on; interior camera moved from front passenger to row-2 centre seat after visual review; `gh` re-authed by device flow. Remaining: final smoke + QA.md, commit, create repo, push.
+- **2026-12-25 (night):** Final smoke 18/18 green on preview build after the camera change; QA.md written; 50/50 prompts marked done; repo published to GitHub (`drwjkirkpatrick-web/grand-matatu-ride`, public), description + topics set, `main` pushed and verified, tag `v0.1.0`.
 
 ## 8. References
 
