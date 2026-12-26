@@ -169,31 +169,38 @@ await step('board', async () => {
   const info = await gmr('({ mode: G.mode, ride: { ...G.game.ride }, wallet: G.state.wallet, def: G.game.activeSlot?.def?.id })');
   if (info.mode !== 'riding') throw new Error('did not enter riding mode: ' + JSON.stringify(info));
   report.boarding = { def: info.def, fare: info.ride.fare, walletBefore, walletAfter: info.wallet };
+  await gmr('G.skipRide(7)'); // pull away from the stage so the windscreen view opens onto the road
+  await sleep(500);
   return { def: info.def, fare: info.ride.fare, walletBefore, walletAfter: info.wallet, duration: +info.ride.duration.toFixed(1) };
 });
-await shot('05-ride-interior', 2500);
+await shot('05-ride-interior', 2600);
 
 // 7 ─ look around inside (arrow key), then fast-forward the ride past MIN_RIDE_SECONDS
 // (SwiftShader renders at ~2 fps, so the 40–60 s loop would take many real minutes; the
 // 10-second minimum itself is covered by tests/ride.test.js and by the elapsed check below)
 await step('ride', async () => {
+  const yawBefore = await gmr('G.game.lookYaw');
   await page.keyboard.down('ArrowLeft');
-  await sleep(600);
+  await sleep(700);
   await page.keyboard.up('ArrowLeft');
-  await sleep(1400);
-  await shot('06-ride-interior-look-left', 300);
+  await sleep(500);
+  const yawAfter = await gmr('G.game.lookYaw');
+  if (!(yawAfter > yawBefore + 0.02)) throw new Error(`arrow-key look did not change yaw (${yawBefore} → ${yawAfter})`);
+  // look back into the cabin: seats, rails, tassels, LED strips
+  await gmr('(() => { G.game.lookYaw = 2.72; G.game.lookPitch = -0.14; return true; })()');
+  await sleep(1100);
+  await shot('06-ride-cabin', 400);
+  // back to the driver / windscreen view
+  await gmr('(() => { G.game.lookYaw = 0; G.game.lookPitch = -0.04; return true; })()');
+  await sleep(600);
   const promptBefore = await gmr('({ canAlight: G.game.ride.elapsed >= 10, label: document.querySelector("#hud-prompt-text").textContent })');
   await gmr('G.skipRide(10.6)');
   await sleep(900);
-  await page.keyboard.down('ArrowRight');
-  await sleep(500);
-  await page.keyboard.up('ArrowRight');
-  await sleep(600);
   const info = await gmr('({ elapsed: +G.game.ride.elapsed.toFixed(1), progress: +G.game.rideView.progress.toFixed(2), status: G.game.ride.status, prompt: document.querySelector("#hud-prompt-text").textContent, promptShown: document.querySelector("#hud-prompt").classList.contains("show") })');
   if (!info.promptShown) throw new Error('shuka prompt not shown after min ride: ' + JSON.stringify(info));
-  return { ...info, promptBefore };
+  return { ...info, promptBefore, yawBefore: +yawBefore.toFixed(2), yawAfter: +yawAfter.toFixed(2) };
 });
-await shot('07-ride-window-view', 300);
+await shot('07-ride-window-view', 500);
 
 // 8 ─ shuka (alight) → sticker
 await step('alight', async () => {

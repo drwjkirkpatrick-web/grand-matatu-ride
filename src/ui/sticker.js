@@ -66,6 +66,8 @@ export function stickerSvg(def, record = null) {
   const ribbonY = 322;
   const stripes = [0, 1, 2, 3, 4].map((i) => `<rect x="-40" y="${60 + i * 54}" width="380" height="14" fill="${def.seat.a}" opacity="0.10" transform="rotate(-20 150 180)"/>`).join('');
   const chips = [c.body, c.accent, c.trim, c.glow, c.glow2].map((col, i) => `<circle cx="${96 + i * 27}" cy="304" r="9" fill="${col}" stroke="#14092B" stroke-width="2.5"/>`).join('');
+  const pillText = `${def.routeNo} · ${def.destination.toUpperCase()}`;
+  const pillFont = Math.max(10, Math.min(17, Math.floor(3000 / Math.max(10, pillText.length * 1.95))));
   const proof = record
     ? `PROOF OF RIDE · ${date}${count > 1 ? ` · ×${count}` : ''}`
     : 'PROOF OF RIDE';
@@ -87,7 +89,7 @@ export function stickerSvg(def, record = null) {
   <text x="150" y="103" text-anchor="middle" font-family="'Arial Black', Impact, sans-serif" font-weight="900" font-size="20" fill="#14092B">${esc(def.name.charAt(0).toUpperCase())}</text>
   ${lines.map((ln, i) => `<text x="150" y="${nameY[i]}" text-anchor="middle" font-family="'Arial Black', Impact, sans-serif" font-weight="900" font-size="${size1}" fill="#FFF1DC" stroke="#14092B" stroke-width="5" paint-order="stroke" letter-spacing="0.5">${esc(ln)}</text>`).join('')}
   <rect x="62" y="172" width="176" height="30" rx="15" fill="#14092B" stroke="${c.glow}" stroke-width="2.5"/>
-  <text x="150" y="193" text-anchor="middle" font-family="'Arial Black', Impact, sans-serif" font-weight="900" font-size="17" fill="${c.glow}">${esc(def.routeNo)} · ${esc(def.destination.toUpperCase())}</text>
+  <text x="150" y="193" text-anchor="middle" font-family="'Arial Black', Impact, sans-serif" font-weight="900" font-size="${pillFont}" fill="${c.glow}">${esc(def.routeNo)} · ${esc(def.destination.toUpperCase())}</text>
   ${miniBus(def)}
   <text x="150" y="278" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="15" fill="${c.glow2}">“${esc(def.slogan)}”</text>
   ${chips}

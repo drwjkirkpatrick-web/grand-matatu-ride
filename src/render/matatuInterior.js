@@ -10,17 +10,19 @@ import { makeSeatPattern } from './patterns.js';
 import { makeCanvas, canvasTex, roundRect, label, fitFont } from './textures.js';
 import { PALETTE, mix } from '../core/palette.js';
 
+// 14 seats including the driver: 2 up front (driver + passenger), then four benches of
+// three. The rider sits in the middle of row 2 — the gap between the two front seats
+// frames the windscreen and the road, with the whole cabin visible when looking back.
 export const SEAT_PLAN = [
   { x: -0.55, z: 1.62, role: 'driver' },
-  { x: 0.55, z: 1.62, role: 'rider' },
-  { x: -0.58, z: 0.72 }, { x: 0, z: 0.72 }, { x: 0.58, z: 0.72 },
+  { x: 0.55, z: 1.62, role: 'front' },
+  { x: -0.58, z: 0.72 }, { x: 0, z: 0.72, role: 'rider' }, { x: 0.58, z: 0.72 },
   { x: -0.58, z: -0.12 }, { x: 0, z: -0.12 }, { x: 0.58, z: -0.12 },
   { x: -0.58, z: -0.96 }, { x: 0, z: -0.96 }, { x: 0.58, z: -0.96 },
   { x: -0.58, z: -1.78 }, { x: 0, z: -1.78 }, { x: 0.58, z: -1.78 },
 ];
 
-// Front passenger seat, looking through the windscreen at the road ahead.
-export const RIDER_SEAT = { x: 0.52, y: 1.57, z: 1.72 };
+export const RIDER_SEAT = { x: 0.0, y: 1.62, z: 0.88 };
 
 function seatFabric(def) {
   const tex = makeSeatPattern(def, 2);
@@ -117,8 +119,8 @@ export function buildInterior(def, opts = {}) {
   group.name = `interior:${def.id}`;
   const C = def.colors;
   const fabric = seatFabric(def);
-  const dark = toonMat('#2A2144');
-  const darker = toonMat('#1C1433');
+  const dark = toonMat('#3A2F5E');
+  const darker = toonMat('#2A2148');
   const chrome = toonMat('#D8D6E8');
 
   // floor + ceiling
@@ -167,17 +169,17 @@ export function buildInterior(def, opts = {}) {
     group.add(ap);
   }
   // header above the windscreen + sun visors (hides the exterior destination board from inside)
-  const header = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.3, 0.12), darker);
-  header.position.set(0, 1.84, 2.3);
+  const header = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.16, 0.08), darker);
+  header.position.set(0, 1.87, 2.38);
   group.add(header);
-  for (const sx of [-0.45, 0.45]) {
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.03, 0.3), toonMat(C.accent));
-    visor.position.set(sx, 1.69, 2.18);
-    visor.rotation.x = 0.25;
+  for (const sx of [-0.44, 0.44]) {
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.025, 0.2), toonMat(C.accent));
+    visor.position.set(sx, 1.76, 2.3);
+    visor.rotation.x = 0.22;
     group.add(visor);
   }
-  const headerLamp = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.05, 0.05), basicMat(C.glow, { unique: true }));
-  headerLamp.position.set(0, 1.7, 2.24);
+  const headerLamp = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.045, 0.045), basicMat(C.glow, { unique: true }));
+  headerLamp.position.set(0, 1.8, 2.33);
   group.add(headerLamp);
   // door frame on the kerb side
   const doorTop = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 1.2), dark);
@@ -198,22 +200,22 @@ export function buildInterior(def, opts = {}) {
   group.userData.seatCount = seatCount;
 
   // dashboard + steering wheel + instrument glow
-  const dash = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.28, 0.42), darker);
-  dash.position.set(0, 1.16, 2.08);
+  const dash = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.2, 0.28), darker);
+  dash.position.set(0, 1.12, 2.22);
   group.add(dash);
-  const dashTop = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.06, 0.34), toonMat(C.accent));
-  dashTop.position.set(0, 1.31, 2.02);
+  const dashTop = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.05, 0.26), toonMat(C.accent));
+  dashTop.position.set(0, 1.235, 2.2);
   group.add(dashTop);
-  const cluster = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.12), basicMat(C.glow));
-  cluster.position.set(-0.55, 1.26, 1.86);
+  const cluster = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.11), basicMat(C.glow));
+  cluster.position.set(-0.55, 1.21, 2.075);
   cluster.rotation.y = Math.PI;
   group.add(cluster);
   const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.03, 8, 18), chrome);
-  wheel.position.set(-0.55, 1.36, 1.92);
-  wheel.rotation.x = -0.42;
+  wheel.position.set(-0.55, 1.34, 2.04);
+  wheel.rotation.x = -0.5;
   group.add(wheel);
   const wheelHub = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.05, 8), toonMat(PALETTE.ink));
-  wheelHub.position.copy(wheel.position); wheelHub.rotation.x = -0.42;
+  wheelHub.position.copy(wheel.position); wheelHub.rotation.x = -0.5;
   group.add(wheelHub);
   // rear-view mirror with a tassel
   const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.1, 0.04), darker);
@@ -227,12 +229,15 @@ export function buildInterior(def, opts = {}) {
   const dere = addPerson(group, { x: -0.55, z: 1.56, y: 0.95, shirt: C.accent, skin: '#5B3A29', cap: C.accent, sitting: true, name: 'dere' });
   const dereArms = dere.children.filter((c) => c.geometry && c.geometry.type === 'BoxGeometry' && c.position.y > 0.3);
   dere.userData.arms = dereArms;
-  const makanga = addPerson(group, { x: 0.16, z: 1.38, y: 0.66, shirt: C.glow2, skin: '#6B4423', cap: C.accent, facing: Math.PI, name: 'makanga' });
+  addPerson(group, { x: 0.55, z: 1.56, y: 0.95, shirt: PALETTE.cream, skin: '#4A2C1D', sitting: true, name: 'passenger' });
+  // makanga stands by the rear edge of the sliding door, facing back down the bus
+  const makanga = addPerson(group, { x: 0.68, z: 0.02, y: 0.66, shirt: C.glow2, skin: '#6B4423', cap: C.accent, facing: Math.PI, name: 'makanga' });
   makanga.scale.setScalar(0.86);
-  // passengers (not on the rider seat)
-  addPerson(group, { x: 0.0, z: 0.72, y: 0.95, shirt: PALETTE.cream, skin: '#4A2C1D', sitting: true, name: 'passenger' });
-  addPerson(group, { x: -0.58, z: -0.96, y: 0.95, shirt: C.glow, skin: '#7A4B2A', sitting: true, name: 'passenger' });
-  addPerson(group, { x: 0.58, z: -0.96, y: 0.95, shirt: PALETTE.hotPink, skin: '#3C2417', sitting: true, name: 'passenger' });
+  // passengers (never on the rider seat)
+  addPerson(group, { x: -0.58, z: 0.72, y: 0.95, shirt: C.glow, skin: '#7A4B2A', sitting: true, name: 'passenger' });
+  addPerson(group, { x: 0.58, z: -0.12, y: 0.95, shirt: PALETTE.hotPink, skin: '#3C2417', sitting: true, name: 'passenger' });
+  addPerson(group, { x: -0.58, z: -0.96, y: 0.95, shirt: PALETTE.sunsetYellow, skin: '#5B3A29', sitting: true, name: 'passenger' });
+  addPerson(group, { x: 0.58, z: -0.96, y: 0.95, shirt: C.accent, skin: '#6B4423', sitting: true, name: 'passenger' });
   addPerson(group, { x: 0.0, z: -1.78, y: 0.95, shirt: C.accent, skin: '#5B3A29', sitting: true, name: 'passenger' });
 
   // overhead handrails + vertical poles + hanging tassels
@@ -272,10 +277,13 @@ export function buildInterior(def, opts = {}) {
   });
 
   // rear screen + subwoofers
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.35), basicMat('#FFFFFF', { map: screenTexture(def) }));
-  screen.position.set(0, 1.72, 1.9);
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.29), basicMat('#FFFFFF', { map: screenTexture(def) }));
+  screen.position.set(0, 1.82, 1.92);
   screen.rotation.y = Math.PI;
   group.add(screen);
+  const screenFrame = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.33, 0.04), darker);
+  screenFrame.position.set(0, 1.82, 1.95);
+  group.add(screenFrame);
   for (const x of [-0.42, 0.42]) {
     const sub = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.16, 14), darker);
     sub.rotation.x = Math.PI / 2;
@@ -287,8 +295,8 @@ export function buildInterior(def, opts = {}) {
   }
 
   // interior glow light
-  const light = new THREE.PointLight(new THREE.Color(mix(C.glow, '#FFF1DC', 0.55)), 0.7, 5.5, 1.5);
-  light.position.set(0, 1.78, 0.2);
+  const light = new THREE.PointLight(new THREE.Color(mix(C.glow, '#FFF1DC', 0.82)), 0.7, 7, 1.4);
+  light.position.set(0, 1.46, 0.1);
   group.add(light);
   group.userData.light = light;
 
@@ -304,7 +312,7 @@ export function buildInterior(def, opts = {}) {
       const p = 0.8 + 0.32 * Math.sin(t * 3.2 + i * 1.5);
       m.color.copy(m.userData.base).multiplyScalar(p);
     });
-    light.intensity = 0.66 + 0.14 * Math.sin(t * 3.2);
+    light.intensity = 0.58 + 0.12 * Math.sin(t * 3.2);
     if (makanga) { makanga.position.y = 0.66 + Math.sin(t * 5.2) * 0.012; makanga.rotation.z = Math.sin(t * 1.6) * 0.03; }
   };
   return group;

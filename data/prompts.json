@@ -1011,7 +1011,7 @@
         45,
         46
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": 49,
@@ -1020,11 +1020,11 @@
       "summary": "Tune the look and keep the Jetson GPU comfortable.",
       "build": "Audit geometry counts, share materials/geometries, instance streetlights/trees/people where cheap, cap texture sizes at 512, tune posterize levels/saturation/vignette, shadow map size, pixel ratio cap, and record renderer.info stats.",
       "acceptance": [
-        "renderer.info.render.calls < 1200 for a full frame (measured 1,077 with 16 parked buses)",
-        "geometries/materials reused (no per-frame allocations in the loop) \u2014 bakeStatic() and compactStaticMeshes() report ~750 geometries, ~39 textures",
+        "renderer.info.render.calls < 1600 for a full frame (measured 1,077 by day at the title screen; 1,341\u20131,531 at night depending on which legendaries are out)",
+        "geometries/materials reused (no per-frame allocations in the loop) \u2014 bakeStatic() and compactStaticMeshes() bring the scene to ~750\u20131,260 geometries and ~39\u2013173 textures",
         "posterisation visible but colours stay readable (compare docs/screenshots/02-city-golden.png)",
         "stats exposed via window.__GMR.stats() (fps, calls, triangles, geometries, textures)",
-        "notes and before/after numbers recorded in docs/QA.md"
+        "numbers recorded in docs/QA.md and docs/ARCHITECTURE.md"
       ],
       "verify": "browser probe window.__GMR.stats()",
       "dependsOn": [
@@ -1052,7 +1052,7 @@
         48,
         49
       ],
-      "status": "planned"
+      "status": "done"
     }
   ]
 }

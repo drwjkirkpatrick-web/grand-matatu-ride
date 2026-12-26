@@ -72,7 +72,7 @@ Software WebGL is slow, so the build is measured (`__GMR.stats()` reports calls/
 4. **InstancedMesh** for lane dashes, zebra bars and (in `instanced()`) any repeated prop list.
 5. Shared material cache; textures capped at 1024 px wide; shadow casting disabled on transparent/fx meshes.
 
-Current numbers (SwiftShader, 1280×720, title/idle): ~1,080 draw calls, ~137k triangles, ~750 geometries, ~39 textures. On real GPU hardware that is a light load; the software renderer in CI runs at ~2–4 fps, which is why the smoke test fast-forwards the ride via `__GMR.skipRide()`.
+Current numbers (SwiftShader, 1280×720): **1,077 draw calls / 137k triangles / 750 geometries / 39 textures** at the golden-hour title screen; **1,341–1,531 calls / 156–160k triangles / 895–1,259 geometries / 72–173 textures** at night while riding (it varies with which Legendary/Mythic buses are out and how many fx they carry). On real GPU hardware that is a light load; the software renderer in CI runs at ~2–4 fps, which is why the smoke test fast-forwards the ride via `__GMR.skipRide()`.
 
 ## Debug API (`window.__GMR`)
 
@@ -86,7 +86,7 @@ Used by `scripts/smoke.mjs` and handy in the console:
 
 - **Vitest** (node environment): `tests/prompts.test.js`, `palette`, `rng`, `state`, `player`, `catalog`, `stages`, `spawn`, `economy`, `ride`, `collection`, `sticker`, `world`.
 - **Prompt contract**: `tests/prompts.test.js` + `npm run verify:prompts`.
-- **Browser smoke**: `xvfb-run -a -s "-screen 0 1440x900x24" node scripts/smoke.mjs` (dev or preview server on :5173). Headless Chromium on this Jetson cannot create a WebGL context, but headful Chromium under Xvfb can (ANGLE + SwiftShader). The script drives the real UI (keyboard E/B/Escape, clicks), saves 14 screenshots to `docs/screenshots/` and writes `docs/QA.json`.
+- **Browser smoke**: `xvfb-run -a -s "-screen 0 1440x900x24" node scripts/smoke.mjs` (dev or preview server on :5173). Headless Chromium on this Jetson cannot create a WebGL context, but headful Chromium under Xvfb can (ANGLE + SwiftShader). The script drives the real UI (keyboard E/B/Escape, clicks), saves 15 screenshots to `docs/screenshots/` and writes `docs/QA.json`.
 
 ## Performance notes for ARM / Jetson
 

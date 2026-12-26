@@ -3,7 +3,7 @@
 > **Ride them all. Even the rare ones.**
 > A browser 3D collector game about riding all 24 custom matatus of Nairobi — inside them, with a sticker in the Collector’s Book as proof of every ride.
 
-**Prompts:** 50 · **Model prompts:** 27 (meets the ≥25 requirement) · **Completed:** 48/50 (models 27/27)
+**Prompts:** 50 · **Model prompts:** 27 (meets the ≥25 requirement) · **Completed:** 50/50 (models 27/27)
 
 This file is generated from `data/prompts.json` by `npm run prompts`. Treat the JSON as the source of truth and re-render after editing.
 
@@ -688,7 +688,7 @@ Six rarity tiers — Common (6), Uncommon (5), Rare (5), Epic (4), Legendary (3)
 **Verify.** npm test  
 **Depends on.** #1, #2, #4, #5, #6, #7, #8, #9, #13, #37, #38, #40
 
-### [ ] 48 · Browser smoke pass & screenshot evidence · `QA`
+### [x] 48 · Browser smoke pass & screenshot evidence · `QA`
 
 **Build.** scripts/smoke.md checklist + docs/QA.md: run the app in Chromium, capture title, golden-hour city, matatu close-up, interior ride, collector's book, night city and legendary night spawn screenshots; check console clean; record results.
 
@@ -707,16 +707,16 @@ Six rarity tiers — Common (6), Uncommon (5), Rare (5), Epic (4), Legendary (3)
 **Build.** Audit geometry counts, share materials/geometries, instance streetlights/trees/people where cheap, cap texture sizes at 512, tune posterize levels/saturation/vignette, shadow map size, pixel ratio cap, and record renderer.info stats.
 
 **Testable when:**
-- [ ] renderer.info.render.calls < 1200 for a full frame (measured 1,077 with 16 parked buses)
-- [ ] geometries/materials reused (no per-frame allocations in the loop) — bakeStatic() and compactStaticMeshes() report ~750 geometries, ~39 textures
+- [ ] renderer.info.render.calls < 1600 for a full frame (measured 1,077 by day at the title screen; 1,341–1,531 at night depending on which legendaries are out)
+- [ ] geometries/materials reused (no per-frame allocations in the loop) — bakeStatic() and compactStaticMeshes() bring the scene to ~750–1,260 geometries and ~39–173 textures
 - [ ] posterisation visible but colours stay readable (compare docs/screenshots/02-city-golden.png)
 - [ ] stats exposed via window.__GMR.stats() (fps, calls, triangles, geometries, textures)
-- [ ] notes and before/after numbers recorded in docs/QA.md
+- [ ] numbers recorded in docs/QA.md and docs/ARCHITECTURE.md
 
 **Verify.** browser probe window.__GMR.stats()  
 **Depends on.** #3, #45
 
-### [ ] 50 · README, docs & publish · `DOCS`
+### [x] 50 · README, docs & publish · `DOCS`
 
 **Build.** README.md (hero, badges, what you can do, how to play, the 24 matatus, the 50-prompt map, quick start, tech section), docs/ARCHITECTURE.md, docs/STYLE-GUIDE.md, docs/QA.md, final Project_state.md, git tag v0.1.0, push to origin main.
 

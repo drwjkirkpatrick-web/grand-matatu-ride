@@ -324,8 +324,8 @@ function boardSlot(slot) {
   game.rideView = createRideView({ camera, busGroup: slot.bus, interior: game.interior, stageId: slot.stageId, def });
   game.ride.duration = game.rideView.duration; // the smoothed curve's true length
   game.arrivedTimer = 0;
-  game.lookYaw = 0;
-  game.lookPitch = 0;
+  game.lookYaw = 0;       // straight ahead through the windscreen
+  game.lookPitch = -0.04;
   avatar.visible = false;
   game.mode = 'riding';
   game.target = null;

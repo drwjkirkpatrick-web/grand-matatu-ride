@@ -72,7 +72,7 @@ Everything is drawn in code: no downloaded models, no photo textures, no image f
 - **Lights**: two animated LED strips per flank (roof line + window line) in `glow` / `glow2`, a front glow bar, headlight halos, tail-light bars and a brake strip. `updateMatatu()` pulses them.
 - **Decor keys**: `roofLuggage`, `bullBar`, `curtains`, `tassels`, `spoiler`, `chromeRims`, `goldTrim`, `discoBall`, `neonTubes`.
 - **FX keys**: `underglow`, `ghost` (opacity 0.62, emissive ice), `sparkle` (46 additive points), `smoke` (4 drifting puffs), `goldShimmer`, `rainbow` (HSL cycle on LED materials).
-- **Interior** (`matatuInterior.js`): floor, sills, pillars, ceiling, 14 seats (2 front + 4 rows of 3) in the matatu's seat fabric, chrome overhead rails and poles, hanging tassels, three LED ceiling strips, a `MATATU TV` equaliser screen, subwoofers, dashboard, steering wheel and instrument glow, the **dere** (driver) with cap and the **makanga** (conductor) standing in the aisle. The rider sits in the **front passenger seat**, camera at `(0.52, 1.61, 1.74)`, looking through the windscreen.
+- **Interior** (`matatuInterior.js`): floor, sills, pillars, ceiling, 14 seats (2 front + 4 rows of 3) in the matatu's seat fabric, chrome overhead rails and poles, hanging tassels, three LED ceiling strips, a `MATATU TV` equaliser screen, subwoofers, dashboard, steering wheel and instrument glow, the **dere** (driver) with cap, a front passenger and four more passengers, and the **makanga** (conductor) standing by the sliding door. The rider sits in the **middle of row 2**, camera at `(0.0, 1.62, 0.88)` — the gap between the front seats frames the windscreen, with the cabin visible behind.
 
 ### Rarity treatment
 
