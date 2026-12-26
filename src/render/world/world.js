@@ -11,6 +11,7 @@ import { buildAllLandmarks } from './landmarks.js';
 import { buildStreetFurniture, setStreetLights } from './streetKit.js';
 import { buildStages3D } from './stages3d.js';
 import { buildCommerce } from './commerce.js';
+import { buildExtras } from './extras.js';
 import { buildMurals } from './murals.js';
 import { buildSignage } from './signage.js';
 import { buildTraffic } from './traffic.js';
@@ -92,6 +93,11 @@ export function buildWorld(scene) {
   group.add(bakeStatic(buildStages3D({ addSolid })));
   const commerce = bakeStatic(buildCommerce(addSolid), { skip: (o) => o.name === 'smoke' });
   group.add(commerce);
+  // v0.2 extras: market corner, service bay, footbridge, roundabout monument + clock + flags, food court
+  const extras = buildExtras();
+  for (const s of extras.userData.solids || []) addSolid(s);
+  bakeStatic(extras, { skip: (o) => o.name === 'smoke' || o.name === 'flag' || o.name === 'clock-hand' });
+  group.add(extras);
   group.add(bakeStatic(buildMurals(addSolid)));
   group.add(bakeStatic(buildSignage()));
   const traffic = buildTraffic();
@@ -112,7 +118,7 @@ export function buildWorld(scene) {
   scene.fog = new THREE.Fog('#E88C9A', 60, 300);
 
   const world = {
-    group, sky, hemi, sun, ambient, solids, lots, spawnSlots, buildings, furniture, commerce, traffic, people,
+    group, sky, hemi, sun, ambient, solids, lots, spawnSlots, buildings, furniture, commerce, extras, traffic, people,
     skyline: group.getObjectByName('skyline'),
     hour: 17.25,
   };
@@ -136,6 +142,7 @@ export function buildWorld(scene) {
     sun.target.position.set(0, 0, 0);
     applySkyPhase(sky, phase, hour);
     setStreetLights(furniture, phase.lightsOn);
+    if (extras.userData.setPhase) extras.userData.setPhase(phase.lightsOn);
   };
 
   world.update = (dt, t) => {
@@ -143,6 +150,7 @@ export function buildWorld(scene) {
     traffic.userData.update(dt);
     people.userData.update(t);
     commerce.userData.update(t);
+    extras.userData.update(t);
   };
 
   return world;

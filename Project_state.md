@@ -1,83 +1,81 @@
 # Project State: Grand Matatu Ride
 
-> **Last updated:** 2026-12-25
-> **Current phase:** v0.1 published (public GitHub) — awaiting playtest
+> **Last updated:** 2026-12-25 (v0.2)
+> **Current phase:** v0.2.0 — Mtindo Wako (rider customization) + 5 new object clusters + 59 prompts
 > **Overall health:** green
 
 ---
 
 ## 1. Goal
 
-A browser 3D collector game about riding every custom matatu in Nairobi (24 of them, six rarity tiers) — walking the CBD, boarding at real stages, riding **inside** each bus while it works its route, and collecting a die-cut sticker as proof of every ride in a Collector's Book. GTA VI sunset palette with a slight posterisation grade; everything modelled in code.
+A browser 3D collector game about riding every custom matatu in Nairobi (24 of them, six rarity tiers) — walking the CBD, boarding at real stages, riding **inside** each bus while it works its route, and collecting a die-cut sticker as proof of every ride in a Collector's Book. GTA VI sunset palette with a slight posterisation grade; everything modelled in code. v0.2 adds a personal customization menu for the rider (skin tones, hair, clothes, hats, shoes, bags) and five new sets of world objects.
 
 ## 2. Current Status
 
 ### Done
 
-- [x] **50 testable prompts** in `data/prompts.json`, rendered to `PROMPTS.md`; **27 are model prompts**; `npm run prompts` re-renders + verifies the contract; `tests/prompts.test.js` pins it.
-- [x] **Core:** GTA VI palette + colour maths, posterise/split-tone grade pass (after `OutputPass`), versioned save (wallet/clock/ridden/settings), seeded RNG, Nairobi clock/day-night, rider controller + camera raycast.
-- [x] **Catalog & rules:** 24 matatus (6/5/5/4/3/1, four night-only), 8 stages with real route numbers, 8 left-lane driving loops on the road grid, spawn director (rarity weights, night-only legendaries + mythic, guaranteed nightly legend, deterministic per seed+phase), fares (night ×1.2), ride state machine, collection stats, sticker SVG.
-- [x] **Models (27 prompts):** matatu body/livery/LEDs/decor/fx/interior, 14 seats in 10 fabric patterns, ground/roads/roundabout, 25 shop-house lots, KICC, Hilton, Kencom House, Jeevanjee Gardens, Theatre, Khoja Mosque, Country Bus terminus, street furniture, 8 stage kits + Kencom hero canopy, commerce props, 10 mural designs, street signs + 4 billboards, trees, 9 moving + 4 parked ambient vehicles, 19 pedestrians, sky dome/sun/moon/stars/clouds/Ngong Hills, 20-block skyline.
-- [x] **Gameplay & UI:** title / how-to / pause, boarding prompt, seated ride camera (row-2 centre seat: front seats + MATATU TV frame the windscreen), look-around, shuka → sticker toast, Collector's Book (24 slots, locked hints, filters, detail panel, print sheet), HUD + minimap, WebAudio (horn, engine, beat, ding, ambience), night mode with legends.
-- [x] **QA:** 107 Vitest tests green (`npm test`); browser smoke 18/18 steps green on the production preview build (`docs/QA.json`, 14 screenshots in `docs/screenshots/`); measured ~1,077 draw calls by day / ~1,341 at night while riding, ~750–900 geometries.
-- [x] **Desktop:** GDM/GNOME turned on at Walker's request; Chromium opened on `http://127.0.0.1:5173/` (dev server still running).
-- [x] **GitHub auth:** device-flow re-auth completed (`gh auth status` → drwjkirkpatrick-web).
-- [x] **Final smoke:** 18/18 steps green on the production build after the row-2-centre-seat change (`docs/QA.json`, `docs/QA.md`, 15 screenshots).
-- [x] **Published:** `https://github.com/drwjkirkpatrick-web/grand-matatu-ride` (public, `main`, description + 12 topics, CI workflow, tag `v0.1.0`); `git ls-remote origin main` == local HEAD.
+- [x] **59 testable prompts** in `data/prompts.json` → `PROMPTS.md`; **33 are model prompts**; **59/59 done**. `npm run prompts` re-renders + verifies the contract.
+- [x] **v0.1 (prompts 1–50):** full game, 24 matatus, 8 stages + loops, spawn director, 27 models, ride/interior, Collector's Book + stickers + print, HUD/minimap/audio/night, WebAudio only.
+- [x] **v0.2 look (prompts 51–54):**
+  - `src/data/look.js`: 8 skin tones, 5 hair styles, 6 hair colours, 3 top styles, 12 top colours, 7 trousers, 5 hats, 6 hat colours, 5 shoe colours, 4 bags, 5 bag colours; `DEFAULT_LOOK`, `sanitizeLook`, `randomLook`, `lookKey`, `lookSummary`.
+  - Save **version 2** adds `look`; v1 saves migrate to defaults; junk sanitised.
+  - `src/render/player.js`: `buildRider(look)` + `setLook()` in place + `riderReport()`; 24–26 meshes, 568–932 triangles.
+  - `src/ui/wardrobe.js` + CSS: **Mtindo Wako** panel — 7 tabs, named swatches, style chips, selection rings, summary, Surprise me / Reset / Done; bottom sheet ≤ 860 px; panel opaque, HUD hints hidden while open.
+  - `src/main.js`: `wardrobe` mode + `pickClearDirection()` dressing camera + avatar sway; entry from title button, pause-menu button, and `C`; Done/Esc returns to where you came from; instant save.
+- [x] **v0.2 world objects (prompts 55–59):**
+  - `src/game/extrasPlan.js`: placements + `extraFootprints()`, `extrasSolids()` (31), `extrasKeepClear()` (trees).
+  - `src/render/world/extras.js`: market corner (3 striped stalls, 2 mkokoteni handcarts, water bowser, sugarcane juicer, coconut stand); service bay (matatu shell on stands, tyres, drums, workbench, canopy, sign, bucket/hose); footbridge over Tom Mboya St at z = −63 (27 m span, 5.4 m clearance, stairs both sides, roof strip, banner, 2 art panels, 2 piers); roundabout monument + 4-faced clock pillar (hands animate) + 4 waving flags; food court (3 stalls with grill smoke, 4 tables + chairs, 2 poles + string bulbs, menu, bin, warm night point light).
+  - Wired into `world.js`: `addSolid`, `setPhase(lightsOn)` for bulbs/lamp, `update(t)` for flags/clock/smoke; trees keep clear.
+- [x] **Tests:** **130** Vitest tests / 15 files (new `look.test.js`, `extras.test.js`; extended `player`, `state`, `prompts`).
+- [x] **Browser smoke:** **24/24 steps green**, 0 console errors, 0 page errors, **24 screenshots** → `docs/QA.md` / `docs/QA.json`.
+- [x] **Docs:** README (59 prompts · 33 models · 130 tests · 24 screenshots + v0.2 tables), ARCHITECTURE (look, extras, save v2, debug API), STYLE-GUIDE §8, QA.md, PROMPTS.md, this file.
+- [x] **Desktop:** GUI on; Chromium on `http://127.0.0.1:5173/` (dev server running).
 
 ### In Progress
 
-- [ ] Walker's playtest in the desktop Chromium window (`http://127.0.0.1:5173/`) — notes for a v0.1.1 tuning pass.
+- [ ] v0.2.0 commit + push + tag.
 
-### Not Started (post-v0.1 ideas)
+### Not Started (post-v0.2 ideas)
 
-- [ ] More stages/routes (Eastlands, Thika Road), photo mode, touch controls for phones, per-matatu soundtrack variations.
+- [ ] More stages/routes (Eastlands, Thika Road), photo mode, touch controls, outfit presets, interior customisation.
 
 ## 3. Architecture & Key Decisions
 
 | Decision | Rationale | Date |
 |---|---|---|
-| Vite + Three.js 0.188, vanilla ES modules, zero external assets | every model/texture/sound is generated at runtime; static hosting friendly | 2026-12-25 |
-| Pure rules in `src/game` / `src/core` / `src/data`; drawn shell in `src/render` | 107 browser-free unit tests cover the game logic | 2026-12-25 |
-| Grade pass runs **after** `OutputPass` | contrast around 0.5 in linear space crushed every shadow to black | 2026-12-25 |
-| `bakeStatic()` per world group + `compactStaticMeshes()` per matatu | draw calls 2,250 → ~1,080 (day, title); geometries 3,171 → ~750 | 2026-12-25 |
-| Rider camera = row-2 centre seat, `(0, 1.62, 0.88)` | gap between front seats frames the windscreen + road; cabin visible looking back; no seat back blocking the view | 2026-12-25 |
-| Night spawn guarantee: if a night roll has no night-only matatu, one weighted night-only replaces a random slot | legends reliably come out after dark while mythic stays < 2% of picks | 2026-12-25 |
-| Browser smoke under Xvfb with **headful** Chromium (ANGLE + SwiftShader) | headless Chromium cannot create a WebGL context on this Jetson | 2026-12-25 |
-| `__GMR.skipRide()` fast-forward in the smoke script | SwiftShader runs at ~2 fps, so a 45–60 s ride would take minutes of wall time | 2026-12-25 |
+| Vite + Three.js 0.188, vanilla ES modules, zero external assets | everything procedural; static hosting friendly | 2026-12-25 |
+| Pure rules in `src/game`/`src/core`/`src/data`; drawn shell in `src/render` | 130 browser-free tests | 2026-12-25 |
+| Look = 11 flat fields (hex colours + style ids); `sanitizeLook` on every read/write | easy to save, test, randomise, repair junk | 2026-12-25 |
+| `buildRider(look)` rebuilds parts in place; rig arrays keep the walk cycle | instant swaps, no leak | 2026-12-25 |
+| Wardrobe is a real mode + dressing camera sampling 18 rays around the rider | live 3D preview without a second WebGL context; never inside a wall | 2026-12-25 |
+| Extras placements in pure `extrasPlan.js` | tests pin clearance (stages ≥5 m, commerce ≥2 m, lots, roads); trees read the same keep-clear list | 2026-12-25 |
+| Bulbs share one basic material switched by phase; one warm PointLight over the court | night look without per-bulb draw calls or many lights | 2026-12-25 |
+| Save version 2 (adds `look`) | v1 saves migrate cleanly to `DEFAULT_LOOK` | 2026-12-25 |
 
 ## 4. Blockers & Risks
 
-- **Resolved:** `gh` token was invalid at session start; device-flow login (`C224-52F0`) was approved, `gh auth status` shows drwjkirkpatrick-web, and the repo was created + pushed over HTTPS.
-- **Note:** CI workflow `.github/workflows/ci.yml` runs `npm ci`, `npm test`, `npm run verify:prompts`, `npm run build` on GitHub-hosted runners (no browser needed).
-- **Resolved:** black ground in first renders — caused by contrast in linear space inside the grade pass; fixed by reordering passes.
-- **Risk (low):** the software renderer used by CI is slow (2–4 fps); real-GPU performance is the design target (~1.1k draw calls) and is untested on the Jetson's Tegra GPU inside the desktop session.
-- **Note:** GDM is currently **on** (turned on for the desktop look). Stop it again with `sudo systemctl stop gdm` if LLM RAM is needed.
+- None open. `gh` authenticated; HTTPS push works.
+- **Note:** GDM stays on at Walker's request — `sudo systemctl stop gdm` if LLM RAM is needed.
+- **Perf watch:** extras add ~200 draw calls (title 1,077 → 1,149; night ride up to ~1,717 with legendaries). Budget in prompt #49 is < 1,800.
 
 ## 5. Next Step (only ONE)
 
-> Playtest in the desktop Chromium window at `http://127.0.0.1:5173/`: Start → walk to a door → E to board → look around → E to shuka → B for the Collector's Book; collect any feel/tuning notes for v0.1.1.
+> Commit + push v0.2.0 to `main`, tag `v0.2.0`, confirm CI green and `git ls-remote origin main` == HEAD.
 
 ## 6. Environment & Tooling Notes
 
-- Runtime: Node 22.22.2, npm 10.9.7; Python for tooling `/usr/bin/python3.10`.
-- Dev server: `npm run dev` → `http://127.0.0.1:5173/` (running, also open in the desktop Chromium).
-- Preview server: `npm run preview -- --port 4173` (running; smoke target).
-- Smoke: `URL=http://127.0.0.1:4173/ xvfb-run -a -s "-screen 0 1440x900x24" node scripts/smoke.mjs` → `docs/QA.json` + `docs/screenshots/`.
-- Chromium for tooling: `~/.cache/ms-playwright/chromium-1234/chrome-linux/chrome` (auto-detected by `scripts/smoke.mjs`; override with `CHROME_PATH`).
-- Desktop browser profile: `/tmp/gmr-desktop-profile` (display :0).
-- Skills used: `software-development-workflows`, `project-state-management`, `github-workflows`.
+- Node 22.22.2, npm 10.9.7. Dev server `:5173`, preview `:4173` (smoke).
+- Smoke: `URL=http://127.0.0.1:4173/ xvfb-run -a -s "-screen 0 1440x900x24" node scripts/smoke.mjs` → `docs/QA.json` + 24 screenshots (~6 min under SwiftShader).
+- New debug API: `riderReport(look?)`, `wardrobeInfo()`, `openWardrobeFromTitle()`, `wardrobeTab(tab)`, `extrasReport()`.
 
 ## 7. Recent Session Log
 
-- **2026-12-25 (evening):** Prompts (50 / 27 models) written and saved; repo scaffolded; foundation + 24-matatu catalog + loops + spawn (68 tests); all 27 model prompts built into render modules + world assembly + game logic (104 tests); UI, audio, main loop, smoke harness, docs (107 tests); smoke 18/18 green on dev and preview builds; grade-pass order bug fixed; draw calls halved with static baking; desktop GUI + Chromium turned on; interior camera moved from front passenger to row-2 centre seat after visual review; `gh` re-authed by device flow. Remaining: final smoke + QA.md, commit, create repo, push.
-- **2026-12-25 (night):** Final smoke 18/18 green on preview build after the camera change; QA.md written; 50/50 prompts marked done; repo published to GitHub (`drwjkirkpatrick-web/grand-matatu-ride`, public), description + topics set, `main` pushed and verified, tag `v0.1.0`.
+- **v0.1:** prompts 1–50; game built, 107 tests, smoke 18/18, published `v0.1.0`.
+- **v0.2 (this pass):** planned prompts 51–59 (4 look/wardrobe + 5 object sets → 59 / 33 models); look catalog + save v2 + tests; rider avatar rebuilt; Mtindo Wako menu + dressing camera + 3 entry points + persistence; 5 extras clusters + plan tests + world wiring; smoke extended (24 steps, 24 shots) green; docs updated; publishing `v0.2.0`.
 
 ## 8. References
 
-- `PROMPTS.md` — 50 testable prompts (generated from `data/prompts.json`)
-- `docs/ARCHITECTURE.md` — module map, data contracts, debug API, draw-call strategy
-- `docs/STYLE-GUIDE.md` — palette, grade, model grammar, UI
-- `docs/QA.md` + `docs/QA.json` — smoke results, screenshot index, performance numbers
-- `docs/screenshots/` — 14 browser captures
-- `.github/workflows/ci.yml` — CI: npm ci · npm test · verify prompts · build
+- `PROMPTS.md`, `data/prompts.json` — 59 prompts (33 models), all done
+- `docs/QA.md`, `docs/QA.json`, `docs/screenshots/` (24 files)
+- `docs/ARCHITECTURE.md`, `docs/STYLE-GUIDE.md`
+- `src/data/look.js`, `src/ui/wardrobe.js`, `src/render/player.js`, `src/game/extrasPlan.js`, `src/render/world/extras.js`

@@ -13,6 +13,7 @@ export function createScreens(root, handlers = {}) {
       <p class="title-lede">Walk the CBD from Kencom to Country Bus, board every custom matatu — murals, coloured lights, nice chairs and all — ride inside while it works its route, then collect the sticker that proves you did.</p>
       <div class="title-actions">
         <button class="btn btn-primary btn-xl" id="btn-start" type="button">START RIDING</button>
+        <button class="btn btn-ghost btn-xl" id="btn-customize-title" type="button">CUSTOMIZE RIDER</button>
         <button class="btn btn-ghost btn-xl" id="btn-howto" type="button">HOW TO PLAY</button>
       </div>
       <div class="title-meta" id="title-meta"></div>
@@ -36,6 +37,7 @@ export function createScreens(root, handlers = {}) {
       </div>
       <div class="help-controls">
         <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk</span>
+        <span><kbd>C</kbd> customize rider</span>
         <span><kbd>Shift</kbd> sprint</span>
         <span><kbd>drag</kbd> look</span>
         <span><kbd>E</kbd> board / shuka</span>
@@ -61,6 +63,7 @@ export function createScreens(root, handlers = {}) {
       <div class="pause-actions">
         <button class="btn btn-primary" id="btn-resume" type="button">RESUME THE RIDE</button>
         <button class="btn btn-ghost" id="btn-pause-book" type="button">COLLECTOR'S BOOK</button>
+        <button class="btn btn-ghost" id="btn-pause-customize" type="button">CUSTOMIZE RIDER (C)</button>
         <button class="btn btn-ghost" id="btn-pause-help" type="button">HOW TO PLAY</button>
         <button class="btn btn-ghost" id="btn-pause-mute" type="button">SOUND: ON</button>
         <button class="btn btn-ghost" id="btn-pause-title" type="button">BACK TO TITLE</button>
@@ -73,6 +76,8 @@ export function createScreens(root, handlers = {}) {
 
   const $ = (sel) => root.querySelector(sel);
   const btnStart = $('#btn-start');
+  const btnCustomizeTitle = $('#btn-customize-title');
+  const btnPauseCustomize = $('#btn-pause-customize');
   const btnHowto = $('#btn-howto');
   const btnHelpClose = $('#btn-help-close');
   const btnResume = $('#btn-resume');
@@ -87,6 +92,8 @@ export function createScreens(root, handlers = {}) {
   let resetTimer = null;
 
   btnStart.addEventListener('click', () => handlers.onStart && handlers.onStart());
+  btnCustomizeTitle.addEventListener('click', () => handlers.onCustomizeFromTitle && handlers.onCustomizeFromTitle());
+  btnPauseCustomize.addEventListener('click', () => handlers.onCustomize && handlers.onCustomize());
   btnHowto.addEventListener('click', () => showHelp());
   btnHelpClose.addEventListener('click', () => hideHelp());
   btnResume.addEventListener('click', () => handlers.onResume && handlers.onResume());

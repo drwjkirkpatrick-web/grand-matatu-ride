@@ -18,11 +18,11 @@ index.html ─ src/main.js ─┬─ render/            (Three.js: world, models
 | Area | Files | Notes |
 |---|---|---|
 | Core | `src/core/palette.js`, `rng.js`, `clock.js`, `state.js` | pure; imported by tests |
-| Data | `src/data/matatus.js`, `stages.js`, `routes.js`, `city.js` | 24 matatus, 8 stages, 8 left-lane loops, shared metrics |
-| Rules | `src/game/player.js`, `spawn.js`, `economy.js`, `ride.js`, `collection.js`, `layout.js`, `muralPlan.js` | pure, browser-free, unit-tested |
+| Data | `src/data/matatus.js`, `stages.js`, `routes.js`, `city.js`, `look.js` | 24 matatus, 8 stages, 8 left-lane loops, shared metrics, rider look catalog (v0.2) |
+| Rules | `src/game/player.js`, `spawn.js`, `economy.js`, `ride.js`, `collection.js`, `layout.js`, `muralPlan.js`, `extrasPlan.js` | pure, browser-free, unit-tested |
 | Rendering | `src/render/renderer.js`, `postfx.js`, `materials.js`, `textures.js`, `patterns.js`, `matatu.js`, `matatuDecor.js`, `matatuFx.js`, `matatuInterior.js`, `rideView.js`, `player.js`, `minimap.js`, `utils.js` | Three.js |
-| World | `src/render/world/world.js` + `ground.js`, `buildings.js`, `landmarks.js`, `streetKit.js`, `stages3d.js`, `commerce.js`, `murals.js`, `signage.js`, `greenery.js`, `sky.js`, `traffic.js`, `people.js`, `skyline.js` | assembled by `world.js` |
-| UI | `src/ui/hud.js`, `book.js`, `sticker.js`, `screens.js`, `src/styles.css` | DOM overlays; `sticker.js` is a pure string function |
+| World | `src/render/world/world.js` + `ground.js`, `buildings.js`, `landmarks.js`, `streetKit.js`, `stages3d.js`, `commerce.js`, `extras.js`, `murals.js`, `signage.js`, `greenery.js`, `sky.js`, `traffic.js`, `people.js`, `skyline.js` | assembled by `world.js` |
+| UI | `src/ui/hud.js`, `book.js`, `sticker.js`, `screens.js`, `wardrobe.js`, `src/styles.css` | DOM overlays; `sticker.js` is a pure string function |
 | Audio | `src/audio/audio.js` | WebAudio only, starts on the first gesture |
 | Tooling | `scripts/render-prompts.mjs`, `verify-prompts.mjs`, `smoke.mjs` | prompt contract + browser smoke |
 
@@ -43,14 +43,16 @@ alight:  sticker recorded (if elapsed ≥ 10 s) → reroll that slot → player 
 
 ### Mode machine (`src/main.js`)
 
-`title → playing ⇄ paused → playing`, and `playing → riding → playing`. The Collector's Book is an overlay orthogonal to the mode (`book.isOpen()`), and input is ignored while any overlay is open.
+`title → playing ⇄ paused → playing`, `playing → riding → playing`, and `title | playing | paused → wardrobe → (the same place)`. The Collector's Book is an overlay orthogonal to the mode (`book.isOpen()`), and input is ignored while any overlay is open. `wardrobe` is a real mode: the dressing-room camera, avatar sway and input guards (C / Esc / Done) hang off it; `openWardrobe(from)` remembers where it came from and `closeWardrobe()` returns there.
 
 ### Data contracts
 
 - **MatatuDef** (`src/data/matatus.js`): `{ id, name, rarity, routeNo, destination, stageId, fare, slogan, motif, blurb, colors:{body,accent,trim,glow,glow2}, seat:{pattern,a,b,c}, decor[], fx[], spawnWindow:'any'|'night', doorStyle }`.
 - **Stage** (`src/data/stages.js`): `{ id, name, area, pos:{x,z}, bay:{x,z}, rotY, routes[], color, blurb }`. `rotY` is derived so the bus's +X door faces `pos`.
 - **Spawn slot** (`world.spawnSlots`): `{ index, stageId, slot, x, z, rotY, bus, def }`; `baySlot(stage, 1)` sits 6.4 m further along the kerb lane.
-- **Save** (`src/core/state.js`, version 1): `{ version, wallet, clock, position:{x,z,yaw}, ridden:{id:{count,firstRideAt,lastRideAt,totalFare,routes,bestDuration}}, stats, settings:{muted,quality}, flags }`. Storage is injected (`createStorage(backend)`), so tests use a fake.
+- **Save** (`src/core/state.js`, version 2): `{ version, wallet, clock, position:{x,z,yaw}, ridden:{...}, look:{...}, stats, settings:{muted,quality}, flags }`. Version 2 adds `look`; v1 saves load with `DEFAULT_LOOK`, and `sanitizeLook()` repairs junk. Storage is injected (`createStorage(backend)`), so tests use a fake.
+- **Look** (`src/data/look.js`): `{ skin, hairStyle, hairColor, top, topStyle, pants, hat, hatColor, shoes, bag, bagColor }` — colours are hex strings drawn from `LOOK_OPTIONS`, styles are ids. `DEFAULT_LOOK`, `sanitizeLook(raw)`, `randomLook(rng)`, `lookKey(look)`, `lookSummary(look)`.
+- **Extras** (`src/game/extrasPlan.js`): `EXTRAS` = `{ market, service, bridge, civic, court }` with every position, plus `extraFootprints()`, `extrasSolids()` and `extrasKeepClear()` (trees). `buildExtras()` turns the plan into meshes and `world.js` feeds the solids into the collision list.
 
 ### Pure vs render split
 
@@ -78,15 +80,15 @@ Current numbers (SwiftShader, 1280×720): **1,077 draw calls / 137k triangles / 
 
 Used by `scripts/smoke.mjs` and handy in the console:
 
-`state`, `game`, `world`, `renderer`, `scene`, `camera`, `composer`, `mode`, `startGame()`, `openBook()`, `closeBook()`, `togglePause()`, `toggleMute()`, `boardNearest()`, `boardByDef(id)`, `alight()`, `skipRide(to)`, `setTime(h)`, `advanceTime(h)`, `teleport(x,z,yaw)`, `goToStage(id)`, `goToDoor(stageId, slot)`, `spawnReport()`, `modelReport()`, `interiorReport(id)`, `stats()`, `bookInfo()`, `screenInfo()`, `collectAll()`, `resetSave()`.
+`state`, `game`, `world`, `renderer`, `scene`, `camera`, `composer`, `mode`, `startGame()`, `openBook()`, `closeBook()`, `togglePause()`, `toggleMute()`, `boardNearest()`, `boardByDef(id)`, `alight()`, `skipRide(to)`, `setTime(h)`, `advanceTime(h)`, `teleport(x,z,yaw)`, `goToStage(id)`, `goToDoor(stageId, slot)`, `spawnReport()`, `modelReport()`, `interiorReport(id)`, `stats()`, `bookInfo()`, `screenInfo()`, `collectAll()`, `resetSave()`, `riderReport(look?)`, `wardrobeInfo()`, `openWardrobeFromTitle()`, `wardrobeTab(tab)`, `extrasReport()`.
 
-`modelReport()` builds all 24 catalog matatus off-screen and returns `{ doors, wheels, leds, bbox, doorSlide }`; `interiorReport()` returns `{ seats, cameraSeat, leds }`.
+`modelReport()` builds all 24 catalog matatus off-screen and returns `{ doors, wheels, leds, bbox, doorSlide }`; `interiorReport()` returns `{ seats, cameraSeat, leds }`; `riderReport(look?)` returns `{ meshes, triangles, parts, look }` for a look; `wardrobeInfo()` returns the panel state (open, tabs, activeTab, options, selected rings, summary, dressing-camera distance); `extrasReport()` returns per-cluster child counts, solids, smokes, flags, clockFaces, meshes/triangles and the current bulb colour.
 
 ## Tests
 
-- **Vitest** (node environment): `tests/prompts.test.js`, `palette`, `rng`, `state`, `player`, `catalog`, `stages`, `spawn`, `economy`, `ride`, `collection`, `sticker`, `world`.
+- **Vitest** (node environment): `tests/prompts.test.js`, `palette`, `rng`, `state`, `player`, `catalog`, `stages`, `spawn`, `economy`, `ride`, `collection`, `sticker`, `world`, `look` (v0.2), `extras` (v0.2) — 15 files, 130 tests.
 - **Prompt contract**: `tests/prompts.test.js` + `npm run verify:prompts`.
-- **Browser smoke**: `xvfb-run -a -s "-screen 0 1440x900x24" node scripts/smoke.mjs` (dev or preview server on :5173). Headless Chromium on this Jetson cannot create a WebGL context, but headful Chromium under Xvfb can (ANGLE + SwiftShader). The script drives the real UI (keyboard E/B/Escape, clicks), saves 15 screenshots to `docs/screenshots/` and writes `docs/QA.json`.
+- **Browser smoke**: `xvfb-run -a -s "-screen 0 1440x900x24" node scripts/smoke.mjs` (dev or preview server on :5173). Headless Chromium on this Jetson cannot create a WebGL context, but headful Chromium under Xvfb can (ANGLE + SwiftShader). The script drives the real UI (keyboard E/B/C/Escape/M, clicks on stickers and wardrobe swatches), saves 24 screenshots to `docs/screenshots/` and writes `docs/QA.json`.
 
 ## Performance notes for ARM / Jetson
 

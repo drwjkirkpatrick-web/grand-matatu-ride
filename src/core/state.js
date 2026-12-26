@@ -1,8 +1,11 @@
-// One versioned save object: wallet (KES), clock, ridden stickers, stats and settings.
+// One versioned save object: wallet (KES), clock, ridden stickers, rider look, stats and
+// settings. Version 2 adds `look` (the Mtindo Wako wardrobe); v1 saves load with defaults.
+
+import { DEFAULT_LOOK, sanitizeLook } from '../data/look.js';
 // Storage is injected so tests run without a browser and the game uses localStorage.
 
 export const SAVE_KEY = 'grand-matatu-ride.save';
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const START_WALLET = 2500;
 export const START_HOUR = 17.25; // golden hour
 export const START_POS = Object.freeze({ x: -45.5, z: 9.4, yaw: 1.32 });
@@ -14,6 +17,7 @@ export function createInitialState() {
     clock: START_HOUR,
     position: { ...START_POS },
     ridden: {},
+    look: { ...DEFAULT_LOOK },
     stats: { rides: 0, faresSpent: 0, stickers: 0, startedAt: null, playSeconds: 0 },
     settings: { muted: false, quality: 'high' },
     flags: { welcomed: false },
@@ -38,6 +42,7 @@ export function deserialize(raw) {
   merged.clock = Number.isFinite(data.clock) ? ((data.clock % 24) + 24) % 24 : fresh.clock;
   merged.position = { ...fresh.position, ...(data.position && typeof data.position === 'object' ? data.position : {}) };
   merged.ridden = data.ridden && typeof data.ridden === 'object' && !Array.isArray(data.ridden) ? data.ridden : {};
+  merged.look = sanitizeLook(data.look); // v1 saves (no look) and junk both fall back to DEFAULT_LOOK
   merged.stats = { ...fresh.stats, ...(data.stats && typeof data.stats === 'object' ? data.stats : {}) };
   merged.settings = { ...fresh.settings, ...(data.settings && typeof data.settings === 'object' ? data.settings : {}) };
   merged.flags = { ...fresh.flags, ...(data.flags && typeof data.flags === 'object' ? data.flags : {}) };

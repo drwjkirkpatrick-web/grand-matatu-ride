@@ -7,6 +7,7 @@ import { PALETTE } from '../../core/palette.js';
 import { makeRng } from '../../core/rng.js';
 import { CITY } from '../../data/city.js';
 import { STAGES } from '../../data/stages.js';
+import { extrasKeepClear } from '../../game/extrasPlan.js';
 
 export const TREE_KINDS = ['jacaranda', 'palm', 'flame', 'round'];
 
@@ -111,6 +112,7 @@ export function treeSpots() {
     { x: -45.5, z: 9.4, r: 8 },
     { x: -22, z: 12.7, r: 5 },
     { x: 56, z: -12.7, r: 5 },
+    ...extrasKeepClear(), // v0.2: market stalls, service bay, footbridge, clock pillar, food court
   ];
   return spots.filter((p) => keepClear.every((c) => Math.hypot(c.x - p.x, c.z - p.z) > c.r));
 }

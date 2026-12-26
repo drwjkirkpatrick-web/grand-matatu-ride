@@ -1,15 +1,15 @@
 {
   "url": "http://127.0.0.1:4173/",
-  "startedAt": "2026-12-26T02:47:41.904Z",
+  "startedAt": "2026-12-26T03:24:54.671Z",
   "steps": {
     "load": {
       "ok": true,
-      "ms": 37100,
+      "ms": 33920,
       "value": {
-        "fps": 2,
-        "calls": 1077,
-        "triangles": 136726,
-        "geometries": 750,
+        "fps": 3,
+        "calls": 1149,
+        "triangles": 161276,
+        "geometries": 806,
         "textures": 39,
         "slots": 16,
         "buses": 16,
@@ -20,9 +20,57 @@
         "found": 0
       }
     },
+    "rider": {
+      "ok": true,
+      "ms": 66,
+      "value": {
+        "default": {
+          "meshes": 24,
+          "triangles": 568,
+          "parts": 24
+        },
+        "worst": {
+          "meshes": 26,
+          "triangles": 932,
+          "parts": 26
+        }
+      }
+    },
+    "wardrobe-title": {
+      "ok": true,
+      "ms": 15438,
+      "value": {
+        "tabs": [
+          "Skin",
+          "Hair",
+          "Top",
+          "Pants",
+          "Hat",
+          "Shoes",
+          "Bag"
+        ],
+        "topOptions": 15,
+        "look": {
+          "skin": "#F6D5B8",
+          "top": "#19C3C0",
+          "hat": "beanie"
+        },
+        "camToRider": 3.4
+      }
+    },
+    "wardrobe-title-close": {
+      "ok": true,
+      "ms": 1390,
+      "value": {
+        "mode": "title",
+        "title": true,
+        "hat": "beanie",
+        "top": "#19C3C0"
+      }
+    },
     "models": {
       "ok": true,
-      "ms": 1405,
+      "ms": 2018,
       "value": {
         "models": 24,
         "doorSlide": 1.05,
@@ -36,7 +84,7 @@
     },
     "start": {
       "ok": true,
-      "ms": 1423,
+      "ms": 3575,
       "value": {
         "mode": "playing",
         "screens": {
@@ -48,10 +96,10 @@
         },
         "stats": {
           "fps": 1,
-          "calls": 1078,
-          "triangles": 136758,
-          "geometries": 750,
-          "textures": 39,
+          "calls": 1758,
+          "triangles": 209336,
+          "geometries": 1092,
+          "textures": 164,
           "slots": 16,
           "buses": 16,
           "mode": "playing",
@@ -62,9 +110,31 @@
         }
       }
     },
+    "wardrobe-play": {
+      "ok": true,
+      "ms": 3903,
+      "value": {
+        "look": {
+          "bag": "big",
+          "bagColor": "#19C3C0"
+        },
+        "camToRider": 3.4,
+        "summary": "SkinPorcelainHairFade · BlackTopJacket · Coast tealTrousersMidnightHatBeanie · CreamShoesWhite sneakersBagBig · Coast teal"
+      }
+    },
+    "wardrobe-play-close": {
+      "ok": true,
+      "ms": 798,
+      "value": {
+        "mode": "playing",
+        "open": false,
+        "bag": "big",
+        "pause": false
+      }
+    },
     "ui": {
       "ok": true,
-      "ms": 6634,
+      "ms": 7768,
       "value": {
         "paused": true,
         "resumed": true,
@@ -79,19 +149,39 @@
         }
       }
     },
+    "extras": {
+      "ok": true,
+      "ms": 21102,
+      "value": {
+        "market": 8,
+        "bay": 38,
+        "bridge": 95,
+        "civic": 18,
+        "court": 24,
+        "solids": 31,
+        "smokes": 6,
+        "flags": 4,
+        "clockFaces": 4,
+        "meshes": 85,
+        "triangles": 15736,
+        "bulbColor": "#4b4070",
+        "courtLight": 0,
+        "shots": 6
+      }
+    },
     "walk": {
       "ok": true,
-      "ms": 3766,
+      "ms": 3761,
       "value": {
         "before": {
           "x": -45.5,
           "z": 9.4
         },
         "after": {
-          "x": -44.725027919905386,
-          "z": 9.598540361321897
+          "x": -44.143798859834426,
+          "z": 9.747445632313319
         },
-        "moved": 0.8,
+        "moved": 1.4,
         "keysDown": [
           "KeyW"
         ]
@@ -99,67 +189,67 @@
     },
     "goto-door": {
       "ok": true,
-      "ms": 4437,
+      "ms": 3930,
       "value": {
         "target": {
-          "def": "kencom-cruiser",
+          "def": "genge-ambassador",
           "dist": 2.43
         },
-        "prompt": "Kencom Cruiser · 46K Kawangware · KES 60 · Common",
+        "prompt": "Genge Ambassador · 46K Kawangware · KES 110 · Epic",
         "promptShown": true
       }
     },
     "board": {
       "ok": true,
-      "ms": 3687,
+      "ms": 2171,
       "value": {
-        "def": "kencom-cruiser",
-        "fare": 60,
+        "def": "genge-ambassador",
+        "fare": 110,
         "walletBefore": 2500,
-        "walletAfter": 2440,
+        "walletAfter": 2390,
         "duration": 44.7
       }
     },
     "ride": {
       "ok": true,
-      "ms": 6785,
+      "ms": 7418,
       "value": {
         "elapsed": 10.7,
         "progress": 0.24,
         "status": "riding",
-        "prompt": "Sit back, enjoy the ride… (3 s)",
+        "prompt": "Sit back, enjoy the ride… (2 s)",
         "promptShown": true,
         "promptBefore": {
           "canAlight": false,
-          "label": "Sit back, enjoy the ride… (3 s)"
+          "label": "Sit back, enjoy the ride… (2 s)"
         },
         "yawBefore": 0,
-        "yawAfter": 0.16
+        "yawAfter": 0.21
       }
     },
     "alight": {
       "ok": true,
-      "ms": 1800,
+      "ms": 1705,
       "value": {
         "mode": "playing",
         "ridden": 1,
         "last": {
           "count": 1,
-          "firstRideAt": "2026-12-26T02:49:28.074Z",
-          "lastRideAt": "2026-12-26T02:49:28.074Z",
-          "totalFare": 60,
+          "firstRideAt": "2026-12-26T03:27:14.720Z",
+          "lastRideAt": "2026-12-26T03:27:14.720Z",
+          "totalFare": 110,
           "routes": [
             "46K"
           ],
-          "bestDuration": 11
+          "bestDuration": 11.1
         },
         "toast": true,
-        "wallet": 2440
+        "wallet": 2390
       }
     },
     "book": {
       "ok": true,
-      "ms": 1109,
+      "ms": 1006,
       "value": {
         "open": true,
         "slots": 24,
@@ -171,16 +261,16 @@
     },
     "book-detail": {
       "ok": true,
-      "ms": 2002,
+      "ms": 1541,
       "value": {
-        "detailName": "Kencom Cruiser",
-        "detailSlogan": "“Tao to Home”",
+        "detailName": "Genge Ambassador",
+        "detailSlogan": "“Genge Ni Sisi”",
         "detailRows": 6
       }
     },
     "book-close": {
       "ok": true,
-      "ms": 541,
+      "ms": 524,
       "value": {
         "title": false,
         "pause": false,
@@ -191,20 +281,20 @@
     },
     "night": {
       "ok": true,
-      "ms": 7294,
+      "ms": 9231,
       "value": {
         "stats": {
-          "fps": 1,
-          "calls": 1531,
-          "triangles": 156398,
-          "geometries": 1259,
-          "textures": 173,
+          "fps": 2,
+          "calls": 1717,
+          "triangles": 182382,
+          "geometries": 1425,
+          "textures": 213,
           "slots": 16,
           "buses": 16,
           "mode": "playing",
-          "time": "22:01",
+          "time": "22:03",
           "phase": "night",
-          "wallet": 2440,
+          "wallet": 2390,
           "found": 1
         },
         "nightOnly": [
@@ -232,7 +322,7 @@
     },
     "book-full": {
       "ok": true,
-      "ms": 947,
+      "ms": 796,
       "value": {
         "open": true,
         "slots": 24,
@@ -244,7 +334,7 @@
     },
     "book-full-detail": {
       "ok": true,
-      "ms": 1876,
+      "ms": 1410,
       "value": {
         "name": "The Nairobi Star",
         "rows": 6
@@ -252,7 +342,7 @@
     },
     "print": {
       "ok": true,
-      "ms": 4960,
+      "ms": 2631,
       "value": {
         "printSheetDisplay": "block",
         "stickers": 24
@@ -260,29 +350,43 @@
     },
     "persist": {
       "ok": true,
-      "ms": 30778,
+      "ms": 27454,
       "value": {
         "found": 24,
         "muted": false,
         "titleOpen": true,
-        "titleMeta": "Welcome back — 24 of 24 stickers in your Collector's Book."
+        "titleMeta": "Welcome back — 24 of 24 stickers in your Collector's Book.",
+        "look": {
+          "skin": "#F6D5B8",
+          "hairStyle": "fade",
+          "hairColor": "#14092B",
+          "top": "#19C3C0",
+          "topStyle": "jacket",
+          "pants": "#2A2144",
+          "hat": "beanie",
+          "hatColor": "#FFF1DC",
+          "shoes": "#FFF1DC",
+          "bag": "big",
+          "bagColor": "#19C3C0"
+        },
+        "version": 2
       }
     },
     "perf": {
       "ok": true,
-      "ms": 1561,
+      "ms": 1521,
       "value": {
         "fps": 2,
-        "calls": 1341,
-        "triangles": 159886,
-        "geometries": 895,
-        "textures": 72,
+        "calls": 1462,
+        "triangles": 186082,
+        "geometries": 972,
+        "textures": 77,
         "slots": 16,
         "buses": 16,
         "mode": "playing",
-        "time": "22:07",
+        "time": "22:09",
         "phase": "night",
-        "wallet": 2440,
+        "wallet": 2390,
         "found": 24
       }
     }
@@ -291,8 +395,16 @@
   "consoleErrors": [],
   "shots": [
     "docs/screenshots/01-title.png",
+    "docs/screenshots/15-wardrobe.png",
     "docs/screenshots/02-city-golden.png",
+    "docs/screenshots/16-wardrobe-playing.png",
     "docs/screenshots/02b-pause.png",
+    "docs/screenshots/17-extras-market.png",
+    "docs/screenshots/18-extras-service-bay.png",
+    "docs/screenshots/19-extras-footbridge.png",
+    "docs/screenshots/20-extras-clock-flags.png",
+    "docs/screenshots/21-extras-roundabout.png",
+    "docs/screenshots/22-extras-food-court.png",
     "docs/screenshots/03-kencom-stage.png",
     "docs/screenshots/04-matatu-door.png",
     "docs/screenshots/05-ride-interior.png",
@@ -301,11 +413,18 @@
     "docs/screenshots/08-sticker-toast.png",
     "docs/screenshots/09-collectors-book.png",
     "docs/screenshots/10-book-detail.png",
+    "docs/screenshots/23-extras-food-court-night.png",
     "docs/screenshots/11-city-night.png",
     "docs/screenshots/12-book-full.png",
     "docs/screenshots/13-book-mythic.png",
     "docs/screenshots/14-print-sheet.png"
   ],
+  "wardrobe": {
+    "skin": "#F6D5B8",
+    "top": "#19C3C0",
+    "hat": "beanie",
+    "camToRider": 3.4
+  },
   "models": {
     "count": 24,
     "sample": {
@@ -369,27 +488,42 @@
       "nairobi-star"
     ]
   },
+  "extras": {
+    "market": 8,
+    "bay": 38,
+    "bridge": 95,
+    "civic": 18,
+    "court": 24,
+    "solids": 31,
+    "smokes": 6,
+    "flags": 4,
+    "clockFaces": 4,
+    "meshes": 85,
+    "triangles": 15736,
+    "bulbColor": "#4b4070",
+    "courtLight": 0
+  },
   "boarding": {
-    "def": "kencom-cruiser",
-    "fare": 60,
+    "def": "genge-ambassador",
+    "fare": 110,
     "walletBefore": 2500,
-    "walletAfter": 2440
+    "walletAfter": 2390
   },
   "afterRide": {
     "mode": "playing",
     "ridden": 1,
     "last": {
       "count": 1,
-      "firstRideAt": "2026-12-26T02:49:28.074Z",
-      "lastRideAt": "2026-12-26T02:49:28.074Z",
-      "totalFare": 60,
+      "firstRideAt": "2026-12-26T03:27:14.720Z",
+      "lastRideAt": "2026-12-26T03:27:14.720Z",
+      "totalFare": 110,
       "routes": [
         "46K"
       ],
-      "bestDuration": 11
+      "bestDuration": 11.1
     },
     "toast": true,
-    "wallet": 2440
+    "wallet": 2390
   },
   "nightSpawns": [
     {
@@ -539,18 +673,18 @@
   ],
   "renderStats": {
     "fps": 2,
-    "calls": 1341,
-    "triangles": 159886,
-    "geometries": 895,
-    "textures": 72,
+    "calls": 1462,
+    "triangles": 186082,
+    "geometries": 972,
+    "textures": 77,
     "slots": 16,
     "buses": 16,
     "mode": "playing",
-    "time": "22:07",
+    "time": "22:09",
     "phase": "night",
-    "wallet": 2440,
+    "wallet": 2390,
     "found": 24
   },
-  "finishedAt": "2026-12-26T02:51:12.341Z",
+  "finishedAt": "2026-12-26T03:28:43.170Z",
   "ok": true
 }

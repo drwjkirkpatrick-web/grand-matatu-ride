@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import './styles.css';
 import { createRenderer } from './render/renderer.js';
 import { buildWorld } from './render/world/world.js';
-import { buildRider } from './render/player.js';
+import { buildRider, riderReport } from './render/player.js';
 import { buildMatatu, updateMatatu, setDoorOpen, matatuSummary } from './render/matatu.js';
 import { buildInterior, interiorSummary } from './render/matatuInterior.js';
 import { createRideView } from './render/rideView.js';
@@ -26,15 +26,17 @@ import { STAGES, STAGE_BY_ID } from './data/stages.js';
 import { MATATUS, MATATU_BY_ID } from './data/matatus.js';
 import { RARITY, PALETTE } from './core/palette.js';
 import { rollStageSpawns } from './game/spawn.js';
-import { stepPlayer, WORLD_BOUND, raycastAABB } from './game/player.js';
+import { stepPlayer, WORLD_BOUND, raycastAABB, pickClearDirection } from './game/player.js';
 import { fareFor, nearestBus, canAfford } from './game/economy.js';
 import {
   createRideState, startRide, advanceRide, canAlight, finishRide, rideLabel, MIN_RIDE_SECONDS, RIDE_STATUS,
 } from './game/ride.js';
 import { collectionStats } from './game/collection.js';
+import { sanitizeLook } from './data/look.js';
 import { createHud } from './ui/hud.js';
 import { createBook } from './ui/book.js';
 import { createScreens } from './ui/screens.js';
+import { createWardrobe } from './ui/wardrobe.js';
 import { createAudio } from './audio/audio.js';
 
 // ---------------------------------------------------------------------------
@@ -51,7 +53,7 @@ let state = storage.load();
 const world = buildWorld(scene);
 world.applyHour(state.clock);
 
-const avatar = buildRider();
+const avatar = buildRider(state.look);
 avatar.visible = false;
 scene.add(avatar);
 
@@ -176,6 +178,8 @@ const screens = createScreens(uiRoot, {
   onBook: () => openBook(),
   onToggleMute: () => toggleMute(),
   onTitle: () => goToTitle(),
+  onCustomizeFromTitle: () => openWardrobe('title'),
+  onCustomize: () => openWardrobe(game.mode === 'paused' ? 'paused' : 'playing'),
   onReset: () => {
     resetCollection(state);
     save();
@@ -183,6 +187,11 @@ const screens = createScreens(uiRoot, {
     screens.showPause({ muted: audio.state.muted });
     hud.toast('Collection reset. Fresh book, clean slate — twende tena!', 'info', 3200);
   },
+});
+
+const wardrobe = createWardrobe(uiRoot, {
+  onPreview: (look) => applyLookPreview(look),
+  onClose: () => closeWardrobe(),
 });
 
 function overlayOpen() {
@@ -199,6 +208,7 @@ function toggleMute() {
 
 function openBook() {
   if (book.isOpen()) return;
+  if (game.mode === 'wardrobe') return;
   if (game.mode === 'riding') {
     hud.toast('Finish the ride first — press <b>E</b> to shuka.', 'info', 2200);
     return;
@@ -216,7 +226,7 @@ function closeBook() {
 }
 
 function togglePause(force) {
-  if (book.isOpen() || screens.isHelpOpen()) return;
+  if (book.isOpen() || screens.isHelpOpen() || game.mode === 'wardrobe') return;
   const wantPause = force !== undefined ? force : !screens.isPauseOpen();
   if (wantPause) {
     if (game.mode !== 'playing') return;
@@ -388,6 +398,75 @@ function tryAlight(auto = false) {
 }
 
 // ---------------------------------------------------------------------------
+// Mtindo Wako — personal customization (dressing-room camera on the live rider)
+// ---------------------------------------------------------------------------
+let wardrobeReturn = null;
+let wardrobeFace = 0;
+let wardrobeCam = { dx: 0, dz: 1, dist: 3.2 };
+
+function applyLookPreview(look) {
+  state.look = sanitizeLook(look);
+  avatar.userData.setLook(state.look);
+  save();
+}
+
+function openWardrobe(from) {
+  if (game.mode === 'wardrobe' || game.mode === 'riding' || book.isOpen() || screens.isHelpOpen()) return false;
+  if (from === 'title' && !screens.isTitleOpen()) return false;
+  if (from === 'paused' && !screens.isPauseOpen()) return false;
+  if (from === 'playing' && game.mode !== 'playing') return false;
+  wardrobeReturn = from;
+  screens.hideTitle();
+  screens.hidePause();
+  game.mode = 'wardrobe';
+  avatar.visible = true;
+  avatar.position.set(game.player.x, 0, game.player.z);
+  const solids = [...world.solids, ...busSolids()];
+  wardrobeCam = pickClearDirection(game.player.x, game.player.z, solids, { maxDist: 3.4, tries: 18 });
+  wardrobeFace = Math.atan2(wardrobeCam.dx, wardrobeCam.dz);
+  avatar.rotation.y = wardrobeFace;
+  avatar.userData.setWalk(false, 0);
+  wardrobe.open(state.look);
+  hud.setPrompt('', { visible: false });
+  audio.click(720);
+  save();
+  return true;
+}
+
+function updateWardrobe(dt) {
+  avatar.position.set(game.player.x, 0, game.player.z);
+  avatar.rotation.y = wardrobeFace + Math.sin(game.time * 0.8) * 0.5; // slow turntable sway
+  avatar.userData.setWalk(false, dt);
+  camera.position.set(
+    game.player.x + wardrobeCam.dx * wardrobeCam.dist,
+    1.3,
+    game.player.z + wardrobeCam.dz * wardrobeCam.dist,
+  );
+  camera.lookAt(game.player.x, 1.02, game.player.z);
+}
+
+function closeWardrobe() {
+  if (game.mode !== 'wardrobe') return;
+  wardrobe.hide();
+  const from = wardrobeReturn;
+  wardrobeReturn = null;
+  audio.click(540);
+  if (from === 'paused') {
+    game.mode = 'paused';
+    screens.showPause({ muted: audio.state.muted });
+  } else if (from === 'playing') {
+    game.mode = 'playing';
+    avatar.position.set(game.player.x, 0, game.player.z);
+    applyThirdPersonCamera();
+  } else {
+    avatar.visible = false;
+    game.mode = 'title';
+    screens.showTitle({ found: riddenCount(state), total: MATATUS.length });
+  }
+  save();
+}
+
+// ---------------------------------------------------------------------------
 // Input
 // ---------------------------------------------------------------------------
 const keys = new Set();
@@ -411,9 +490,14 @@ window.addEventListener('keydown', (e) => {
         debugSetTime(state.clock + 2, true);
       }
       break;
+    case 'KeyC':
+      if (game.mode === 'wardrobe') closeWardrobe();
+      else if (game.mode === 'playing' && !overlayOpen()) openWardrobe('playing');
+      break;
     case 'Escape':
       if (book.isOpen()) closeBook();
       else if (screens.isHelpOpen()) screens.hideHelp();
+      else if (game.mode === 'wardrobe') closeWardrobe();
       else if (game.mode === 'playing' || game.mode === 'paused') togglePause();
       break;
     default:
@@ -657,6 +741,8 @@ function frame(now) {
     updatePlaying(dt);
   } else if (game.mode === 'riding') {
     updateRiding(dt);
+  } else if (game.mode === 'wardrobe') {
+    updateWardrobe(dt);
   } else if (game.mode === 'paused') {
     // freeze gameplay, keep the world alive a little
   }
@@ -695,6 +781,42 @@ window.__GMR = {
   world, renderer, scene, camera, composer, audio, hud, book, screens,
   get mode() { return game.mode; },
   get keys() { return [...keys]; },
+  riderReport(look) { return riderReport(look || state.look); },
+  wardrobeInfo() {
+    return {
+      open: wardrobe.isOpen(), mode: game.mode, returnTo: wardrobeReturn,
+      tabs: [...document.querySelectorAll('.w-tab')].map((b) => b.textContent),
+      activeTab: document.querySelector('.w-tab.active')?.dataset.tab || null,
+      options: document.querySelectorAll('.w-body .w-opt').length,
+      selected: [...document.querySelectorAll('.w-body .w-opt.selected')].map((b) => `${b.dataset.field}=${b.dataset.value}`),
+      summary: document.querySelector('.w-summary')?.textContent || '',
+      look: { ...state.look },
+      camera: { ...wardrobeCam },
+      camToRider: +Math.hypot(camera.position.x - game.player.x, camera.position.z - game.player.z).toFixed(2),
+    };
+  },
+  extrasReport() {
+    const e = world.extras;
+    let meshes = 0, tris = 0;
+    e.traverse((o) => {
+      if (!o.isMesh) return;
+      meshes++;
+      const g = o.geometry;
+      tris += g.index ? g.index.count / 3 : (g.attributes.position ? g.attributes.position.count / 3 : 0);
+    });
+    return {
+      ...e.userData.counts,
+      solids: e.userData.solids.length,
+      smokes: e.userData.smokes.length,
+      flags: e.userData.flags.length,
+      clockFaces: e.userData.clockHands.length,
+      meshes, triangles: Math.round(tris),
+      bulbColor: '#' + e.userData.bulbsMat.color.getHexString(),
+      courtLight: +e.userData.courtLight.intensity.toFixed(2),
+    };
+  },
+  openWardrobeFromTitle() { return openWardrobe('title'); },
+  wardrobeTab(tab) { wardrobe.setTab(tab); return true; },
   startGame, save, openBook, closeBook, togglePause, toggleMute,
   boardNearest() {
     if (!game.target) return false;

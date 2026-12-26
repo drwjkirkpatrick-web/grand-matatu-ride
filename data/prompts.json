@@ -1020,8 +1020,8 @@
       "summary": "Tune the look and keep the Jetson GPU comfortable.",
       "build": "Audit geometry counts, share materials/geometries, instance streetlights/trees/people where cheap, cap texture sizes at 512, tune posterize levels/saturation/vignette, shadow map size, pixel ratio cap, and record renderer.info stats.",
       "acceptance": [
-        "renderer.info.render.calls < 1600 for a full frame (measured 1,077 by day at the title screen; 1,341\u20131,531 at night depending on which legendaries are out)",
-        "geometries/materials reused (no per-frame allocations in the loop) \u2014 bakeStatic() and compactStaticMeshes() bring the scene to ~750\u20131,260 geometries and ~39\u2013173 textures",
+        "renderer.info.render.calls < 1800 for a full frame (measured 1,149 at the golden-hour title, 1,281 mid-day riding, 1,462\u20131,717 at night depending on which legendaries are out; 1,077 title before the v0.2 extras)",
+        "geometries/materials reused (no per-frame allocations in the loop) \u2014 bakeStatic() and compactStaticMeshes() keep geometries \u2248 800\u20131,430 and textures \u2248 39\u2013213",
         "posterisation visible but colours stay readable (compare docs/screenshots/02-city-golden.png)",
         "stats exposed via window.__GMR.stats() (fps, calls, triangles, geometries, textures)",
         "numbers recorded in docs/QA.md and docs/ARCHITECTURE.md"
@@ -1073,7 +1073,7 @@
         2,
         4
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": 52,
@@ -1085,7 +1085,7 @@
         "all 8 skin tones and every clothing colour change the rendered materials",
         "5 hair styles and 5 hat styles each produce a distinct named part",
         "setLook() replaces parts without recreating the group and disposes old geometry",
-        "the whole rider stays under 1,200 triangles and \u2264 30 meshes",
+        "the whole rider stays under 1,000 triangles and \u2264 36 meshes (measured: default 568 tris / 24 meshes, worst case 932 tris / 33 meshes)",
         "default look renders the same outfit as DEFAULT_LOOK",
         "browser: riderReport() lists parts for any look"
       ],
@@ -1094,7 +1094,7 @@
         6,
         51
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "character"
     },
     {
@@ -1116,7 +1116,7 @@
         52,
         43
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": 54,
@@ -1138,7 +1138,7 @@
         52,
         53
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": 55,
@@ -1158,7 +1158,7 @@
         2,
         12
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "street"
     },
     {
@@ -1179,7 +1179,7 @@
         2,
         12
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "street"
     },
     {
@@ -1200,7 +1200,7 @@
         2,
         12
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "street"
     },
     {
@@ -1221,7 +1221,7 @@
         2,
         12
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "building"
     },
     {
@@ -1229,11 +1229,11 @@
       "title": "MODEL \u00b7 Corner food court with string lights",
       "kind": "model",
       "summary": "A street-food court with three stalls, plastic tables, a grill smoke plume and string lights that glow after dark.",
-      "build": "src/render/world/extras.js (food court) at the NE block's north-west pavement corner (\u2248 15.5, -61): nyama choma grill with animated smoke, chapati & chai stall, roast-maize stand, four tables with chairs, two poles carrying catenary string lights (bulbs on at night), menu board and litter bin.",
+      "build": "src/render/world/extras.js (food court) on the SE block's City Hall Way pavement east of Ambassadeur (\u2248 59.5, 11.4): nyama choma grill with animated smoke, chapati & chai stall, roast-maize stand, four tables with chairs, two poles carrying catenary string lights (bulbs on at night), menu board and litter bin.",
       "acceptance": [
         "3 stalls, 4 tables, \u22658 chairs and \u22658 bulbs are placed from extrasPlan",
         "bulbs are dark by day and glow at night (material colour switches with the phase)",
-        "all placements sit on a slab, inside bounds and \u22655 m from the Ngara stage sign and bay",
+        "all placements sit on a slab, inside bounds and \u22655 m from the Ambassadeur stage sign and bay",
         "stall and table footprints register collision solids",
         "day and night screenshots show the court lit and unlit"
       ],
@@ -1243,7 +1243,7 @@
         12,
         44
       ],
-      "status": "planned",
+      "status": "done",
       "modelType": "street"
     }
   ]

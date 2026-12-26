@@ -32,7 +32,7 @@ export function createHud(root, { onOpenBook }) {
       <div class="ride-label" id="hud-ride-label"></div>
       <div class="ride-bar"><div class="ride-fill" id="hud-ride-fill"></div></div>
     </div>
-    <div class="hud-hints">WASD move · drag look · <b>E</b> board/shuka · <b>B</b> book · <b>M</b> mute · <b>Esc</b> pause</div>
+    <div class="hud-hints">WASD move · drag look · <b>E</b> board/shuka · <b>B</b> book · <b>C</b> look · <b>M</b> mute · <b>Esc</b> pause</div>
     <div class="hud-toasts" id="hud-toasts" aria-live="polite"></div>
     <div class="hud-sticker-toast" id="hud-sticker-toast" aria-live="polite"></div>
   `;

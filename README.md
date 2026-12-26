@@ -5,8 +5,8 @@
 *Grand Matatu Ride is a 3D browser collector game about riding every custom matatu in Nairobi — all 24 of them — from the inside. Walk up to a sliding door, pay the makanga, sit in a patterned seat while the city rolls past the windscreen, then press E to shuka and earn a die-cut sticker for your Collector's Book.*
 
 [![ci](https://github.com/drwjkirkpatrick-web/grand-matatu-ride/actions/workflows/ci.yml/badge.svg)](https://github.com/drwjkirkpatrick-web/grand-matatu-ride/actions/workflows/ci.yml)
-![tests](https://img.shields.io/badge/tests-107%20passing-brightgreen)
-![prompts](https://img.shields.io/badge/prompts-50%20%C2%B7%2027%20model%20prompts-FF4FA0)
+![tests](https://img.shields.io/badge/tests-130%20passing-brightgreen)
+![prompts](https://img.shields.io/badge/prompts-59%20%C2%B7%2033%20model%20prompts-FF4FA0)
 ![models](https://img.shields.io/badge/models-100%25%20procedural-FFA948)
 ![license](https://img.shields.io/badge/license-MIT-19C3C0)
 
@@ -21,6 +21,8 @@ A love letter to Nairobi's matatu culture — the airbrushed murals, the names, 
 - **24 custom matatus**, each with its own name, slogan, route, stage, mural motif, lights, seat fabric, decorations and rarity. Common (6), Uncommon (5), Rare (5), Epic (4), Legendary (3) and one Mythic — *The Nairobi Star*.
 - **You ride inside them.** Every bus has a full interior: 14 patterned seats, chrome handrails and hanging tassels, LED ceiling strips, a tiny "Matatu TV", subwoofers, the dere (driver) at the wheel and the makanga (conductor) in the aisle. You sit up front as a passenger and look around while the bus drives its loop.
 - **A Collector's Book of sticker proof.** Each qualifying ride stamps a die-cut sticker — with the matatu's name, route, slogan, colours and the date. 24 slots, filters, a detail page for every ride, and a printable book sheet.
+- **Your own look — Mtindo Wako.** A personal customization panel over the live 3D rider: 8 skin tones, 5 hair styles × 6 colours, 3 top styles × 12 colours, 7 trousers, 5 hats × 6 colours, 5 shoe colours and 4 bag types × 5 colours, plus Surprise me and Reset. Open it from the title screen, from the pause menu, or with `C` while you walk; every swatch lands on the rider instantly and is saved with your game.
+- **More to see (v0.2).** A pavement market corner with three striped stalls, mkokoteni handcarts and a water bowser; a matatu tyre-repair & wash bay with a half-built shell on stands; a 27 m pedestrian footbridge over Tom Mboya Street; a roundabout monument with a four-faced clock pillar and four flags; and a street-food court whose string lights glow after dark.
 - **The GTA VI look.** Deep purple nights, a sky that runs amber → hot pink → violet, hot pink / orange / teal neon, a soft posterisation pass, warm highlights and teal shadows.
 - **A living Nairobi CBD.** KICC on the skyline, the Hilton, Kencom House, Jeevanjee Gardens, the Kenya National Theatre, Khoja Mosque, the Country Bus terminus, eight real matatu stages, 25 shop-houses, kiosks, hawker stalls, murals, billboards, streetlights, traffic, pedestrians — and a day that turns into neon night, when the Legendary and Mythic matatus come out.
 - **Nothing is downloaded.** Every model, texture and sound is generated in code at runtime — no model files, no image files, no audio files, no fonts to fetch.
@@ -42,6 +44,7 @@ A love letter to Nairobi's matatu culture — the airbrushed murals, the names, 
 3. **Ride.** You're in the front passenger seat. Drag or use the arrow keys to look around — at the patterned seats, the LEDs, the driver, the makanga, and the street through the windscreen. After 10 seconds (or when the loop ends) press **E** again to **shuka** (get off) at the stage.
 4. **Collect.** Every ride of 10 seconds or more stamps a sticker in the **Collector's Book** (`B`). Open it to see locked slots, rarity, home stages, hints, your ride count, and to print your book.
 5. **Find the rare ones.** Legendary and Mythic matatus only come out **after dark** (20:00–06:00). The clock moves on its own; press **T** to push it forward 2 hours. At night, at least one of the four night-only matatus is always parked somewhere — *Ghost of Ngong Road*, *Golden Makanga*, *Malaika wa Usiku* and *The Nairobi Star*.
+6. **Dress the part.** Press **C** (or pick *Customize Rider* on the title screen / pause menu) to open **Mtindo Wako**. The camera swings round to a close-up of your rider; pick skin tone, hair, top, trousers, hat, shoes and bag on the right, watch them change live, then press Done.
 
 | Key | What it does |
 |---|---|
@@ -50,6 +53,7 @@ A love letter to Nairobi's matatu culture — the airbrushed murals, the names, 
 | Mouse drag / wheel | Orbit camera · look around inside the bus · zoom |
 | `E` | Board a matatu · shuka (get off) |
 | `B` | Open / close the Collector's Book |
+| `C` | Open / close Mtindo Wako (personal customization) |
 | `M` | Mute / unmute |
 | `T` | Advance the clock 2 hours |
 | `Esc` | Pause menu · close overlays |
@@ -99,8 +103,8 @@ npm run dev          # open http://127.0.0.1:5173
 ```
 
 ```bash
-npm test             # 107 Vitest tests (logic, data, prompts contract, stickers)
-npm run verify:prompts   # 50 prompts · 27 model prompts · contract OK
+npm test             # 130 Vitest tests (logic, data, prompts contract, stickers, look, extras)
+npm run verify:prompts   # 59 prompts · 33 model prompts · contract OK
 npm run build        # static build in dist/  (base: './', works from any folder)
 npm run preview      # serve the production build
 ```
@@ -112,15 +116,15 @@ npm run dev &        # or: npm run preview -- --port 5173
 xvfb-run -a -s "-screen 0 1440x900x24" node scripts/smoke.mjs
 ```
 
-It drives the real game (keyboard `E`, `B`, `Esc`, `M`, clicks on stickers), checks the 24 models and the 14-seat interior, saves 15 screenshots to `docs/screenshots/` and writes `docs/QA.json`. On this Jetson, headless Chromium cannot create a WebGL context, so the smoke pass runs a headful Chromium under Xvfb with SwiftShader; it renders at a couple of frames a second, which is why the script fast-forwards rides with `__GMR.skipRide()`.
+It drives the real game (keyboard `E`, `B`, `C`, `Esc`, `M`, clicks on stickers and wardrobe swatches), checks the 24 models, the 14-seat interior, the rider avatar and the five extra object clusters, saves 24 screenshots to `docs/screenshots/` and writes `docs/QA.json`. On this Jetson, headless Chromium cannot create a WebGL context, so the smoke pass runs a headful Chromium under Xvfb with SwiftShader; it renders at a couple of frames a second, which is why the script fast-forwards rides with `__GMR.skipRide()`.
 
-> **Performance on the reference box:** ~1,080 draw calls and ~137k triangles for the whole city with 16 parked matatus. That is comfortable on any real GPU; the software renderer used for CI screenshots is slow, but it is only there to prove the game works.
+> **Performance on the reference box:** ~1,280 draw calls / ~172k triangles by day and ~1,460 / ~186k at night for the whole city with 16 parked matatus and all v0.2 extras (1,077 draw calls before the extras). That is comfortable on any real GPU; the software renderer used for CI screenshots is slow, but it is only there to prove the game works.
 
 ---
 
-## The 50 testable prompts
+## The 59 testable prompts
 
-The whole build was planned as **50 testable prompts** in [PROMPTS.md](PROMPTS.md) — **27 of them are model prompts** (matatus, building exteriors, street things, sky, people, traffic) — with a machine-readable source of truth in [`data/prompts.json`](data/prompts.json).
+The whole build was planned as **59 testable prompts** in [PROMPTS.md](PROMPTS.md) — **33 of them are model prompts** (matatus, building exteriors, street things, sky, people, traffic, the rider avatar, and five v0.2 object sets) — with a machine-readable source of truth in [`data/prompts.json`](data/prompts.json).
 
 ```
 npm run prompts      # re-render PROMPTS.md from the JSON and run the contract check
@@ -131,15 +135,18 @@ npm run prompts      # re-render PROMPTS.md from the JSON and run the contract c
 - **Phase 3 — Models (#10–36, all 27 model prompts):** matatu body, livery & lights, ground & roads, parcels, shop-houses, KICC, Hilton, Kencom House, Jeevanjee, Theatre, Khoja Mosque, terminus, street furniture, stage kit, commerce, murals, signage, greenery, interior, seat patterns, decor, traffic, pedestrians, sky, rare FX, hero Kencom canopy, skyline.
 - **Phase 4 — Gameplay & UI (#37–44):** boarding & fares, ride mode, Collector's Book, stickers + print, HUD + minimap, audio, title/pause/help, night mode.
 - **Phase 5 — Integration, QA & publish (#45–50):** world assembly, route driving, test suite, browser smoke, performance/polish, README & publish.
+- **Phase 6 — v0.2 Mtindo Wako (#51–54):** look catalog & save model, customizable rider avatar, the personal customization menu, wardrobe camera + entry points + persistence.
+- **Phase 7 — v0.2 more to see (#55–59, all models):** market stalls, handcarts & water bowser; matatu service bay; footbridge over Tom Mboya Street; roundabout monument, clock pillar & flags; street-food court with string lights.
 
-Every prompt lists what to build, at least three testable acceptance criteria, and the exact verify command or check. All 50 are built and verified: every entry is `[x]` in `PROMPTS.md`.
+Every prompt lists what to build, at least three testable acceptance criteria, and the exact verify command or check. All 59 are built and verified: every entry is `[x]` in `PROMPTS.md`.
 
 ---
 
 ## How it's made (for technical readers)
 
 - **Stack:** Vite 8, Three.js 0.188, vanilla ES modules, Vitest 5. No UI framework, no asset pipeline, no network at runtime.
-- **Pure core, drawn shell.** Rules (spawns, fares, ride state machine, collection, sticker SVG, city lot planning, player collision, camera raycast) are browser-free modules in `src/game` / `src/core` / `src/data` and carry 107 unit tests. Three.js geometry, canvas textures and WebAudio live in `src/render`, `src/ui`, `src/audio`.
+- **Pure core, drawn shell.** Rules (spawns, fares, ride state machine, collection, sticker SVG, city lot planning, player collision, camera raycast, rider look catalog, extras placement) are browser-free modules in `src/game` / `src/core` / `src/data` and carry 130 unit tests. Three.js geometry, canvas textures and WebAudio live in `src/render`, `src/ui`, `src/audio`.
+- **Rider avatar:** `src/render/player.js` builds the figure from a look (`src/data/look.js`): skin on head, ears and hands; 5 hair styles; tee / jacket / hoodie details; trousers; shoes with soles; 5 hats; 4 bags. `setLook()` swaps the parts in place and disposes the old geometry — 24–33 meshes, 568–932 triangles. The wardrobe (`src/ui/wardrobe.js`) sits over a "dressing-room" camera that picks the most open direction around you with `pickClearDirection()`.
 - **The grade:** `RenderPass → OutputPass (ACES + sRGB) → GradeShader` — 11-band posterisation with 4×4 Bayer dither at 72% mix, +10% saturation, light contrast, warm highlights, cool shadows, soft vignette. `gradePixel()` is the CPU twin for tests. (Running contrast before `OutputPass` crushed every shadow to black — the order is the point.)
 - **Procedural art:** matatu liveries are 1024×192 canvases per flank (mural motif, name, slogan, route pill), tailgates 512×256, facade textures 256×512, seat fabrics 160×160 × 10 pattern families, murals 512×288 × 10 designs, destination boards, plates and signs all drawn at runtime. Stickers are pure SVG strings (`stickerSvg(def, record)`) used by the book, the toast and the print sheet.
 - **Draw-call diet:** `bakeStatic()` merges static single-material meshes per group (ground 61→21, buildings 350→77, landmarks 224→30, trees 10 meshes total, street furniture 260→14, stages 149→38, commerce 160→29); `compactStaticMeshes()` does the same inside each matatu (a typical bus 90–150 meshes → ~32). Lane dashes and zebra bars are `InstancedMesh`. Frame total: ~1,080 calls, ~750 geometries, ~39 textures.
@@ -159,11 +166,12 @@ src/game/                   pure rules: player, spawn, economy, ride, collection
 src/render/                 renderer, postfx, materials, textures, patterns,
   matatu*.js                exterior, decor, fx, interior, ride camera
   world/                    ground, buildings, landmarks, street kits, stages, commerce,
-                            murals, signage, greenery, sky, traffic, people, skyline
-src/ui/                     hud, book, sticker (SVG), screens
+                            extras (v0.2 clusters), murals, signage, greenery, sky,
+                            traffic, people, skyline
+src/ui/                     hud, book, sticker (SVG), screens, wardrobe (Mtindo Wako)
 src/audio/audio.js          WebAudio synthesis
 src/styles.css              full UI (HUD, book, stickers, screens, print sheet)
-tests/                      13 Vitest files · 107 tests
+tests/                      15 Vitest files · 130 tests
 scripts/                    render-prompts.mjs, verify-prompts.mjs, smoke.mjs
 docs/                       ARCHITECTURE.md, STYLE-GUIDE.md, QA.md, QA.json, screenshots/
 .github/workflows/ci.yml    npm ci · npm test · verify prompts · build
@@ -176,6 +184,26 @@ docs/                       ARCHITECTURE.md, STYLE-GUIDE.md, QA.md, QA.json, scr
 | ![Kencom stage](docs/screenshots/03-kencom-stage.png) | ![At the door](docs/screenshots/04-matatu-door.png) |
 | ![Sticker toast](docs/screenshots/08-sticker-toast.png) | ![Book detail](docs/screenshots/10-book-detail.png) |
 | ![Full book](docs/screenshots/12-book-full.png) | ![Mythic sticker](docs/screenshots/13-book-mythic.png) |
+
+### v0.2 — Mtindo Wako & the five new object sets
+
+| Mtindo Wako (from the title screen) | On the street (opened with `C`) |
+|---|---|
+| ![Wardrobe from the title](docs/screenshots/15-wardrobe.png) | ![Wardrobe during play](docs/screenshots/16-wardrobe-playing.png) |
+
+| Market corner | Service bay |
+|---|---|
+| ![Market stalls](docs/screenshots/17-extras-market.png) | ![Service bay](docs/screenshots/18-extras-service-bay.png) |
+
+| Footbridge | Clock pillar & flags |
+|---|---|
+| ![Footbridge](docs/screenshots/19-extras-footbridge.png) | ![Clock pillar](docs/screenshots/20-extras-clock-flags.png) |
+
+| Roundabout monument | Food court |
+|---|---|
+| ![Roundabout monument](docs/screenshots/21-extras-roundabout.png) | ![Food court](docs/screenshots/22-extras-food-court.png) |
+
+![Food court at night](docs/screenshots/23-extras-food-court-night.png)
 
 ---
 

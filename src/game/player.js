@@ -61,6 +61,20 @@ export function raycastAABB(ox, oz, dx, dz, maxDist, solids = [], pad = 0.25) {
   return best;
 }
 
+// For the wardrobe ("dressing-room") camera: look in `tries` directions around a point and
+// pick the one with the most open space (up to maxDist) for a close-up of the rider.
+export function pickClearDirection(px, pz, solids = [], { maxDist = 3.4, tries = 16, pad = 0.3 } = {}) {
+  let best = { dx: 0, dz: 1, dist: 0.8 };
+  for (let i = 0; i < tries; i++) {
+    const a = (i / tries) * Math.PI * 2;
+    const dx = Math.sin(a), dz = Math.cos(a);
+    const hit = raycastAABB(px, pz, dx, dz, maxDist, solids, pad);
+    const dist = hit === Infinity ? maxDist : Math.max(0.8, Math.min(maxDist, hit - 0.12));
+    if (dist > best.dist) best = { dx, dz, dist };
+  }
+  return best;
+}
+
 export function stepPlayer(pos, input, camYaw, dt, solids = [], bounds = WORLD_BOUND) {
   const step = Math.min(Math.max(dt, 0), 0.05);
   const dir = moveVector(input, camYaw);

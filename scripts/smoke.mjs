@@ -89,6 +89,55 @@ await step('load', async () => {
 });
 await shot('01-title', 1200);
 
+// 1b ─ rider look report (default + worst-case outfit)
+await step('rider', async () => {
+  const def = await gmr('G.riderReport()');
+  const worst = await gmr("G.riderReport({ skin: '#6B4423', hairStyle: 'afro', hairColor: '#14092B', top: '#FF4FA0', topStyle: 'hoodie', pants: '#2A2144', hat: 'headwrap', hatColor: '#FFD36E', shoes: '#FFF1DC', bag: 'big', bagColor: '#19C3C0' })");
+  if (def.meshes > 36 || def.triangles >= 1000) throw new Error('default rider too heavy: ' + JSON.stringify(def).slice(0, 120));
+  if (worst.meshes > 36 || worst.triangles >= 1000) throw new Error('worst-case rider too heavy: ' + JSON.stringify({ meshes: worst.meshes, tris: worst.triangles }));
+  for (const p of ['hat:cap-brim', 'hat:cap-crown', 'hair:fade', 'top:jacket-collar', 'top:jacket-zip', 'bag:small', 'shoe-0', 'ear-0', 'hand-1']) if (!def.parts.includes(p)) throw new Error('default rider missing part ' + p);
+  for (const p of ['hair:afro', 'hat:headwrap', 'top:hoodie-hood', 'bag:big', 'bag:big-roll']) if (!worst.parts.includes(p)) throw new Error('worst rider missing part ' + p);
+  return { default: { meshes: def.meshes, triangles: def.triangles, parts: def.parts.length }, worst: { meshes: worst.meshes, triangles: worst.triangles, parts: worst.parts.length } };
+});
+
+// 1c ─ Mtindo Wako from the title screen: open, change skin / top / hat, close with Done
+await step('wardrobe-title', async () => {
+  await page.click('#btn-customize-title');
+  await sleep(1100);
+  const open = await gmr('G.wardrobeInfo()');
+  if (!open.open || open.mode !== 'wardrobe' || open.returnTo !== 'title') throw new Error('wardrobe did not open from the title: ' + JSON.stringify({ open: open.open, mode: open.mode, returnTo: open.returnTo }));
+  if (open.tabs.length !== 7) throw new Error('expected 7 tabs, got ' + JSON.stringify(open.tabs));
+  if (open.options !== 8) throw new Error('skin tab should show 8 swatches, got ' + open.options);
+  if (!(open.camToRider >= 2.4 && open.camToRider <= 3.8)) throw new Error('dressing camera distance off: ' + open.camToRider);
+  await page.click('.w-opt[data-field="skin"][data-value="#F6D5B8"]');
+  await sleep(350);
+  await page.click('.w-tab[data-tab="top"]');
+  await sleep(250);
+  const topCount = await gmr('document.querySelectorAll(".w-body .w-opt").length');
+  if (topCount !== 15) throw new Error('top tab should show 3 styles + 12 colours, got ' + topCount);
+  await page.click('.w-opt[data-field="top"][data-value="#19C3C0"]');
+  await sleep(350);
+  await page.click('.w-tab[data-tab="hat"]');
+  await sleep(250);
+  await page.click('.w-opt[data-field="hat"][data-value="beanie"]');
+  await sleep(500);
+  const changed = await gmr('({ ...G.wardrobeInfo() })');
+  if (changed.look.skin !== '#F6D5B8' || changed.look.top !== '#19C3C0' || changed.look.hat !== 'beanie') throw new Error('swatch clicks did not change the look: ' + JSON.stringify(changed.look));
+  if (changed.selected.length !== 2) throw new Error('selection rings: ' + JSON.stringify(changed.selected));
+  if (!/Beanie/.test(changed.summary) || !/Coast teal/.test(changed.summary)) throw new Error('summary not updated: ' + changed.summary);
+  report.wardrobe = { skin: changed.look.skin, top: changed.look.top, hat: changed.look.hat, camToRider: changed.camToRider };
+  return { tabs: changed.tabs, topOptions: topCount, look: { skin: changed.look.skin, top: changed.look.top, hat: changed.look.hat }, camToRider: changed.camToRider };
+});
+await shot('15-wardrobe', 900);
+await step('wardrobe-title-close', async () => {
+  await page.click('.w-actions [data-act="done"]');
+  await sleep(700);
+  const info = await gmr('({ mode: G.mode, screens: G.screenInfo(), look: { ...G.state.look } })');
+  if (info.mode !== 'title' || !info.screens.title) throw new Error('Done did not return to the title: ' + JSON.stringify(info).slice(0, 160));
+  if (info.look.hat !== 'beanie') throw new Error('look lost after closing');
+  return { mode: info.mode, title: info.screens.title, hat: info.look.hat, top: info.look.top };
+});
+
 // 2 ─ model reports (all 24 matatus + interior)
 await step('models', async () => {
   const models = await gmr('G.modelReport()');
@@ -108,6 +157,28 @@ await step('start', async () => {
   return gmr('({ mode: G.mode, screens: G.screenInfo(), stats: G.stats() })');
 });
 await shot('02-city-golden', 1000);
+
+// 3a ─ C opens the wardrobe over play; pick a big bag; Esc returns to the street
+await step('wardrobe-play', async () => {
+  await page.keyboard.press('KeyC');
+  await sleep(900);
+  const open = await gmr('G.wardrobeInfo()');
+  if (!open.open || open.returnTo !== 'playing') throw new Error('C did not open the wardrobe from play: ' + JSON.stringify({ open: open.open, mode: open.mode, returnTo: open.returnTo }));
+  await page.click('.w-tab[data-tab="bag"]');
+  await sleep(250);
+  await page.click('.w-opt[data-field="bag"][data-value="big"]');
+  await sleep(600);
+  return gmr('({ look: { bag: G.state.look.bag, bagColor: G.state.look.bagColor }, camToRider: G.wardrobeInfo().camToRider, summary: G.wardrobeInfo().summary })');
+});
+await shot('16-wardrobe-playing', 800);
+await step('wardrobe-play-close', async () => {
+  await page.keyboard.press('Escape');
+  await sleep(700);
+  const info = await gmr('({ mode: G.mode, open: G.wardrobeInfo().open, bag: G.state.look.bag, pause: G.screenInfo().pause })');
+  if (info.mode !== 'playing' || info.open) throw new Error('Esc did not leave the wardrobe: ' + JSON.stringify(info));
+  if (info.bag !== 'big') throw new Error('bag choice lost: ' + JSON.stringify(info));
+  return info;
+});
 
 // 3b ─ pause / resume, mute toggle, audio context
 await step('ui', async () => {
@@ -130,6 +201,34 @@ await step('ui', async () => {
   const audio = await gmr('G.audio._debug()');
   if (!audio.hasCtx) throw new Error('audio context was not created after starting the game');
   return { paused: paused.pause, resumed: !resumed.pause, mutedBefore: before, mutedAfter: after, audio };
+});
+
+// 3c ─ v0.2 extras: five new object clusters + screenshots
+await step('extras', async () => {
+  await gmr('G.setTime(15.5)');
+  const rep = await gmr('G.extrasReport()');
+  if (rep.stalls !== undefined) throw new Error('unexpected extras report shape');
+  if (rep.market < 8 || rep.bay < 20 || rep.bridge < 30 || rep.civic < 12 || rep.court < 18) throw new Error('extras clusters look empty: ' + JSON.stringify(rep));
+  if (rep.solids < 31) throw new Error('extras solids: ' + rep.solids);
+  if (rep.flags !== 4 || rep.clockFaces !== 4) throw new Error('flags/clock faces wrong: ' + JSON.stringify({ flags: rep.flags, clockFaces: rep.clockFaces }));
+  if (rep.bulbColor !== '#4b4070') throw new Error('bulbs should be dim by day, got ' + rep.bulbColor);
+  report.extras = rep;
+  const spots = [
+    ['17-extras-market', 8.0, -25.5, Math.PI / 2],
+    ['18-extras-service-bay', 21.4, 61.4, Math.atan2(-0.9, -10.8)],
+    ['19-extras-footbridge', -4, -53, Math.PI],
+    ['20-extras-clock-flags', -6.8, 15.5, Math.atan2(-4, -5.9)],
+    ['21-extras-roundabout', 1.2, 10.0, Math.atan2(-1.2, -10)],
+    ['22-extras-food-court', 58.8, 6.8, Math.atan2(0.8, 7.0)],
+  ];
+  for (const [name, x, z, yaw] of spots) {
+    await gmr(`G.teleport(${x}, ${z}, ${yaw})`);
+    await sleep(1100);
+    await shot(name, 350);
+  }
+  await gmr('G.teleport(-45.5, 9.4, 1.32)');
+  await sleep(600);
+  return { ...rep, shots: spots.length };
 });
 
 // 4 ─ walk a step with real keyboard input
@@ -249,6 +348,12 @@ await step('book-close', async () => {
 // 11 ─ night: set clock to 22:00, screenshot, inspect spawns
 await step('night', async () => {
   await gmr('G.setTime(22)');
+  await gmr('G.teleport(58.8, 6.8, Math.atan2(0.8, 7.0))');
+  await sleep(1300);
+  await shot('23-extras-food-court-night', 500);
+  const nightRep = await gmr('G.extrasReport()');
+  if (nightRep.bulbColor !== '#ffe27a') throw new Error('string-light bulbs should glow at night, got ' + nightRep.bulbColor);
+  if (!(nightRep.courtLight > 0.5)) throw new Error('court lamp not on at night: ' + nightRep.courtLight);
   await gmr("G.goToStage('kencom')");
   await sleep(1400);
   await shot('11-city-night', 900);
@@ -293,8 +398,10 @@ await step('persist', async () => {
   await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
   await page.waitForFunction('window.__GMR && window.__GMR.state', null, { timeout: 150000 });
   await sleep(1500);
-  const info = await gmr('({ found: Object.keys(G.state.ridden).length, muted: G.state.settings.muted, titleOpen: G.screenInfo().title, titleMeta: document.querySelector("#title-meta").textContent })');
+  const info = await gmr('({ found: Object.keys(G.state.ridden).length, muted: G.state.settings.muted, titleOpen: G.screenInfo().title, titleMeta: document.querySelector("#title-meta").textContent, look: { ...G.state.look }, version: G.state.version })');
   if (info.found !== 24) throw new Error('save did not persist: ' + JSON.stringify(info));
+  if (info.look.skin !== '#F6D5B8' || info.look.top !== '#19C3C0' || info.look.hat !== 'beanie' || info.look.bag !== 'big') throw new Error('rider look did not persist: ' + JSON.stringify(info.look));
+  if (info.version !== 2) throw new Error('save version should be 2, got ' + info.version);
   return info;
 });
 

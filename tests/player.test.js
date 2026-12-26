@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  WALK_SPEED, SPRINT_SPEED, PLAYER_RADIUS, moveVector, resolveCollisions, stepPlayer, raycastAABB,
+  WALK_SPEED, SPRINT_SPEED, PLAYER_RADIUS, moveVector, resolveCollisions, stepPlayer, raycastAABB, pickClearDirection,
 } from '../src/game/player.js';
 
 describe('movement vector', () => {
@@ -79,5 +79,29 @@ describe('camera raycast', () => {
   });
   it('returns 0 when the origin is already inside a solid', () => {
     expect(raycastAABB(3, 0, 1, 0, 10, solids)).toBe(0);
+  });
+});
+
+describe('wardrobe camera direction', () => {
+  it('uses the full distance when nothing is around', () => {
+    const d = pickClearDirection(0, 0, [], { maxDist: 3.4, tries: 12 });
+    expect(d.dist).toBeCloseTo(3.4, 5);
+    expect(Math.hypot(d.dx, d.dz)).toBeCloseTo(1, 5);
+  });
+  it('avoids a wall directly in front and picks an open direction', () => {
+    // wall to the south (+z): direction (0,1) is blocked at 0.5 m, north stays open
+    const wall = [{ x0: -3, x1: 3, z0: 0.5, z1: 0.8 }];
+    const d = pickClearDirection(0, 0, wall, { maxDist: 3.4, tries: 16 });
+    expect(d.dist).toBeGreaterThan(2.4);
+    expect(d.dz).toBeLessThan(0.2); // not pointing into the wall
+  });
+  it('falls back to a short distance when boxed in', () => {
+    const box = [0, 1, 2, 3].map((i) => {
+      const a = (i / 4) * Math.PI * 2;
+      return { x0: Math.sin(a) * 1.0 - 0.6, x1: Math.sin(a) * 1.0 + 0.6, z0: Math.cos(a) * 1.0 - 0.6, z1: Math.cos(a) * 1.0 + 0.6 };
+    });
+    const d = pickClearDirection(0, 0, box, { maxDist: 3.4, tries: 16 });
+    expect(d.dist).toBeGreaterThanOrEqual(0.8);
+    expect(d.dist).toBeLessThan(1.2);
   });
 });
