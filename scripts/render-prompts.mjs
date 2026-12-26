@@ -14,6 +14,8 @@ const PHASES = [
   { from: 10, to: 36, name: 'Phase 3 — Models (27 prompts)', blurb: 'Every model in the game: the matatus (outside and inside), the buildings, the street, the people, the sky.' },
   { from: 37, to: 44, name: 'Phase 4 — Gameplay & interface', blurb: 'Fares, boarding, seated rides, the Collector’s Book with sticker proof, HUD, audio, screens and night mode.' },
   { from: 45, to: 50, name: 'Phase 5 — Integration, QA & publish', blurb: 'Assemble the world, check it in a real browser, tune it, document it, ship it.' },
+  { from: 51, to: 54, name: 'Phase 6 — v0.2: Mtindo Wako (your look)', blurb: 'Skin tones, hair, clothes, hats, shoes and bags for the rider, a live customization menu, and a dressing-room camera with three ways in.' },
+  { from: 55, to: 59, name: 'Phase 7 — v0.2: more to see (5 object prompts)', blurb: 'Five new sets of objects for the city: a pavement market corner, a matatu service bay, a pedestrian footbridge, a roundabout monument with clock pillar and flags, and a street-food court with string lights.' },
 ];
 
 const KIND_LABEL = {
@@ -25,7 +27,7 @@ const done = P.filter(p => p.status === 'done').length;
 const modelDone = P.filter(p => p.kind === 'model' && p.status === 'done').length;
 const models = P.filter(p => p.kind === 'model').length;
 
-let md = `# Grand Matatu Ride — 50 Testable Build Prompts
+let md = `# Grand Matatu Ride — 59 Testable Build Prompts
 
 > **Ride them all. Even the rare ones.**
 > A browser 3D collector game about riding all 24 custom matatus of Nairobi — inside them, with a sticker in the Collector’s Book as proof of every ride.
@@ -39,7 +41,7 @@ This file is generated from \`data/prompts.json\` by \`npm run prompts\`. Treat 
 ## How to read a prompt
 
 Every prompt is a small, testable unit of work. It names what to **build**, the **acceptance criteria** that make it "done", and the **verify** command or check that proves it. \`[x]\` means built and verified; \`[ ]\` means still on the list.
-\`MODEL\` prompts build visible 3D geometry or textures: ${models} of the 50 are models — matatus, building exteriors, street things, sky and people.
+\`MODEL\` prompts build visible 3D geometry or textures: ${models} of the ${P.length} are models — matatus, building exteriors, street things, sky, people, and the rider's own wardrobe.
 
 ## The look
 
@@ -75,13 +77,15 @@ md += `## Dependency map (quick view)
 #12 ground ─ #13 parcels ─ #14 shop-houses ─ #15–#21 landmarks
 #22–#27 street kits  #31 traffic  #32 people  #33 sky  #35 hero stage  #36 skyline
 #45 assembly ─ #46 route driving ─ #47 tests ─ #48 browser smoke ─ #49 polish ─ #50 README & publish
+#51 look catalog ─ #52 rider avatar ─ #53 wardrobe menu ─ #54 wardrobe camera & persistence
+#55 market corner ─ #56 service bay ─ #57 footbridge ─ #58 roundabout monument ─ #59 food court
 \`\`\`
 
 ## Editing a prompt
 
 1. Edit the entry in \`data/prompts.json\`.
 2. Run \`npm run prompts\` (re-renders this file and verifies the contract).
-3. \`npm test\` fails if the list stops being 50 prompts with at least 25 models.
+3. \`npm test\` fails if the list drops below 50 prompts or 25 model prompts (59 prompts / 33 models today).
 `;
 
 writeFileSync(join(ROOT, 'PROMPTS.md'), md);

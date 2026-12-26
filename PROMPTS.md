@@ -1,9 +1,9 @@
-# Grand Matatu Ride — 50 Testable Build Prompts
+# Grand Matatu Ride — 59 Testable Build Prompts
 
 > **Ride them all. Even the rare ones.**
 > A browser 3D collector game about riding all 24 custom matatus of Nairobi — inside them, with a sticker in the Collector’s Book as proof of every ride.
 
-**Prompts:** 50 · **Model prompts:** 27 (meets the ≥25 requirement) · **Completed:** 50/50 (models 27/27)
+**Prompts:** 59 · **Model prompts:** 33 (meets the ≥25 requirement) · **Completed:** 50/59 (models 27/33)
 
 This file is generated from `data/prompts.json` by `npm run prompts`. Treat the JSON as the source of truth and re-render after editing.
 
@@ -12,7 +12,7 @@ This file is generated from `data/prompts.json` by `npm run prompts`. Treat the 
 ## How to read a prompt
 
 Every prompt is a small, testable unit of work. It names what to **build**, the **acceptance criteria** that make it "done", and the **verify** command or check that proves it. `[x]` means built and verified; `[ ]` means still on the list.
-`MODEL` prompts build visible 3D geometry or textures: 27 of the 50 are models — matatus, building exteriors, street things, sky and people.
+`MODEL` prompts build visible 3D geometry or textures: 33 of the 59 are models — matatus, building exteriors, street things, sky, people, and the rider's own wardrobe.
 
 ## The look
 
@@ -732,6 +732,148 @@ Six rarity tiers — Common (6), Uncommon (5), Rare (5), Epic (4), Legendary (3)
 
 ---
 
+## Phase 6 — v0.2: Mtindo Wako (your look)
+
+*Skin tones, hair, clothes, hats, shoes and bags for the rider, a live customization menu, and a dressing-room camera with three ways in.*
+
+### [ ] 51 · Rider look catalog & save model · `DATA`
+
+**Build.** src/data/look.js: LOOK_OPTIONS with 8 named skin tones (light to deep), 5 hair styles (short, afro, locs, fade, bald), 6 hair colours, 3 top styles (tee, jacket, hoodie) × 12 colours, 7 trouser colours, 5 hats (none, cap, beanie, bucket, headwrap) × 6 colours, 5 shoe colours and 4 bags (none, small, big, sling) × 5 colours; DEFAULT_LOOK; sanitizeLook(raw); randomLook(rng); lookKey(look). Add `look` to the save state (version 2) and sanitise it in deserialize().
+
+**Testable when:**
+- [ ] every option colour is a valid hex and every option id is unique
+- [ ] sanitizeLook keeps valid fields, replaces invalid or missing ones with defaults and never mutates its input
+- [ ] randomLook with the same rng seed is deterministic and always returns a valid look
+- [ ] a version-1 save without `look` loads with DEFAULT_LOOK; a corrupt look falls back to defaults
+- [ ] saving and loading round-trips the look exactly
+- [ ] at least 8 skin tones spanning light to deep tones exist
+
+**Verify.** npm test -- tests/look.test.js  
+**Depends on.** #2, #4
+
+### [ ] 52 · MODEL · Customizable rider avatar · `MODEL · CHARACTER`
+
+**Build.** src/render/player.js: buildRider(look) → { group, setLook(look), setWalk(...) } with head + hands in the chosen skin tone, five hair styles, three top styles (tee / jacket with collar & zip / hoodie with hood), trousers, shoes, five hat styles, four bags; setLook swaps the meshes in place (disposes old geometry) and keeps the walk cycle.
+
+**Testable when:**
+- [ ] all 8 skin tones and every clothing colour change the rendered materials
+- [ ] 5 hair styles and 5 hat styles each produce a distinct named part
+- [ ] setLook() replaces parts without recreating the group and disposes old geometry
+- [ ] the whole rider stays under 1,200 triangles and ≤ 30 meshes
+- [ ] default look renders the same outfit as DEFAULT_LOOK
+- [ ] browser: riderReport() lists parts for any look
+
+**Verify.** browser: window.__GMR.riderReport(look) + screenshot  
+**Depends on.** #6, #51
+
+### [ ] 53 · Personal customization menu — Mtindo Wako · `UI`
+
+**Build.** src/ui/wardrobe.js + CSS: right-hand panel titled 'MTINDO WAKO · your look' with tabs Skin / Hair / Top / Pants / Hat / Shoes / Bag, colour swatches and style chips built from LOOK_OPTIONS, selection rings, live preview via onPreview(look), Randomise, Reset and Done buttons, Esc to close.
+
+**Testable when:**
+- [ ] all 7 tabs render every option in LOOK_OPTIONS (swatch counts match the catalog)
+- [ ] clicking a swatch updates the live rider immediately and moves the selection ring
+- [ ] Randomise changes at least one field and always yields a sanitized look
+- [ ] Reset restores DEFAULT_LOOK
+- [ ] Done / Esc closes the panel and returns to the previous screen
+- [ ] layout fits 1280×720 and a 390 px-wide viewport
+
+**Verify.** browser smoke: open wardrobe, click swatches, close + screenshot  
+**Depends on.** #52, #43
+
+### [ ] 54 · Wardrobe camera, entry points & persistence · `GAME`
+
+**Build.** src/main.js: game mode 'wardrobe' with a turntable close-up camera that picks an unobstructed angle around the rider (raycast against solids and parked buses); entry from a title-screen button, a pause-menu button and the C key while playing; avatar shown during preview; instant save; closing returns to title / playing / paused as appropriate; state.look applied on load.
+
+**Testable when:**
+- [ ] camera stands 2.6–3.8 m from the rider with no wall, kiosk or bus between them
+- [ ] the avatar is visible whether the menu is opened from the title screen or from play
+- [ ] closing returns to exactly the screen you came from (title, pause menu or the street)
+- [ ] a look change survives a page reload
+- [ ] C is ignored while another overlay is open and Esc closes the wardrobe first
+- [ ] pause and title menus both expose a Customize Rider button
+
+**Verify.** browser smoke: wardrobe open/change/close/reload + npm test -- tests/look.test.js  
+**Depends on.** #4, #52, #53
+
+---
+
+## Phase 7 — v0.2: more to see (5 object prompts)
+
+*Five new sets of objects for the city: a pavement market corner, a matatu service bay, a pedestrian footbridge, a roundabout monument with clock pillar and flags, and a street-food court with string lights.*
+
+### [ ] 55 · MODEL · Mkokoteni handcarts, water bowser & market stalls · `MODEL · STREET`
+
+**Build.** src/render/world/extras.js (market cluster) + src/game/extrasPlan.js: three produce stalls with striped awnings and crates, two mkokoteni handcarts loaded with sacks, a bowser trailer with jerrycan stacks, a sugarcane juicer stand and a coconut stand on the Tom Mboya east pavement near Odeon.
+
+**Testable when:**
+- [ ] at least 8 object groups placed from extrasPlan (3 stalls, 2 handcarts, 1 bowser, 2 stands)
+- [ ] every placement is on a slab, inside the walkable bounds, ≥2 m from existing commerce pitches and ≥5 m from stage signs and bays
+- [ ] the three stalls have distinct awning colours
+- [ ] bowser, handcarts and stalls add collision solids (player cannot walk through)
+- [ ] screenshot from the pavement shows the market corner
+
+**Verify.** npm test -- tests/extras.test.js + browser screenshot  
+**Depends on.** #2, #12
+
+### [ ] 56 · MODEL · Matatu service bay · `MODEL · STREET`
+
+**Build.** src/render/world/extras.js (service bay) at (20, 52) in the SE block: matatu shell on axle stands (primer + one painted panel), three tyre stacks, oil drums, jack, ramps, tool cart, workbench, bucket and hose coil, small canopy and a 'TYRE REPAIR · WASH' sign.
+
+**Testable when:**
+- [ ] cluster occupies its planned footprint and does not cross x=24 (terminus) or any lot
+- [ ] shell + ≥6 tyres + 3 drums + workbench + canopy exist as named parts
+- [ ] shell, tyre stacks and drums register collision solids
+- [ ] sign text reads TYRE REPAIR · WASH
+- [ ] screenshot from the south ring pavement shows the bay
+
+**Verify.** npm test -- tests/extras.test.js + browser screenshot  
+**Depends on.** #2, #12
+
+### [ ] 57 · MODEL · Pedestrian footbridge over Tom Mboya Street · `MODEL · STREET`
+
+**Build.** src/render/world/extras.js (footbridge) at z=-63: deck spanning x=-13.5..13.5 with 5.4 m clearance over the road, stairs down on both pavements, four piers, railing posts, a corrugated roof strip, banner and two matatu mural panels.
+
+**Testable when:**
+- [ ] deck spans the full carriageway plus both pavements (27 m) and clears the road by ≥5 m
+- [ ] stairs land on both slabs and piers stand on pavement, never in a traffic lane
+- [ ] the two inner piers add collision solids
+- [ ] banner text and two mural panels are present
+- [ ] screenshot from the Odeon side shows the bridge over the street
+
+**Verify.** npm test -- tests/extras.test.js + browser screenshot  
+**Depends on.** #2, #12
+
+### [ ] 58 · MODEL · Roundabout monument, clock pillar & flags · `MODEL · BUILDING`
+
+**Build.** src/render/world/extras.js (civic cluster): stone plinth with a bronze-style abstract monument + plaque on the roundabout island, a 4.4 m clock pillar with hands on the SW pavement corner of the roundabout, and four flagpoles with animated black/red/green flags at the slab corners.
+
+**Testable when:**
+- [ ] monument sits within the roundabout island (radius < 4.2 m) and leaves the jacaranda visible
+- [ ] clock pillar shows clock faces with hour and minute hands
+- [ ] four flagpoles carry tri-band flags whose wave phase changes over time
+- [ ] clock pillar and plinth register collision solids; the island monument does not block the ring lane
+- [ ] visible in a golden-hour screenshot looking at the roundabout
+
+**Verify.** npm test -- tests/extras.test.js + browser screenshot  
+**Depends on.** #2, #12
+
+### [ ] 59 · MODEL · Corner food court with string lights · `MODEL · STREET`
+
+**Build.** src/render/world/extras.js (food court) at the NE block's north-west pavement corner (≈ 15.5, -61): nyama choma grill with animated smoke, chapati & chai stall, roast-maize stand, four tables with chairs, two poles carrying catenary string lights (bulbs on at night), menu board and litter bin.
+
+**Testable when:**
+- [ ] 3 stalls, 4 tables, ≥8 chairs and ≥8 bulbs are placed from extrasPlan
+- [ ] bulbs are dark by day and glow at night (material colour switches with the phase)
+- [ ] all placements sit on a slab, inside bounds and ≥5 m from the Ngara stage sign and bay
+- [ ] stall and table footprints register collision solids
+- [ ] day and night screenshots show the court lit and unlit
+
+**Verify.** npm test -- tests/extras.test.js + browser screenshot  
+**Depends on.** #2, #12, #44
+
+---
+
 ## Dependency map (quick view)
 
 ```
@@ -742,10 +884,12 @@ Six rarity tiers — Common (6), Uncommon (5), Rare (5), Epic (4), Legendary (3)
 #12 ground ─ #13 parcels ─ #14 shop-houses ─ #15–#21 landmarks
 #22–#27 street kits  #31 traffic  #32 people  #33 sky  #35 hero stage  #36 skyline
 #45 assembly ─ #46 route driving ─ #47 tests ─ #48 browser smoke ─ #49 polish ─ #50 README & publish
+#51 look catalog ─ #52 rider avatar ─ #53 wardrobe menu ─ #54 wardrobe camera & persistence
+#55 market corner ─ #56 service bay ─ #57 footbridge ─ #58 roundabout monument ─ #59 food court
 ```
 
 ## Editing a prompt
 
 1. Edit the entry in `data/prompts.json`.
 2. Run `npm run prompts` (re-renders this file and verifies the contract).
-3. `npm test` fails if the list stops being 50 prompts with at least 25 models.
+3. `npm test` fails if the list drops below 50 prompts or 25 model prompts (59 prompts / 33 models today).

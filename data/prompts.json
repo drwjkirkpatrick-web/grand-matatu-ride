@@ -1,8 +1,8 @@
 {
   "project": "Grand Matatu Ride",
   "version": 1,
-  "count": 50,
-  "modelCount": 27,
+  "count": 59,
+  "modelCount": 33,
   "prompts": [
     {
       "id": 1,
@@ -1053,6 +1053,198 @@
         49
       ],
       "status": "done"
+    },
+    {
+      "id": 51,
+      "title": "Rider look catalog & save model",
+      "kind": "data",
+      "summary": "Every skin tone, hairstyle, top, trouser, hat, shoe and bag the rider can wear.",
+      "build": "src/data/look.js: LOOK_OPTIONS with 8 named skin tones (light to deep), 5 hair styles (short, afro, locs, fade, bald), 6 hair colours, 3 top styles (tee, jacket, hoodie) \u00d7 12 colours, 7 trouser colours, 5 hats (none, cap, beanie, bucket, headwrap) \u00d7 6 colours, 5 shoe colours and 4 bags (none, small, big, sling) \u00d7 5 colours; DEFAULT_LOOK; sanitizeLook(raw); randomLook(rng); lookKey(look). Add `look` to the save state (version 2) and sanitise it in deserialize().",
+      "acceptance": [
+        "every option colour is a valid hex and every option id is unique",
+        "sanitizeLook keeps valid fields, replaces invalid or missing ones with defaults and never mutates its input",
+        "randomLook with the same rng seed is deterministic and always returns a valid look",
+        "a version-1 save without `look` loads with DEFAULT_LOOK; a corrupt look falls back to defaults",
+        "saving and loading round-trips the look exactly",
+        "at least 8 skin tones spanning light to deep tones exist"
+      ],
+      "verify": "npm test -- tests/look.test.js",
+      "dependsOn": [
+        2,
+        4
+      ],
+      "status": "planned"
+    },
+    {
+      "id": 52,
+      "title": "MODEL \u00b7 Customizable rider avatar",
+      "kind": "model",
+      "summary": "The rider figure rebuilt from any look: skin, hair, clothes, hat, shoes and bag.",
+      "build": "src/render/player.js: buildRider(look) \u2192 { group, setLook(look), setWalk(...) } with head + hands in the chosen skin tone, five hair styles, three top styles (tee / jacket with collar & zip / hoodie with hood), trousers, shoes, five hat styles, four bags; setLook swaps the meshes in place (disposes old geometry) and keeps the walk cycle.",
+      "acceptance": [
+        "all 8 skin tones and every clothing colour change the rendered materials",
+        "5 hair styles and 5 hat styles each produce a distinct named part",
+        "setLook() replaces parts without recreating the group and disposes old geometry",
+        "the whole rider stays under 1,200 triangles and \u2264 30 meshes",
+        "default look renders the same outfit as DEFAULT_LOOK",
+        "browser: riderReport() lists parts for any look"
+      ],
+      "verify": "browser: window.__GMR.riderReport(look) + screenshot",
+      "dependsOn": [
+        6,
+        51
+      ],
+      "status": "planned",
+      "modelType": "character"
+    },
+    {
+      "id": 53,
+      "title": "Personal customization menu \u2014 Mtindo Wako",
+      "kind": "ui",
+      "summary": "A wardrobe panel over the live 3D rider: pick skin tone, hair, clothes, hat, shoes, bag.",
+      "build": "src/ui/wardrobe.js + CSS: right-hand panel titled 'MTINDO WAKO \u00b7 your look' with tabs Skin / Hair / Top / Pants / Hat / Shoes / Bag, colour swatches and style chips built from LOOK_OPTIONS, selection rings, live preview via onPreview(look), Randomise, Reset and Done buttons, Esc to close.",
+      "acceptance": [
+        "all 7 tabs render every option in LOOK_OPTIONS (swatch counts match the catalog)",
+        "clicking a swatch updates the live rider immediately and moves the selection ring",
+        "Randomise changes at least one field and always yields a sanitized look",
+        "Reset restores DEFAULT_LOOK",
+        "Done / Esc closes the panel and returns to the previous screen",
+        "layout fits 1280\u00d7720 and a 390 px-wide viewport"
+      ],
+      "verify": "browser smoke: open wardrobe, click swatches, close + screenshot",
+      "dependsOn": [
+        52,
+        43
+      ],
+      "status": "planned"
+    },
+    {
+      "id": 54,
+      "title": "Wardrobe camera, entry points & persistence",
+      "kind": "game",
+      "summary": "A dressing-room camera and three ways in: title button, pause menu, and the C key.",
+      "build": "src/main.js: game mode 'wardrobe' with a turntable close-up camera that picks an unobstructed angle around the rider (raycast against solids and parked buses); entry from a title-screen button, a pause-menu button and the C key while playing; avatar shown during preview; instant save; closing returns to title / playing / paused as appropriate; state.look applied on load.",
+      "acceptance": [
+        "camera stands 2.6\u20133.8 m from the rider with no wall, kiosk or bus between them",
+        "the avatar is visible whether the menu is opened from the title screen or from play",
+        "closing returns to exactly the screen you came from (title, pause menu or the street)",
+        "a look change survives a page reload",
+        "C is ignored while another overlay is open and Esc closes the wardrobe first",
+        "pause and title menus both expose a Customize Rider button"
+      ],
+      "verify": "browser smoke: wardrobe open/change/close/reload + npm test -- tests/look.test.js",
+      "dependsOn": [
+        4,
+        52,
+        53
+      ],
+      "status": "planned"
+    },
+    {
+      "id": 55,
+      "title": "MODEL \u00b7 Mkokoteni handcarts, water bowser & market stalls",
+      "kind": "model",
+      "summary": "A pavement market corner: three striped stalls, two handcarts, a water bowser, juice and coconut stands.",
+      "build": "src/render/world/extras.js (market cluster) + src/game/extrasPlan.js: three produce stalls with striped awnings and crates, two mkokoteni handcarts loaded with sacks, a bowser trailer with jerrycan stacks, a sugarcane juicer stand and a coconut stand on the Tom Mboya east pavement near Odeon.",
+      "acceptance": [
+        "at least 8 object groups placed from extrasPlan (3 stalls, 2 handcarts, 1 bowser, 2 stands)",
+        "every placement is on a slab, inside the walkable bounds, \u22652 m from existing commerce pitches and \u22655 m from stage signs and bays",
+        "the three stalls have distinct awning colours",
+        "bowser, handcarts and stalls add collision solids (player cannot walk through)",
+        "screenshot from the pavement shows the market corner"
+      ],
+      "verify": "npm test -- tests/extras.test.js + browser screenshot",
+      "dependsOn": [
+        2,
+        12
+      ],
+      "status": "planned",
+      "modelType": "street"
+    },
+    {
+      "id": 56,
+      "title": "MODEL \u00b7 Matatu service bay",
+      "kind": "model",
+      "summary": "A roadside tyre-repair and wash bay with a half-built matatu shell on blocks.",
+      "build": "src/render/world/extras.js (service bay) at (20, 52) in the SE block: matatu shell on axle stands (primer + one painted panel), three tyre stacks, oil drums, jack, ramps, tool cart, workbench, bucket and hose coil, small canopy and a 'TYRE REPAIR \u00b7 WASH' sign.",
+      "acceptance": [
+        "cluster occupies its planned footprint and does not cross x=24 (terminus) or any lot",
+        "shell + \u22656 tyres + 3 drums + workbench + canopy exist as named parts",
+        "shell, tyre stacks and drums register collision solids",
+        "sign text reads TYRE REPAIR \u00b7 WASH",
+        "screenshot from the south ring pavement shows the bay"
+      ],
+      "verify": "npm test -- tests/extras.test.js + browser screenshot",
+      "dependsOn": [
+        2,
+        12
+      ],
+      "status": "planned",
+      "modelType": "street"
+    },
+    {
+      "id": 57,
+      "title": "MODEL \u00b7 Pedestrian footbridge over Tom Mboya Street",
+      "kind": "model",
+      "summary": "A steel footbridge with stairs, railings, roof strip and a KARIBU NAIROBI banner.",
+      "build": "src/render/world/extras.js (footbridge) at z=-63: deck spanning x=-13.5..13.5 with 5.4 m clearance over the road, stairs down on both pavements, four piers, railing posts, a corrugated roof strip, banner and two matatu mural panels.",
+      "acceptance": [
+        "deck spans the full carriageway plus both pavements (27 m) and clears the road by \u22655 m",
+        "stairs land on both slabs and piers stand on pavement, never in a traffic lane",
+        "the two inner piers add collision solids",
+        "banner text and two mural panels are present",
+        "screenshot from the Odeon side shows the bridge over the street"
+      ],
+      "verify": "npm test -- tests/extras.test.js + browser screenshot",
+      "dependsOn": [
+        2,
+        12
+      ],
+      "status": "planned",
+      "modelType": "street"
+    },
+    {
+      "id": 58,
+      "title": "MODEL \u00b7 Roundabout monument, clock pillar & flags",
+      "kind": "model",
+      "summary": "A monument on the roundabout island, a four-faced clock pillar and four flagpoles.",
+      "build": "src/render/world/extras.js (civic cluster): stone plinth with a bronze-style abstract monument + plaque on the roundabout island, a 4.4 m clock pillar with hands on the SW pavement corner of the roundabout, and four flagpoles with animated black/red/green flags at the slab corners.",
+      "acceptance": [
+        "monument sits within the roundabout island (radius < 4.2 m) and leaves the jacaranda visible",
+        "clock pillar shows clock faces with hour and minute hands",
+        "four flagpoles carry tri-band flags whose wave phase changes over time",
+        "clock pillar and plinth register collision solids; the island monument does not block the ring lane",
+        "visible in a golden-hour screenshot looking at the roundabout"
+      ],
+      "verify": "npm test -- tests/extras.test.js + browser screenshot",
+      "dependsOn": [
+        2,
+        12
+      ],
+      "status": "planned",
+      "modelType": "building"
+    },
+    {
+      "id": 59,
+      "title": "MODEL \u00b7 Corner food court with string lights",
+      "kind": "model",
+      "summary": "A street-food court with three stalls, plastic tables, a grill smoke plume and string lights that glow after dark.",
+      "build": "src/render/world/extras.js (food court) at the NE block's north-west pavement corner (\u2248 15.5, -61): nyama choma grill with animated smoke, chapati & chai stall, roast-maize stand, four tables with chairs, two poles carrying catenary string lights (bulbs on at night), menu board and litter bin.",
+      "acceptance": [
+        "3 stalls, 4 tables, \u22658 chairs and \u22658 bulbs are placed from extrasPlan",
+        "bulbs are dark by day and glow at night (material colour switches with the phase)",
+        "all placements sit on a slab, inside bounds and \u22655 m from the Ngara stage sign and bay",
+        "stall and table footprints register collision solids",
+        "day and night screenshots show the court lit and unlit"
+      ],
+      "verify": "npm test -- tests/extras.test.js + browser screenshot",
+      "dependsOn": [
+        2,
+        12,
+        44
+      ],
+      "status": "planned",
+      "modelType": "street"
     }
   ]
 }

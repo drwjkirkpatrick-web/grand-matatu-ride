@@ -10,7 +10,9 @@ const P = data.prompts;
 const MODELS = new Set(['matatu', 'building', 'street', 'environment', 'character', 'vehicle']);
 const errors = [];
 
-if (P.length !== 50) errors.push(`expected 50 prompts, found ${P.length}`);
+if (P.length < 50) errors.push(`expected at least 50 prompts, found ${P.length}`);
+if (data.count !== P.length) errors.push(`data.count ${data.count} != ${P.length}`);
+if (data.modelCount !== P.filter(p => p.kind === 'model').length) errors.push('data.modelCount does not match the model prompts');
 P.forEach((p, i) => {
   if (p.id !== i + 1) errors.push(`prompt at index ${i} has id ${p.id}`);
   for (const k of ['title', 'summary', 'build', 'verify']) if (!p[k] || !String(p[k]).trim()) errors.push(`#${p.id} missing ${k}`);
